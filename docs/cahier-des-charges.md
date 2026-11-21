@@ -69,6 +69,13 @@
   - [9.4. Autres exigences](#94-autres-exigences)
 - [10. Sécurité et conformité](#10-sécurité-et-conformité)
 - [11. Tests et recette fonctionnelle](#11-tests-et-recette-fonctionnelle)
+  - [11.1. Traçabilité des exigences et des tests](#111-traçabilité-des-exigences-et-des-tests)
+  - [11.2. Niveaux de tests et fréquence](#112-niveaux-de-tests-et-fréquence)
+  - [11.3. Jeux de données](#113-jeux-de-données)
+  - [11.4. Environnement et reproductibilité](#114-environnement-et-reproductibilité)
+  - [11.5. Conditions de validation](#115-conditions-de-validation)
+  - [11.6. Suivi des anomalies](#116-suivi-des-anomalies)
+  - [11.7. Scénarios de recette](#117-scénarios-de-recette)
 - [12. Livrables attendus](#12-livrables-attendus)
 - [13. Risques et contraintes](#13-risques-et-contraintes)
 - [14. Critères d'acceptation du projet](#14-critères-dacceptation-du-projet)
@@ -757,61 +764,158 @@ La recette du socle couvre les scénarios marqués « Lot 1 » et les contrôles
 
 La recette technique du lot 1 vérifie aussi les engagements CI/CD de la section 8.4. Elle conserve une exécution complète réussie, ainsi que des essais sur des pull requests de test introduisant volontairement une erreur de qualité, un test backend en échec, un test frontend en échec et une construction en échec. Dans chaque cas, le contrôle final échoue, la fusion est bloquée, aucune image livrable n’est publiée et les diagnostics disponibles sont conservés. Une correction permet de retrouver une chaîne réussie. Le déploiement d’une version non validée est refusé ; celui d’une version validée utilise les digests attendus et produit un compte rendu des vérifications après mise à jour.
 
-| Lot | Scénario | Résultat attendu |
+### **11.1. Traçabilité des exigences et des tests**
+
+La carte TST-01 pilote une matrice de traçabilité versionnée avec le projet. Chaque règle à vérifier est reliée à sa section du cahier des charges, au lot, à la carte de réalisation et aux tests nécessaires. La matrice précise pour chaque test son identifiant, son niveau, son caractère automatisé ou manuel, ses préconditions, son jeu de données, les actions à effectuer et le résultat attendu. Après exécution, elle référence le rapport, le commit testé, le résultat observé et les éventuelles anomalies.
+
+Les scénarios de la section 11.7 portent des identifiants stables `REC-L1-nnn` ou `REC-L2-nnn`. Un identifiant n’est pas renuméroté lors d’un ajout ou d’un réordonnancement. Les tests techniques utilisent les préfixes `TU` (unitaire), `INT` (intégration), `E2E` (bout en bout) et `SEC` (sécurité), suivis du domaine et d’un numéro. Un test de sécurité précise aussi son niveau d’exécution : unitaire, intégration ou bout en bout. Ces identifiants désignent des vérifications à réaliser ; leur présence dans le plan ne signifie pas qu’elles ont déjà été exécutées.
+
+La matrice de couverture initiale est la suivante. Elle est détaillée par règle lors de la préparation des tests ; les niveaux retenus doivent vérifier des risques différents, sans reproduire chaque scénario à tous les niveaux.
+
+| Exigences / sections | Cartes de réalisation | Scénarios de recette associés | Vérifications à relier |
+| --- | --- | --- | --- |
+| Comptes, confirmation et sessions — 4.1 | CPT-01, CPT-02 | REC-L1-001 à 004, 036 et 037 ; REC-L2-001 | TU : validation et expiration ; INT : compte, jetons, sessions, e-mails et suppressions ; E2E : parcours du compte ; SEC : usage unique, expiration et absence de divulgation d’un compte inconnu. |
+| Catalogue et import CIQUAL — 4.2, 4.7 | ING-01, ING-02, ADM-01 | REC-L1-011, 025 à 030, 032 à 034 | TU : lecture et normalisation ; INT : transaction, doublons, désactivation et réactivation ; E2E : consultation et import administratif ; SEC : refus d’import sans permission. |
+| Gestion et visibilité des recettes — 4.5.1 à 4.5.5, 10 | REC-01, REC-02 | REC-L1-005 à 010, 024, 038 et 039 ; REC-L2-002 à 004 | TU : validations ; INT : relations, droits et fichiers ; E2E : création, modification et visibilité ; SEC : accès direct à l’API et aux photos, modification d’une recette d’autrui. |
+| Nutrition — 4.3 | NUT-01 | REC-L1-015 à 023 | TU : décimaux, conversions, valeurs inconnues et arrondis ; INT : recalcul après modification CIQUAL ; E2E : valeurs affichées pour une recette et par portion. |
+| Recherche et navigation — 4.4, 6.2, 8.2 | REC-03, CON-02, OPS-01 | REC-L1-012 à 014 et 035 | TU : validation des filtres ; INT : bornes, tris, pagination et visibilité ; E2E : combinaison de filtres et rechargement d’une route ; SEC : absence de recette privée dans les résultats publics. |
+| Favoris — 4.8 | FAV-01 | REC-L2-005 à 007, avec 001 à 004 | INT : unicité et conservation des liens selon la visibilité ; E2E : ajout, retrait et consultation ; SEC : isolation entre comptes. |
+| Portions, stock et conversions — 4.5.6, 4.6 | POR-01, GAR-01, UNI-01, GAR-02 | REC-L2-008 à 014 | TU : proportions, sommes et conversions ; INT : stock par utilisateur ; E2E : suggestions et manques ; SEC : absence d’accès au stock d’autrui et absence d’écriture lors d’une simple consultation. |
+| Performance, accessibilité et mobile — 9.1 à 9.3 | TST-01, CON-01 | REC-L1-031 et protocoles des sections 9.1 à 9.3 | Audits mesurés, contrôles automatisés, clavier, lecteurs d’écran et appareils réels ; rapports distincts du seul résultat E2E. |
+| Livraison, sauvegarde et protections CI — 8.4, 8.5 | QUA-01, OPS-01 | Recette technique CI/CD décrite au début de la section 11 | INT : démarrage des images, migrations et restauration ; E2E : vérifications après déploiement ; essais d’échec et de refus de livraison, avec rapports. |
+
+Par exemple, REC-L1-018 est relié à `TU-NUT-001`, qui vérifie les résultats attendus à partir des données décimales du jeu JDD-NUT, et à un contrôle d’affichage frontend. REC-L1-038 est relié à `SEC-REC-001`, exécuté en intégration contre l’API et le stockage média, puis au parcours navigateur de refus d’accès. Les résultats attendus sont établis à partir des règles métier ; ils ne sont pas calculés par la même fonction que celle testée.
+
+Toute évolution d’une exigence entraîne une revue des tests associés avant clôture de la carte. Une exigence du lot livré sans test ni vérification manuelle définie constitue un écart de couverture à traiter.
+
+### **11.2. Niveaux de tests et fréquence**
+
+| Niveau | Périmètre et méthode | Exécution attendue |
 | --- | --- | --- |
-| Lot 1 | Un utilisateur s'inscrit puis confirme son adresse e-mail | Le compte est activé et l'utilisateur peut se connecter |
-| Lot 1 | Un utilisateur demande une réinitialisation pour une adresse inconnue | Le même message s'affiche que pour un compte actif, sans envoi d'e-mail |
-| Lot 1 | Un utilisateur change son mot de passe depuis le lien reçu | Le lien cesse de fonctionner, les sessions ouvertes sont invalidées et le nouveau mot de passe permet de se connecter |
-| Lot 1 | Un utilisateur confirme la suppression de son compte avec des recettes publiques et privées | Le compte et ses recettes sont supprimés. Les fiches et les photos deviennent inaccessibles. |
-| Lot 1 | Un utilisateur crée une recette | La recette et ses relations sont enregistrées |
-| Lot 1 | Le propriétaire modifie les ingrédients ou leurs quantités | Les modifications sont enregistrées et les valeurs nutritionnelles sont recalculées |
-| Lot 1 | Un utilisateur enregistre une recette sans photo et garde la visibilité présélectionnée | La recette est privée et sa fiche affiche l'illustration par défaut |
-| Lot 1 | Le propriétaire passe une recette publique en privé | La recette disparaît du catalogue et de la recherche publics. Un visiteur ou un autre utilisateur sans autorisation se voit refuser l'accès direct à la fiche et à la photo. |
-| Lot 1 | Le propriétaire rend à nouveau publique une recette privée | La recette réapparaît dans le catalogue et la recherche publics. Sa fiche et sa photo sont à nouveau accessibles sans compte. |
-| Lot 1 | Le propriétaire confirme la suppression d'une recette | La fiche et la photo deviennent inaccessibles. La recette disparaît de « Mes recettes » et, si elle était publique, du catalogue. La photo téléversée est supprimée. |
-| Lot 1 | Un utilisateur sélectionne un ingrédient CIQUAL | L'ingrédient existant est réutilisé |
-| Lot 1 | Un visiteur cherche « crepe », sélectionne la farine et les œufs, puis fixe un maximum de 20 minutes | Seules les recettes publiques dont le titre correspond, qui contiennent les deux ingrédients et qui demandent au plus 20 minutes de préparation sont affichées |
-| Lot 1 | Un visiteur filtre les recettes à 500 kcal maximum par portion | Une recette à exactement 500 kcal est incluse. Une recette à 500,4 kcal et une recette sans valeur énergétique sont exclues |
-| Lot 1 | Un visiteur trie les recettes par calories sans filtre nutritionnel | Les valeurs disponibles sont classées par ordre croissant, les égalités sont départagées par le titre puis l'identifiant, et les valeurs indisponibles figurent à la fin |
-| Lot 1 | Une recette contient 200 g d'un ingrédient à 100 kcal/100 g | La contribution calculée est de 200 kcal |
-| Lot 1 | Une recette contient 0,2 kg d'un ingrédient à 100 kcal/100 g | La contribution calculée est de 200 kcal |
-| Lot 1 | Un utilisateur saisit une quantité en millilitres au lot 1 | Le formulaire refuse cette unité |
-| Lot 1 | Deux ingrédients apportent chacun 0,25 kcal et la recette donne deux portions | L'affichage indique 1 kcal pour la recette et 0 kcal par portion, calculées à partir du total de 0,50 kcal |
-| Lot 1 | Une recette apporte 2,5 g de protéines pour deux portions | L'affichage indique 2,5 g pour la recette et 1,3 g par portion |
-| Lot 1 | La valeur CIQUAL des lipides manque pour un ingrédient et les autres valeurs sont complètes | La recette peut être enregistrée. Seuls les lipides sont affichés comme « Non disponible » et un filtre sur les lipides exclut la recette |
-| Lot 1 | Tous les ingrédients ont une valeur CIQUAL de 0 g de glucides pour 100 g | La recette et chaque portion affichent 0,0 g de glucides |
-| Lot 1 | Une mise à jour CIQUAL modifie une valeur utilisée dans une recette | Les valeurs nutritionnelles affichées reflètent la donnée mise à jour |
-| Lot 1 | Le propriétaire enregistre un nouveau nombre de portions sans modifier les quantités d'une recette | Le total nutritionnel reste identique et les valeurs par portion sont recalculées |
-| Lot 1 | Un autre utilisateur tente de modifier une recette privée | L'accès est refusé |
-| Lot 1 | Un fichier CIQUAL invalide est importé | L'import échoue sans perte de données |
-| Lot 1 | Une ligne contient une valeur nutritionnelle négative et les autres lignes sont valides | Le rapport localise l'erreur et le catalogue reste intact |
-| Lot 1 | Un code CIQUAL apparaît deux fois dans le même fichier | Un doublon identique est ignoré et signalé. Des lignes contradictoires bloquent l'import |
-| Lot 1 | Un fichier CIQUAL valide est importé deux fois dans le même mode | Le second import ne crée aucun doublon et ne modifie pas les données déjà à jour |
-| Lot 1 | Un ingrédient utilisé dans une recette est absent d'une mise à jour CIQUAL | En mode partiel, l'ingrédient reste inchangé. En mode complet, il est désactivé pour les nouvelles sélections et la recette conserve le lien et les dernières valeurs nutritionnelles |
-| Lot 1 | Un code CIQUAL désactivé réapparaît dans un fichier valide | L'ingrédient est réactivé avec le même identifiant et ses valeurs sont mises à jour |
-| Lot 1 | L'application est utilisée sur mobile. | Les vérifications du protocole de la section 9.3 sont validées. |
-| Lot 1 | Un administrateur autorisé importe un fichier CIQUAL valide depuis Django Admin. | Les ingrédients sont créés ou mis à jour. Le rapport présente la version source, le résultat et les compteurs prévus en section 4.2. |
-| Lot 1 | Un visiteur recherche un ingrédient actif importé, filtre le catalogue par catégorie et ouvre la fiche de l'ingrédient. | L'ingrédient apparaît dans les résultats attendus. La fiche affiche ses valeurs nutritionnelles disponibles pour 100 g. |
-| Lot 1 | Un utilisateur sans droits administratifs tente d'accéder à la gestion des données ou de lancer un import CIQUAL. | L'accès est refusé et les données restent intactes. |
-| Lot 1 | Un visiteur ouvre directement l'URL d'une recette publique puis recharge la page. | Angular affiche la fiche correspondant à l'URL dans les deux cas. |
-| Lot 1 | Un utilisateur ouvre depuis son e-mail un lien valide de confirmation d'adresse ou de réinitialisation du mot de passe. | Le parcours correspondant s'ouvre directement et peut être mené à terme. |
-| Lot 1 | La session du propriétaire expire pendant la modification d'une recette. | La modification est refusée, la recette enregistrée reste intacte et l'interface invite l'utilisateur à se reconnecter. |
-| Lot 1 | Un autre utilisateur ouvre directement une fiche privée, interroge l'API correspondante ou demande l'URL de la photo. | Les accès aux données et à la photo sont refusés. L'interface indique que la fiche est inaccessible. |
-| Lot 1 | Django rejette une modification de recette qui échoue à une validation côté serveur. | Le formulaire Angular affiche l'erreur correspondante et conserve les données saisies. La recette enregistrée reste intacte. |
-| Lot 2 | Un utilisateur confirme la suppression de son compte avec des recettes publiques et privées | Les favoris du compte, les favoris associés à ses recettes et les entrées de son garde-manger sont supprimés. |
-| Lot 2 | Le propriétaire passe une recette publique en privé | La recette est masquée dans les favoris des utilisateurs qui ont perdu l'accès. |
-| Lot 2 | Le propriétaire rend à nouveau publique une recette privée | La recette réapparaît dans les listes de favoris où elle était enregistrée. |
-| Lot 2 | Le propriétaire confirme la suppression d'une recette | Les favoris associés à la recette sont supprimés. |
-| Lot 2 | Un utilisateur connecté ajoute deux fois la même recette à ses favoris | Une seule carte apparaît dans « Mes favoris » et la fiche propose « Retirer des favoris » |
-| Lot 2 | Un utilisateur retire son dernier favori depuis « Mes favoris » | La carte disparaît, la page affiche « Aucun favori à afficher » et la fiche propose de nouveau l'ajout |
-| Lot 2 | Un utilisateur ajoute une de ses recettes privées à ses favoris | La recette apparaît dans son espace « Mes favoris » et reste absente du catalogue public, même avec le filtre « Mes favoris » |
-| Lot 2 | Une fiche indique 300 g pour 4 portions et le visiteur choisit 6 portions puis 2 | La fiche affiche successivement 450 g et 150 g. Le total nutritionnel s'adapte et la recette enregistrée reste inchangée |
-| Lot 2 | L'utilisateur a 400 g de farine en stock et la recette en demande 300 g pour 4 portions | La farine est couverte pour 4 portions. À 6 portions, le bilan indique 50 g manquants et le stock reste à 400 g |
-| Lot 2 | L'utilisateur saisit zéro ou un nombre fractionnaire dans le sélecteur de portions | Un message indique que le nombre doit être un entier strictement positif et le dernier résultat valide reste affiché |
-| Lot 2 | Le garde-manger contient 0,2 kg de farine et la recette en demande 500 g | La recette apparaît parmi celles nécessitant un complément et indique 300 g de farine manquants |
-| Lot 2 | Une recette contient deux lignes de 100 g et 150 g du même ingrédient et le garde-manger en contient 250 g | Les besoins sont additionnés et l'ingrédient est entièrement couvert |
-| Lot 2 | Une recette contient un ingrédient absent du garde-manger et un autre présent en quantité suffisante | Le résultat indique que la quantité totale du premier ingrédient manque |
-| Lot 2 | Une recette demande une quantité en grammes alors que le stock est indiqué en pièces sans équivalence | Le résultat affiche « Quantité à vérifier » et la recette ne figure pas parmi celles entièrement réalisables |
+| Unitaire backend et frontend | Isoler les règles de calcul, validations, composants et services. Remplacer les dépendances externes lorsque cela aide à isoler le comportement ; vérifier les cas nominaux, limites et erreurs. | Pendant le développement, puis à chaque CI selon la section 8.4. |
+| Intégration | Vérifier les échanges entre API, services métier, ORM, base, stockage et service d’e-mails de test. Utiliser la vraie base de test pour contrôler contraintes, migrations et transactions. | À chaque CI ; compléter les suites lorsque les composants sont intégrés. |
+| Bout en bout | Piloter les parcours critiques avec Playwright sur Angular compilé, Caddy et Django. Les API internes et l’authentification ne sont pas simulées pour ces parcours. | À chaque CI sur les images construites, puis vérifications ciblées après déploiement. |
+| Sécurité | Croiser visiteur, propriétaire, autre utilisateur et administrateur avec lecture, création, modification, suppression et import. Tester CSRF absent ou invalide, jetons expirés ou réutilisés, entrées malveillantes, fichiers invalides et accès directs interdits. Vérifier le refus et l’absence de modification ou de fuite de données. | Avec chaque fonctionnalité concernée et dans la CI ; revue complète avant livraison. |
+| Recette et contrôles non fonctionnels | Exécuter les scénarios du lot et les protocoles de performance, accessibilité et mobile. Vérifier les comportements qui nécessitent une appréciation humaine. | Sur une version candidate identifiée avant J4, puis J5 ; reprendre les contrôles affectés après correction. |
+
+Les contrôles de sécurité passent par les mécanismes réels de protection configurés dans l’application. Les essais de transactions et de concurrence utilisent un dispositif permettant de vérifier les validations et annulations effectives, avec des connexions distinctes si nécessaire. Les assertions portent aussi sur l’état final des données. Les essais s’exécutent exclusivement sur les environnements de test prévus.
+
+### **11.3. Jeux de données**
+
+Les fixtures et scripts de génération sont versionnés, documentés et réinitialisables. Les jeux fonctionnels utilisent des données synthétiques, des adresses d’e-mail de test et des images autorisées. Aucun compte réel, secret d’exploitation ni copie de données personnelles de production n’est utilisé.
+
+| Jeu | Contenu minimal et cas couverts |
+| --- | --- |
+| JDD-CPT — Comptes | Deux utilisateurs confirmés A et B, un compte non confirmé, un administrateur autorisé et un profil sans permission d’import. Prévoir adresses inconnues, différences de casse, jetons valides, expirés et consommés. Les tests de création de compte utilisent aussi une base sans ce compte. |
+| JDD-CIQ — Catalogue et classeurs | Petit catalogue avec codes textuels, dont un code à zéro initial, catégories, ingrédients actifs et désactivés. Classeurs XLS valides partiels/complets, doublons identiques ou contradictoires, valeur négative, feuille ou colonne manquante, fichier illisible, données vides et valeurs nutritionnelles inconnues. Fixer la version source attendue et les compteurs de chaque import. |
+| JDD-NUT — Calculs | Valeurs synthétiques connues pour vérifier 200 g et 0,2 kg, totaux de 0,50 kcal, arrondis par portion, zéro distinct d’une valeur inconnue et bornes de filtre à 500 et 500,4 kcal. Les résultats de référence sont consignés explicitement. |
+| JDD-REC — Recettes et médias | Recettes publiques et privées de A et B, avec ou sans photo, plusieurs lignes du même ingrédient, étapes ordonnées, titres avec accents, égalités de tri et assez de recettes pour dépasser une page de résultats. Ajouter des images valides et des fichiers dont le contenu ne correspond pas au type déclaré ; tester les limites de taille définies par la configuration validée. |
+| JDD-LOT2 — Assistance culinaire | Favoris de A et B ; stocks vides, insuffisants, exactement suffisants et supérieurs au besoin ; masses en g/kg ; équivalences de volume ou de pièce présentes et absentes ; ingrédients désactivés encore référencés. |
+| JDD-PERF — Mesures | Jeu fixe d’au moins 1 000 recettes, catalogue CIQUAL importé et photos représentatives conformément à la section 9.1. Documenter la version CIQUAL, le volume des médias, le générateur, sa graine et les paramètres utilisés. |
+
+Chaque test remet ses données dans un état connu et ne dépend pas de l’ordre d’exécution. Les dates et heures sont contrôlées pour tester les expirations sans attendre leur durée réelle. Les identifiants de compte, médias et volumes temporaires sont isolés entre exécutions parallèles. Les jeux de performance sont séparés des petits jeux fonctionnels pour garder les tests courants rapides et reproductibles.
+
+### **11.4. Environnement et reproductibilité**
+
+L’environnement automatisé est défini par les configurations versionnées de la section 8.4 : dépendances verrouillées, SQLite de test, médias temporaires et réception locale des e-mails de test. Les tests unitaires frontend peuvent simuler les réponses HTTP ; les tests d’intégration et de bout en bout utilisent les composants réels concernés. Les e-mails de confirmation sont capturés dans le service de test afin de suivre les liens sans envoyer de message réel.
+
+La recette manuelle utilise une instance Docker isolée avec les mêmes images identifiées par digest que la version candidate, Angular en configuration de production et Django avec DEBUG désactivé. Les différences nécessaires au test, notamment le service d’e-mails et les données synthétiques, sont documentées. La recette sécurité vérifie aussi le passage par Caddy et les contrôles d’accès aux médias.
+
+Le guide d’exécution décrit les commandes d’initialisation, de chargement des jeux, de lancement des suites et de remise à zéro. Il indique les prérequis, les variables sans leurs secrets et l’emplacement des rapports. Chaque rapport mentionne le commit, les digests lorsque des images sont utilisées, le jeu de données, les versions des outils, le navigateur ou appareil, la date et l’exécutant. Les protocoles de mesure des sections 9.1 à 9.3 restent la référence pour comparer les résultats.
+
+### **11.5. Conditions de validation**
+
+Avant une campagne de recette, le périmètre et la matrice sont à jour, les critères attendus sont définis, les données sont chargées et l’environnement démarre correctement. Un prérequis manquant produit un résultat « bloqué », jamais « réussi ». Les suites automatisées déjà disponibles ont réussi sur la version candidate ; l’exécution de la recette et les anomalies restent traçables même si un défaut est ensuite découvert.
+
+Chaque résultat prend l’un des statuts : **non exécuté**, **réussi**, **échoué**, **bloqué** ou **non applicable**, avec motif pour les trois derniers. « Non applicable » est réservé à une exigence hors du lot testé ou à une exception explicitement prévue par son protocole ; il ne permet pas d’écarter un critère obligatoire. La réussite exige un résultat observé conforme et une preuve consultable.
+
+L’acceptation d’un lot exige :
+
+- Tous ses scénarios et contrôles obligatoires exécutés avec succès, une matrice sans exigence non couverte et les seuils des sections 9.1 à 9.3 satisfaits pour le périmètre prévu.
+- Une CI réussie sur le commit livré, les rapports obligatoires disponibles et les essais de blocage validés selon la section 8.4.
+- Aucune anomalie ouverte critique, majeure ou compromettant un critère d’acceptation, quelle que soit sa gravité déclarée. Une amélioration ou un défaut mineur sans impact sur ces critères peut être reporté avec décision motivée, responsable et échéance de réexamen.
+- Après correction, la réussite du test de reproduction et des tests de non-régression pertinents ; si le code change, une nouvelle CI complète. Pour J5, les scénarios du lot 1 sont rejoués en plus de ceux du lot 2.
+- Un compte rendu de recette daté précisant la version, les résultats, les anomalies restantes et la décision de Rémi, avec les relecteurs ou testeurs ayant participé. Une auto-vérification est signalée conformément à la section 3.2.
+
+Un test intermittent reste un écart à diagnostiquer. Une relance réussie isolée ne suffit pas à effacer l’échec précédent ; la cause, la correction ou la preuve d’un incident d’environnement sont conservées. Aucun scénario obligatoire n’est désactivé pour obtenir une validation.
+
+### **11.6. Suivi des anomalies**
+
+Les anomalies sont suivies dans le même tableau Trello que les tâches, avec un identifiant stable `ANO-nnn` et un lien vers la carte de réalisation. Rémi effectue leur qualification et leur priorisation ; la personne qui vérifie la correction est identifiée, y compris en cas d’auto-vérification.
+
+Chaque carte d’anomalie contient : exigence et identifiants des tests concernés, version et environnement, jeu de données, préconditions, étapes de reproduction, résultat attendu et résultat observé, fréquence de reproduction, gravité, priorité, responsable, preuves et prochaine action. Les captures ou journaux joints sont dépourvus de secrets. Le commit de correction, le rapport de contre-vérification et la date de clôture sont ajoutés ensuite.
+
+| Gravité | Définition | Traitement |
+| --- | --- | --- |
+| Critique | Accès non autorisé à des données privées, corruption ou perte de données, indisponibilité générale. | Bloque la livraison ; traitement prioritaire immédiat. |
+| Majeure | Parcours obligatoire impossible, calcul nutritionnel erroné, import non conforme ou contrôle de sécurité requis défaillant sans impact critique constaté. | Bloque la livraison du lot concerné ; correction avant validation. |
+| Mineure | Défaut limité ne compromettant ni un critère d’acceptation, ni la sécurité, ni l’intégrité des données. | Correction planifiée ou report motivé et tracé. |
+
+La gravité exprime l’impact ; la priorité P0 à P3 exprime l’ordre de traitement. Une priorité basse ne rend pas acceptable un défaut bloquant. Les défauts d’accessibilité ou de présentation qui font échouer les critères de la section 9 restent bloquants, même si leur correction paraît simple.
+
+Le cycle utilise les six colonnes existantes : **À faire** pour qualifier, **Prêt** lorsque la reproduction, l’attendu et la correction à entreprendre sont suffisamment définis, **En cours** pendant la correction, **Bloqué** si un obstacle empêche le travail, **À valider** pour rejouer les tests, puis **Terminé** après correction confirmée et preuves jointes. Une anomalie reproduite à nouveau est réouverte dans « À faire » ou « En cours » avec le nouvel échec. Un doublon ou un signalement invalidé est archivé avec le motif et le lien utile, sans être compté comme une correction réalisée.
+
+La revue hebdomadaire CAD-02 suit les anomalies ouvertes par gravité, les blocages, les réouvertures et les dates cibles de correction. TST-01 conserve le bilan de chaque campagne : tests prévus, exécutés, réussis, échoués, bloqués et non applicables, ainsi que les anomalies et décisions associées. Les rapports suivent la conservation prévue en section 8.4.4.
+
+### **11.7. Scénarios de recette**
+
+Les identifiants ci-dessous servent de référence à la matrice, aux rapports d’exécution et aux cartes d’anomalies.
+
+| Identifiant | Lot | Scénario | Résultat attendu |
+| --- | --- | --- | --- |
+| REC-L1-001 | Lot 1 | Un utilisateur s'inscrit puis confirme son adresse e-mail | Le compte est activé et l'utilisateur peut se connecter |
+| REC-L1-002 | Lot 1 | Un utilisateur demande une réinitialisation pour une adresse inconnue | Le même message s'affiche que pour un compte actif, sans envoi d'e-mail |
+| REC-L1-003 | Lot 1 | Un utilisateur change son mot de passe depuis le lien reçu | Le lien cesse de fonctionner, les sessions ouvertes sont invalidées et le nouveau mot de passe permet de se connecter |
+| REC-L1-004 | Lot 1 | Un utilisateur confirme la suppression de son compte avec des recettes publiques et privées | Le compte et ses recettes sont supprimés. Les fiches et les photos deviennent inaccessibles. |
+| REC-L1-005 | Lot 1 | Un utilisateur crée une recette | La recette et ses relations sont enregistrées |
+| REC-L1-006 | Lot 1 | Le propriétaire modifie les ingrédients ou leurs quantités | Les modifications sont enregistrées et les valeurs nutritionnelles sont recalculées |
+| REC-L1-007 | Lot 1 | Un utilisateur enregistre une recette sans photo et garde la visibilité présélectionnée | La recette est privée et sa fiche affiche l'illustration par défaut |
+| REC-L1-008 | Lot 1 | Le propriétaire passe une recette publique en privé | La recette disparaît du catalogue et de la recherche publics. Un visiteur ou un autre utilisateur sans autorisation se voit refuser l'accès direct à la fiche et à la photo. |
+| REC-L1-009 | Lot 1 | Le propriétaire rend à nouveau publique une recette privée | La recette réapparaît dans le catalogue et la recherche publics. Sa fiche et sa photo sont à nouveau accessibles sans compte. |
+| REC-L1-010 | Lot 1 | Le propriétaire confirme la suppression d'une recette | La fiche et la photo deviennent inaccessibles. La recette disparaît de « Mes recettes » et, si elle était publique, du catalogue. La photo téléversée est supprimée. |
+| REC-L1-011 | Lot 1 | Un utilisateur sélectionne un ingrédient CIQUAL | L'ingrédient existant est réutilisé |
+| REC-L1-012 | Lot 1 | Un visiteur cherche « crepe », sélectionne la farine et les œufs, puis fixe un maximum de 20 minutes | Seules les recettes publiques dont le titre correspond, qui contiennent les deux ingrédients et qui demandent au plus 20 minutes de préparation sont affichées |
+| REC-L1-013 | Lot 1 | Un visiteur filtre les recettes à 500 kcal maximum par portion | Une recette à exactement 500 kcal est incluse. Une recette à 500,4 kcal et une recette sans valeur énergétique sont exclues |
+| REC-L1-014 | Lot 1 | Un visiteur trie les recettes par calories sans filtre nutritionnel | Les valeurs disponibles sont classées par ordre croissant, les égalités sont départagées par le titre puis l'identifiant, et les valeurs indisponibles figurent à la fin |
+| REC-L1-015 | Lot 1 | Une recette contient 200 g d'un ingrédient à 100 kcal/100 g | La contribution calculée est de 200 kcal |
+| REC-L1-016 | Lot 1 | Une recette contient 0,2 kg d'un ingrédient à 100 kcal/100 g | La contribution calculée est de 200 kcal |
+| REC-L1-017 | Lot 1 | Un utilisateur saisit une quantité en millilitres au lot 1 | Le formulaire refuse cette unité |
+| REC-L1-018 | Lot 1 | Deux ingrédients apportent chacun 0,25 kcal et la recette donne deux portions | L'affichage indique 1 kcal pour la recette et 0 kcal par portion, calculées à partir du total de 0,50 kcal |
+| REC-L1-019 | Lot 1 | Une recette apporte 2,5 g de protéines pour deux portions | L'affichage indique 2,5 g pour la recette et 1,3 g par portion |
+| REC-L1-020 | Lot 1 | La valeur CIQUAL des lipides manque pour un ingrédient et les autres valeurs sont complètes | La recette peut être enregistrée. Seuls les lipides sont affichés comme « Non disponible » et un filtre sur les lipides exclut la recette |
+| REC-L1-021 | Lot 1 | Tous les ingrédients ont une valeur CIQUAL de 0 g de glucides pour 100 g | La recette et chaque portion affichent 0,0 g de glucides |
+| REC-L1-022 | Lot 1 | Une mise à jour CIQUAL modifie une valeur utilisée dans une recette | Les valeurs nutritionnelles affichées reflètent la donnée mise à jour |
+| REC-L1-023 | Lot 1 | Le propriétaire enregistre un nouveau nombre de portions sans modifier les quantités d'une recette | Le total nutritionnel reste identique et les valeurs par portion sont recalculées |
+| REC-L1-024 | Lot 1 | Un autre utilisateur tente de modifier une recette privée | L'accès est refusé |
+| REC-L1-025 | Lot 1 | Un fichier CIQUAL invalide est importé | L'import échoue sans perte de données |
+| REC-L1-026 | Lot 1 | Une ligne contient une valeur nutritionnelle négative et les autres lignes sont valides | Le rapport localise l'erreur et le catalogue reste intact |
+| REC-L1-027 | Lot 1 | Un code CIQUAL apparaît deux fois dans le même fichier | Un doublon identique est ignoré et signalé. Des lignes contradictoires bloquent l'import |
+| REC-L1-028 | Lot 1 | Un fichier CIQUAL valide est importé deux fois dans le même mode | Le second import ne crée aucun doublon et ne modifie pas les données déjà à jour |
+| REC-L1-029 | Lot 1 | Un ingrédient utilisé dans une recette est absent d'une mise à jour CIQUAL | En mode partiel, l'ingrédient reste inchangé. En mode complet, il est désactivé pour les nouvelles sélections et la recette conserve le lien et les dernières valeurs nutritionnelles |
+| REC-L1-030 | Lot 1 | Un code CIQUAL désactivé réapparaît dans un fichier valide | L'ingrédient est réactivé avec le même identifiant et ses valeurs sont mises à jour |
+| REC-L1-031 | Lot 1 | L'application est utilisée sur mobile. | Les vérifications du protocole de la section 9.3 sont validées. |
+| REC-L1-032 | Lot 1 | Un administrateur autorisé importe un fichier CIQUAL valide depuis Django Admin. | Les ingrédients sont créés ou mis à jour. Le rapport présente la version source, le résultat et les compteurs prévus en section 4.2. |
+| REC-L1-033 | Lot 1 | Un visiteur recherche un ingrédient actif importé, filtre le catalogue par catégorie et ouvre la fiche de l'ingrédient. | L'ingrédient apparaît dans les résultats attendus. La fiche affiche ses valeurs nutritionnelles disponibles pour 100 g. |
+| REC-L1-034 | Lot 1 | Un utilisateur sans droits administratifs tente d'accéder à la gestion des données ou de lancer un import CIQUAL. | L'accès est refusé et les données restent intactes. |
+| REC-L1-035 | Lot 1 | Un visiteur ouvre directement l'URL d'une recette publique puis recharge la page. | Angular affiche la fiche correspondant à l'URL dans les deux cas. |
+| REC-L1-036 | Lot 1 | Un utilisateur ouvre depuis son e-mail un lien valide de confirmation d'adresse ou de réinitialisation du mot de passe. | Le parcours correspondant s'ouvre directement et peut être mené à terme. |
+| REC-L1-037 | Lot 1 | La session du propriétaire expire pendant la modification d'une recette. | La modification est refusée, la recette enregistrée reste intacte et l'interface invite l'utilisateur à se reconnecter. |
+| REC-L1-038 | Lot 1 | Un autre utilisateur ouvre directement une fiche privée, interroge l'API correspondante ou demande l'URL de la photo. | Les accès aux données et à la photo sont refusés. L'interface indique que la fiche est inaccessible. |
+| REC-L1-039 | Lot 1 | Django rejette une modification de recette qui échoue à une validation côté serveur. | Le formulaire Angular affiche l'erreur correspondante et conserve les données saisies. La recette enregistrée reste intacte. |
+| REC-L2-001 | Lot 2 | Un utilisateur confirme la suppression de son compte avec des recettes publiques et privées | Les favoris du compte, les favoris associés à ses recettes et les entrées de son garde-manger sont supprimés. |
+| REC-L2-002 | Lot 2 | Le propriétaire passe une recette publique en privé | La recette est masquée dans les favoris des utilisateurs qui ont perdu l'accès. |
+| REC-L2-003 | Lot 2 | Le propriétaire rend à nouveau publique une recette privée | La recette réapparaît dans les listes de favoris où elle était enregistrée. |
+| REC-L2-004 | Lot 2 | Le propriétaire confirme la suppression d'une recette | Les favoris associés à la recette sont supprimés. |
+| REC-L2-005 | Lot 2 | Un utilisateur connecté ajoute deux fois la même recette à ses favoris | Une seule carte apparaît dans « Mes favoris » et la fiche propose « Retirer des favoris » |
+| REC-L2-006 | Lot 2 | Un utilisateur retire son dernier favori depuis « Mes favoris » | La carte disparaît, la page affiche « Aucun favori à afficher » et la fiche propose de nouveau l'ajout |
+| REC-L2-007 | Lot 2 | Un utilisateur ajoute une de ses recettes privées à ses favoris | La recette apparaît dans son espace « Mes favoris » et reste absente du catalogue public, même avec le filtre « Mes favoris » |
+| REC-L2-008 | Lot 2 | Une fiche indique 300 g pour 4 portions et le visiteur choisit 6 portions puis 2 | La fiche affiche successivement 450 g et 150 g. Le total nutritionnel s'adapte et la recette enregistrée reste inchangée |
+| REC-L2-009 | Lot 2 | L'utilisateur a 400 g de farine en stock et la recette en demande 300 g pour 4 portions | La farine est couverte pour 4 portions. À 6 portions, le bilan indique 50 g manquants et le stock reste à 400 g |
+| REC-L2-010 | Lot 2 | L'utilisateur saisit zéro ou un nombre fractionnaire dans le sélecteur de portions | Un message indique que le nombre doit être un entier strictement positif et le dernier résultat valide reste affiché |
+| REC-L2-011 | Lot 2 | Le garde-manger contient 0,2 kg de farine et la recette en demande 500 g | La recette apparaît parmi celles nécessitant un complément et indique 300 g de farine manquants |
+| REC-L2-012 | Lot 2 | Une recette contient deux lignes de 100 g et 150 g du même ingrédient et le garde-manger en contient 250 g | Les besoins sont additionnés et l'ingrédient est entièrement couvert |
+| REC-L2-013 | Lot 2 | Une recette contient un ingrédient absent du garde-manger et un autre présent en quantité suffisante | Le résultat indique que la quantité totale du premier ingrédient manque |
+| REC-L2-014 | Lot 2 | Une recette demande une quantité en grammes alors que le stock est indiqué en pièces sans équivalence | Le résultat affiche « Quantité à vérifier » et la recette ne figure pas parmi celles entièrement réalisables |
 
 ## **12. Livrables attendus**
 
@@ -823,7 +927,7 @@ La recette technique du lot 1 vérifie aussi les engagements CI/CD de la section
 4. Code source versionné sous Git.    
 5. Interface Angular et API Django intégrées, avec Django Admin.
 6. Scripts d'importation CIQUAL.    
-7. Tests automatisés et résultats de recette.    
+7. Plan de tests et matrice de traçabilité exigences/tests, jeux de données reproductibles, tests automatisés, résultats de recette et registre des anomalies avec preuves de correction, selon la section 11.
 8. Configuration Docker et Docker Compose.    
 9. Documentation technique incluant le contrat de l'API, guide d'installation et procédure de construction et de déploiement de l'interface Angular.
 10. Guide utilisateur et documentation d'administration.    
@@ -854,5 +958,6 @@ Le **lot 1** est accepté lorsque toutes les conditions suivantes sont remplies.
 - Tous les scénarios du lot 1 de la section 11 sont exécutés avec succès et leurs résultats figurent dans le rapport de recette. Les seuils de performance et les contrôles d'accessibilité et de compatibilité mobile des sections 9.1 à 9.3 sont validés et documentés.
 - L'interface Angular, l'API Django et Django Admin fonctionnent ensemble dans l'environnement Docker documenté. Les parcours du lot 1 sont validés de bout en bout.
 - La chaîne CI/CD de la section 8.4 est opérationnelle : les contrôles obligatoires réussissent sur le commit livré, les rapports sont consultables, les images déployées correspondent aux digests validés et les essais de blocage en cas d’échec décrits en section 11 sont documentés.
+- Les conditions de validation de la section 11.5 sont remplies : traçabilité complète des exigences du lot, résultats et preuves conservés, anomalies bloquantes corrigées et compte rendu de recette daté.
 
 Les scénarios du lot 2 sont validés lors de la livraison de ce lot.
