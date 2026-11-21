@@ -1,0 +1,284 @@
+@startuml
+title Cooking Assistant — Modèle conceptuel de données
+hide circle
+hide methods
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor<<entite>> #EDF4FA
+  BackgroundColor<<association>> #FFF3D6
+}
+
+legend left
+  MCD en notation Merise adaptée à PlantUML.
+  Entités : rectangles bleus ; associations : rectangles jaunes.
+  Les cardinalités sont placées du côté de l'entité :
+  0,1 = facultatif et unique ; 1,1 = obligatoire et unique ;
+  0,n = facultatif et multiple ; 1,n = obligatoire et multiple.
+  <<identifiant>> : identifiant conceptuel, sans clé étrangère ni type SQL.
+  Les propriétés facultatives sont signalées par « (facultatif) ».
+  Les identifiants propres aux associations seront définis dans le MLD.
+endlegend
+
+' Entités du lot 1 : comptes, catalogue et recettes.
+entity "Utilisateur\n[lot 1]" as Utilisateur <<entite>> {
+  Identifiant utilisateur <<identifiant>>
+  --
+  Nom d'affichage
+  Adresse e-mail
+  Mot de passe protégé
+  Image de profil (facultatif)
+  Date de confirmation de l'adresse (facultatif)
+  Rôle
+}
+
+entity "Demande de validation de compte\n[lot 1]" as DemandeCompte <<entite>> {
+  Identifiant de demande <<identifiant>>
+  --
+  Usage
+  Code de validation protégé
+  Adresse e-mail cible
+  Date d'émission
+  Date d'expiration
+  Date d'utilisation (facultatif)
+}
+
+entity "Catégorie alimentaire\n[lot 1]" as CategorieAlimentaire <<entite>> {
+  Identifiant de catégorie alimentaire <<identifiant>>
+  --
+  Libellé
+}
+
+entity "Ingrédient\n[lot 1]" as Ingredient <<entite>> {
+  Identifiant ingrédient <<identifiant>>
+  --
+  Code CIQUAL
+  Désignation française
+  Énergie en kcal pour 100 g (facultatif)
+  Protéines en g pour 100 g (facultatif)
+  Glucides en g pour 100 g (facultatif)
+  Lipides en g pour 100 g (facultatif)
+  Image (facultatif)
+  Actif
+}
+
+entity "Catégorie de recette\n[lot 1]" as CategorieRecette <<entite>> {
+  Identifiant de catégorie de recette <<identifiant>>
+  --
+  Libellé
+}
+
+entity "Recette\n[lot 1]" as Recette <<entite>> {
+  Identifiant recette <<identifiant>>
+  --
+  Titre
+  Description (facultatif)
+  Temps de préparation en minutes
+  Temps de cuisson en minutes (facultatif)
+  Nombre de portions
+  Photo (facultatif)
+  Visibilité
+  Pays d'origine (facultatif)
+}
+
+entity "Ligne d'ingrédient\n[lot 1]" as LigneIngredient <<entite>> {
+  Identifiant de ligne <<identifiant>>
+  --
+  Quantité
+  Unité
+}
+
+entity "Étape de préparation\n[lot 1]" as Etape <<entite>> {
+  Identifiant étape <<identifiant>>
+  --
+  Position
+  Instruction
+}
+
+' Entités du lot 2 : stock et conversions propres aux ingrédients.
+entity "Garde-manger\n[lot 2]" as GardeManger <<entite>> {
+  Identifiant garde-manger <<identifiant>>
+}
+
+entity "Équivalence de mesure\n[lot 2]" as Equivalence <<entite>> {
+  Identifiant équivalence <<identifiant>>
+  --
+  Unité
+  Masse en grammes pour une unité
+}
+
+' Entités du lot 3 et historique commun aux imports des lots 1 et 3.
+entity "Source externe\n[lot 3]" as SourceExterne <<entite>> {
+  Identifiant source <<identifiant>>
+  --
+  Code de source
+  Nom
+  Adresse du site ou de l'API
+}
+
+entity "Alias d'ingrédient\n[lot 3]" as AliasIngredient <<entite>> {
+  Identifiant alias <<identifiant>>
+  --
+  Libellé
+  Identifiant externe (facultatif)
+}
+
+entity "Traitement d'import\n[lots 1 et 3]" as ImportTraitement <<entite>> {
+  Identifiant traitement <<identifiant>>
+  --
+  Type d'import
+  Version des données source (conditionnel)
+  Mode d'import (conditionnel)
+  Statut
+  Date de début
+  Date de fin (facultatif tant qu'en cours)
+  Rapport (facultatif tant qu'en cours)
+}
+
+' Associations sans propriété : les liens remplacent les clés étrangères.
+class "Concerner le compte" as ConcernerCompte <<association>>
+class "Classer l'aliment" as ClasserAliment <<association>>
+class "Classer la recette" as ClasserRecette <<association>>
+class "Posséder la recette" as PossederRecette <<association>>
+class "Composer la recette" as ComposerRecette <<association>>
+class "Désigner l'aliment" as DesignerAliment <<association>>
+class "Décrire la préparation" as DecrirePreparation <<association>>
+class "Disposer d'un garde-manger" as DisposerStock <<association>>
+class "Définir une équivalence" as DefinirEquivalence <<association>>
+class "Désigner par un alias" as DesignerAlias <<association>>
+class "Spécifier la source de l'alias" as SourcerAlias <<association>>
+class "Déclencher un import" as DeclencherImport <<association>>
+class "Importer depuis" as SourcerImport <<association>>
+
+' Associations porteuses de propriétés : aucune clé technique à ce niveau.
+class "Ajouter aux favoris\n[lot 2]" as Favoriser <<association>> {
+  Date d'ajout
+}
+
+class "Stocker\n[lot 2]" as Stocker <<association>> {
+  Quantité disponible
+  Unité
+}
+
+class "Provenir de\n[lot 3]" as Provenir <<association>> {
+  Identifiant externe de la recette
+  Attribution
+  Droits de réutilisation
+  Date de vérification des droits
+}
+
+' Lecture : pour une occurrence de l'entité, combien de participations
+' sont possibles à l'association ? Les cardinalités restent côté entité.
+Utilisateur "0,n" -- ConcernerCompte
+ConcernerCompte -- "1,1" DemandeCompte
+
+CategorieAlimentaire "0,n" -- ClasserAliment
+ClasserAliment -- "1,1" Ingredient
+
+CategorieRecette "0,n" -- ClasserRecette
+ClasserRecette -- "1,1" Recette
+
+Utilisateur "0,n" -- PossederRecette
+PossederRecette -- "1,1" Recette
+
+Recette "1,n" -- ComposerRecette
+ComposerRecette -- "1,1" LigneIngredient
+Ingredient "0,n" -- DesignerAliment
+DesignerAliment -- "1,1" LigneIngredient
+
+Recette "1,n" -- DecrirePreparation
+DecrirePreparation -- "1,1" Etape
+
+Utilisateur "0,n" -- Favoriser
+Favoriser -- "0,n" Recette
+
+Utilisateur "0,1" -- DisposerStock
+DisposerStock -- "1,1" GardeManger
+GardeManger "0,n" -- Stocker
+Stocker -- "0,n" Ingredient
+
+Ingredient "0,n" -- DefinirEquivalence
+DefinirEquivalence -- "1,1" Equivalence
+
+Recette "0,1" -- Provenir
+Provenir -- "0,n" SourceExterne
+
+Ingredient "0,n" -- DesignerAlias
+DesignerAlias -- "1,1" AliasIngredient
+SourceExterne "0,n" -- SourcerAlias
+SourcerAlias -- "0,1" AliasIngredient
+
+Utilisateur "0,n" -- DeclencherImport
+DeclencherImport -- "0,1" ImportTraitement
+SourceExterne "0,n" -- SourcerImport
+SourcerImport -- "0,1" ImportTraitement
+
+note left of DemandeCompte
+  CDC 4.1 : inscription, changement d'adresse ou réinitialisation.
+  Une demande au maximum par utilisateur et usage dans l'état courant.
+  Un nouvel envoi remplace la demande précédente du même usage.
+  Usage unique, avant expiration ; adresse actuelle conservée
+  jusqu'à confirmation d'un changement d'adresse.
+  Cette entité correspond à jeton_compte dans le MLD.
+end note
+
+note left of LigneIngredient
+  CDC 4.3, 4.5 et 4.6 : quantité strictement positive.
+  Une ligne appartient à une recette et désigne un ingrédient.
+  Plusieurs lignes du même ingrédient dans une recette sont autorisées.
+  C'est pourquoi la ligne possède une identité propre.
+  Lot 1 : g ou kg ; lot 2 : extension des unités autorisées.
+end note
+
+note right of Etape
+  CDC 4.5 : position unique dans une recette.
+  Une recette valide comporte au moins une étape et une ligne d'ingrédient.
+end note
+
+note right of Favoriser
+  CDC 4.9 : un seul favori par couple utilisateur / recette.
+  Un changement de visibilité conserve l'association,
+  mais son affichage dépend des droits de l'utilisateur.
+end note
+
+note right of Stocker
+  CDC 4.6 : une seule quantité par couple garde-manger / ingrédient.
+  Quantité strictement positive ; absence de stock = absence d'association.
+  Chaque garde-manger appartient à un seul utilisateur.
+end note
+
+note right of Equivalence
+  CDC 4.6 : unité unique pour un ingrédient, masse strictement positive.
+  Volumes et pièces : conversion spécifique à l'ingrédient.
+  Sans équivalence : « Quantité à vérifier ».
+end note
+
+note right of Provenir
+  CDC 4.7 : une recette manuelle n'a pas de provenance externe.
+  Une recette importée provient d'une seule source.
+  Le couple source / identifiant externe de recette est unique.
+  Cette association devient provenance_recette dans le MLD.
+end note
+
+note right of AliasIngredient
+  CDC 4.8 et 6.3 : sans source, synonyme global sans identifiant externe.
+  Avec source, correspondance propre au fournisseur.
+  Un identifiant externe renseigné désigne au plus un alias par source.
+  Pas de doublon de libellé normalisé pour un ingrédient et une source,
+  ni parmi les synonymes globaux d'un même ingrédient.
+  Un libellé ambigu nécessite une validation humaine.
+end note
+
+note right of ImportTraitement
+  CDC 4.2 et 4.8 : CIQUAL ou recettes externes.
+  CIQUAL : version source et mode partiel/complet obligatoires,
+  sans association à une source externe.
+  Recettes externes : source obligatoire, sans mode CIQUAL.
+  Un administrateur déclenche le traitement ; son lien peut disparaître
+  après suppression du compte, tandis que le rapport est conservé.
+  À la fin : date et rapport avec résultat, compteurs et erreurs.
+end note
+
+note "Règles générales\nAdresse e-mail unique sans distinction de casse ; code CIQUAL et code de source uniques.\nLibellé de catégorie unique au sein de chaque type de catégorie.\nNutrition inconnue distincte de zéro ; quantités et calculs décimaux.\nNombre de portions entier > 0 ; durées entières >= 0 ; visibilité privée par défaut.\nTotaux nutritionnels et portions choisies à la consultation : données calculées, non persistées ici.\nIngrédient désactivé : liens existants conservés.\nSuppression du compte : recettes, favoris, stock et demandes associés supprimés.\nSuppression d'une recette : lignes, étapes, favoris, provenance et photo associés supprimés.\nLes préférences utilisateur restent à définir dans le cahier des charges." as ReglesMetier
+
+@enduml
