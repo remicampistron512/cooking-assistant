@@ -43,11 +43,16 @@
   - [4.8. Gestion des favoris](#48-gestion-des-favoris)
     - [4.8.1. Ajouter ou retirer un favori](#481-ajouter-ou-retirer-un-favori)
     - [4.8.2. Affichage dans « Mes favoris »](#482-affichage-dans--mes-favoris-)
+  - [4.9. Listes de courses personnelles](#49-listes-de-courses-personnelles)
+    - [4.9.1. Fonctionnalités et parcours](#491-fonctionnalités-et-parcours)
+    - [4.9.2. Règles de gestion](#492-règles-de-gestion)
+    - [4.9.3. Conflits, indisponibilité et suppression du compte](#493-conflits-indisponibilité-et-suppression-du-compte)
 - [5. Arborescence du site](#5-arborescence-du-site)
 - [6. Architecture technique](#6-architecture-technique)
   - [6.1. Technologies retenues](#61-technologies-retenues)
   - [6.2. Architecture applicative](#62-architecture-applicative)
   - [6.3. Modèle de données prévisionnel](#63-modèle-de-données-prévisionnel)
+    - [6.3.1. Documents MongoDB des listes de courses](#631-documents-mongodb-des-listes-de-courses)
 - [7. Identité graphique et ergonomie](#7-identité-graphique-et-ergonomie)
 - [8. Hébergement et déploiement](#8-hébergement-et-déploiement)
   - [8.1. Stratégie d'hébergement](#81-stratégie-dhébergement)
@@ -107,7 +112,7 @@ Trois profils d'utilisateurs sont envisagés.
 | Profil              | Description                       | Principales possibilités                                                                |
 | ------------------- | --------------------------------- | --------------------------------------------------------------------------------------- |
 | Visiteur            | Utilisateur non authentifié       | Consulter et rechercher les recettes publiques, consulter les ingrédients               |
-| Utilisateur inscrit | Utilisateur disposant d'un compte | Créer des recettes, gérer ses favoris et son garde-manger                               |
+| Utilisateur inscrit | Utilisateur disposant d'un compte | Créer des recettes, gérer ses favoris, son garde-manger et ses listes de courses personnelles |
 | Administrateur      | Responsable de la plateforme      | Administrer les recettes, ingrédients, utilisateurs et imports CIQUAL |
 
 Les visiteurs pourront consulter le contenu public sans obligation de créer un compte. Les fonctionnalités personnelles nécessiteront une authentification.
@@ -129,7 +134,7 @@ Les recettes sont saisies dans l'application par les utilisateurs. Le catalogue 
 
 **Lot 2 — Assistance culinaire**
 
-Garde-manger personnel, recherche de recettes réalisables, conversions au-delà des unités de masse du lot 1, adaptation des quantités à la consultation selon le nombre de portions choisi, gestion des favoris et filtre « Mes favoris ».
+Garde-manger personnel, recherche de recettes réalisables, conversions au-delà des unités de masse du lot 1, adaptation des quantités à la consultation selon le nombre de portions choisi, gestion des favoris et filtre « Mes favoris », ainsi que listes de courses personnelles saisies manuellement et stockées dans MongoDB.
 
 ### **3.1. Méthode de gestion du projet**
 
@@ -182,7 +187,7 @@ Les jalons suivants organisent la progression. Les dates cibles sont fixées dan
 | J2 — Conception et environnement prêts | CON-01, CON-02, DAT-01, ENV-01, QUA-01 | Parcours et architecture documentés, modèles cohérents avec le périmètre, environnement reproductible et premiers contrôles automatisés exécutables. | J1 |
 | J3 — Socle fonctionnel intégré | CPT-01/02, ING-01/02, REC-01/02/03, NUT-01, ADM-01 | Parcours du lot 1 utilisables de bout en bout avec leurs vérifications associées. | J2 |
 | J4 — Lot 1 livré et accepté | SEC-01, TST-01, OPS-01, DOC-01 pour le lot 1 | Critères de la section 14 satisfaits, rapport de recette conservé, version identifiée déployée en démonstration et documentation de livraison disponible. | J3 |
-| J5 — Lot 2 livré et accepté | FAV-01, POR-01, GAR-01, UNI-01, GAR-02 et compléments de tests, déploiement et documentation | Scénarios du lot 2 validés, contrôles de non-régression du lot 1 réussis et version mise à jour en démonstration. | J4 |
+| J5 — Lot 2 livré et accepté | FAV-01, POR-01, GAR-01, UNI-01, GAR-02, listes de courses (référence CRS-01 à créer dans le backlog) et compléments de tests, déploiement et documentation | Scénarios du lot 2 validés, accès MongoDB et restauration vérifiés, contrôles de non-régression du lot 1 réussis et version mise à jour en démonstration. | J4 |
 
 Les vérifications de sécurité, la préparation des tests et la documentation commencent dès J2. Leur rattachement à J4 et J5 désigne leur validation pour la livraison, et non leur démarrage. La charge de chaque jalon correspond aux tâches qui lui sont affectées, sans compter deux fois les travaux transversaux.
 
@@ -228,7 +233,7 @@ Une tâche terminée n’implique pas que le lot est livré : la livraison exige
 - Le formulaire d'inscription demande un nom d'affichage, une adresse e-mail, un mot de passe et sa confirmation. L'adresse e-mail sert d'identifiant de connexion et doit être unique, sans distinction de casse. Le serveur valide les champs et applique les mêmes règles de mot de passe à l'inscription et à la réinitialisation.
 - Le compte est activé lorsque l'utilisateur ouvre le lien de confirmation envoyé par e-mail. Le lien est à usage unique et expire après 24 heures. Un nouvel envoi est possible depuis l'écran de connexion et invalide le lien précédent.
 - Après activation, l'utilisateur peut se connecter et se déconnecter. Depuis « Compte utilisateur », il peut consulter son profil et modifier son nom d'affichage. Un changement d'adresse exige la saisie du mot de passe actuel et la confirmation de la nouvelle adresse. L'adresse précédente reste active jusqu'à cette confirmation.
-- Le compte permet de gérer ses préférences et donne accès à « Mes recettes » et, au lot 2, à « Mes favoris » et au garde-manger personnel.
+- Le compte permet de gérer ses préférences et donne accès à « Mes recettes » et, au lot 2, à « Mes favoris », au garde-manger personnel et à « Mes listes de courses ».
 
 #### **4.1.2. Réinitialisation du mot de passe**
 
@@ -242,6 +247,7 @@ Une tâche terminée n’implique pas que le lot est livré : la livraison exige
 - Depuis « Compte utilisateur », l'utilisateur peut demander la suppression de son compte. L'écran de confirmation annonce la suppression définitive de ses recettes publiques et privées, de ses favoris et de son garde-manger. L'utilisateur doit ressaisir son mot de passe et confirmer l'action. L'annulation laisse ses données intactes.
 - Après confirmation, le compte est supprimé et ses sessions et liens de réinitialisation sont invalidés. Toutes les recettes dont il était propriétaire sont supprimées selon la section 4.5.5. Leurs fiches et leurs photos deviennent inaccessibles, les photos téléversées sont supprimées du stockage et les favoris associés sont retirés des comptes qui les avaient enregistrées.
 - Les favoris personnels et les entrées du garde-manger du compte supprimé sont effacés. Les recettes appartenant aux autres comptes et les ingrédients partagés du catalogue CIQUAL sont conservés.
+- Au lot 2, les listes de courses et leurs articles sont également effacés dans MongoDB. La confirmation annonce cette conséquence. La suppression coordonnée des données SQL et MongoDB suit la procédure de la section 4.9.3, y compris en cas de panne ; elle s’applique aussi à une suppression administrative du compte.
 
 ### **4.2. Catalogue des ingrédients**
 
@@ -436,6 +442,38 @@ Les favoris sont disponibles au lot 2. Ils sont associés au compte et accessibl
 - Les favoris sont affichés du plus récemment ajouté au plus ancien. Si aucune recette n'est visible, la page affiche « Aucun favori à afficher » et propose un lien vers le catalogue public.
 - Quand la recette d'un autre utilisateur devient privée, elle est masquée dans « Mes favoris ». Elle réapparaît si elle redevient publique. Quand une recette est supprimée, les favoris associés sont supprimés conformément à la section 4.5.5.
 
+### **4.9. Listes de courses personnelles**
+
+Les listes de courses sont disponibles au **lot 2** après connexion. Elles sont saisies manuellement et réservées à leur propriétaire. La génération depuis les ingrédients manquants d’une recette ou du garde-manger, le partage et la collaboration sont des évolutions hors de cette première version.
+
+#### **4.9.1. Fonctionnalités et parcours**
+
+- Depuis « Mes listes de courses », l’utilisateur crée une liste en saisissant son nom, consulte ses listes, ouvre une liste et la renomme. Une nouvelle liste peut être vide. L’écran vide propose « Créer une liste ».
+- Les listes sont présentées par date de modification décroissante, puis par identifiant pour départager les égalités, avec une pagination de 20 listes. Chaque entrée indique le nom, la date de modification et le nombre d’articles achetés sur le total.
+- Dans une liste, l’utilisateur ajoute un article en saisissant un libellé, une quantité facultative et une unité facultative selon la section 4.9.2. Il peut modifier ces informations, supprimer l’article, le marquer « acheté » ou le remettre « à acheter ». Le libellé de la case à cocher reste accessible au clavier et aux lecteurs d’écran.
+- Les articles restent dans leur ordre d’ajout, y compris lorsqu’ils sont cochés. Les articles achetés sont visuellement distingués sans être masqués ; leur état n’est pas indiqué uniquement par une couleur. Le compteur est recalculé après chaque opération confirmée.
+- Supprimer une liste nécessite une confirmation annonçant la suppression de tous ses articles. Annuler conserve la liste. Après suppression, elle disparaît de la liste des résultats et son accès direct devient introuvable.
+
+#### **4.9.2. Règles de gestion**
+
+- Le nom d’une liste et le libellé d’un article sont des textes obligatoires de 1 à 120 caractères après suppression des espaces aux extrémités. Des listes ou articles de même nom sont autorisés ; leurs identifiants permettent de les modifier indépendamment.
+- La quantité peut être absente. Lorsqu’elle est renseignée, elle doit être un nombre décimal fini strictement positif, inférieur ou égal à 1 000 000 et comportant au plus trois décimales. L’unité est facultative avec une quantité ; elle est interdite sans quantité. Les unités proposées sont `g`, `kg`, `ml`, `l`, `pièce`, `paquet`, `boîte` et `bouteille`. Il s’agit d’indications de courses, sans conversion automatique ni calcul nutritionnel.
+- Une liste contient au maximum **200 articles**, achetés ou non. Ajouter un 201e article est refusé sans modifier la liste. Une liste dont tous les articles sont supprimés reste disponible et vide.
+- Chaque liste et chaque article possèdent un identifiant généré par le serveur. Le propriétaire est déterminé à partir de la session Django ; il ne peut pas être choisi ou modifié par une requête cliente. L’état `achete` est un booléen, initialement faux. Cocher ou décocher transmet l’état souhaité, et non une instruction d’inversion.
+- Une opération ne peut viser qu’un article appartenant à la liste demandée et qu’une liste appartenant au compte authentifié. Un article ou une liste inaccessible ou inexistant produit un refus 404. L’absence de session produit 401 ; une saisie invalide produit 400 et conserve les données déjà enregistrées.
+- Les listes sont privées, y compris vis-à-vis des autres administrateurs dans les parcours applicatifs. Les opérations d’écriture sont protégées par CSRF. Les textes sont affichés comme du texte brut selon la section 10.2.
+- Les articles ne sont pas liés au catalogue CIQUAL : un article peut désigner du pain ou un produit non alimentaire. Ajouter, cocher, modifier ou supprimer un article ne modifie ni le garde-manger, ni les recettes, ni les ingrédients. Les noms et quantités ne sont pas fusionnés automatiquement.
+
+#### **4.9.3. Conflits, indisponibilité et suppression du compte**
+
+Chaque liste porte une révision. Une modification ou une suppression doit correspondre à la révision lue par le client ; une révision absente ou de type invalide produit 400. Une mise à jour acceptée incrémente cette révision et actualise la date de modification côté serveur, y compris pour une opération sur un article. Si deux onglets utilisent la même révision, la première écriture réussit et la seconde reçoit **409**, sans écraser le résultat enregistré. L’interface conserve la saisie locale, signale le conflit et propose de recharger les données avant de soumettre à nouveau.
+
+Une indisponibilité de MongoDB produit **503** sur les opérations de courses ; l’interface annonce le problème et conserve les saisies non confirmées. Un délai d’attente après envoi peut laisser le résultat de l’écriture indéterminé : l’application ne présente pas la sauvegarde comme acquise et invite à recharger avant de réessayer. Les fonctionnalités SQL indépendantes restent accessibles. Les données ne sont pas recopiées dans SQLite comme solution de repli.
+
+La suppression d’un compte n’est pas une transaction commune aux deux bases. Au lot 2, une demande confirmée est d’abord enregistrée durablement côté SQL et le compte passe en suppression en cours : ses sessions sont invalidées, sa connexion et les nouvelles écritures sont interdites, et ses contenus privés comme publics deviennent inaccessibles. Les opérations déjà engagées sont coordonnées avec cette transition pour qu’aucune nouvelle liste ne puisse apparaître après la purge. Le service supprime ensuite toutes ses listes MongoDB, puis finalise les suppressions SQL et médias prévues en section 4.1.3.
+
+En cas d’échec d’une étape, la demande reste enregistrée et une commande de reprise documentée permet de poursuivre les étapes restantes de manière idempotente. Le message utilisateur indique que la suppression est en cours ; aucun succès définitif n’est annoncé avant la fin des opérations. L’exploitation suit les demandes en échec sans exposer le contenu des listes. La suppression d’un compte ne supprime jamais les listes d’un autre compte.
+
 ## **5. Arborescence du site**
 
 - **Accueil**
@@ -465,6 +503,14 @@ Les favoris sont disponibles au lot 2. Ils sont associés au compte et accessibl
     Que puis-je cuisiner ?
     
 - **Compte utilisateur**
+
+- **Listes de courses** — lot 2
+
+    Mes listes de courses
+
+    Créer / renommer une liste
+
+    Articles, quantités et état acheté
     
 - **Administration**
 
@@ -481,6 +527,7 @@ Les favoris sont disponibles au lot 2. Ils sont associés au compte et accessibl
 | Navigation               | Angular Router |
 | API                      | API REST JSON sous Django. Django REST Framework pourra être retenu pour standardiser la validation, les permissions et la pagination. |
 | Base de données initiale | SQLite                               |
+| Base documentaire — lot 2 | MongoDB pour les listes de courses ; accès côté serveur Django via PyMongo. Versions compatibles fixées dans le projet. |
 | Authentification         | Sessions Django par cookie et protection CSRF |
 | Administration           | Django Admin |
 | Construction du front    | Angular CLI, Node.js et npm. Les versions compatibles sont fixées dans le projet et les dépendances sont verrouillées. |
@@ -501,9 +548,13 @@ Django valide les données côté serveur, applique les droits d'accès, exécut
 
 Le contrat de l'API décrit les routes, les formats des requêtes et des réponses, les erreurs de validation, les droits d'accès et la pagination. Le schéma des couches distingue Angular, l'API Django, les services métier, la base de données et le stockage des photos.
 
+Au lot 2, Angular accède aux listes de courses exclusivement par l’API Django. Un composant d’accès aux données dédié utilise PyMongo pour les créations, lectures, modifications d’articles imbriqués et suppressions dans MongoDB. Les comptes, sessions, recettes, ingrédients, favoris et stocks restent relationnels. Django Admin ne devient pas une interface de consultation des listes personnelles. MongoDB n’est jamais accessible directement depuis le navigateur. [Pilote Python PyMongo](https://www.mongodb.com/docs/languages/python/pymongo-driver/current/)
+
 **Base de données**
 
 SQLite / PostgreSQL
+
+MongoDB au lot 2, uniquement pour les documents de listes de courses.
 
 **Stockage média**
 
@@ -534,6 +585,27 @@ Les principales entités sont :
 |PantryItem|Ingrédient disponible dans le garde-manger|
 
 Les entités du socle seront implémentées en priorité. Les autres seront introduites progressivement, selon les lots retenus.
+
+#### **6.3.1. Documents MongoDB des listes de courses**
+
+Une collection `listes_courses` contient un document par liste ; ses articles sont des sous-documents imbriqués. Le tableau borné à 200 articles permet de conserver ensemble les informations consultées et modifiées dans ce parcours.
+
+| Champ | Contenu et contrainte |
+| --- | --- |
+| `_id` | Identifiant unique de la liste, généré côté serveur. |
+| `utilisateur_id` | Identifiant du compte SQL propriétaire, de type fixé et validé ; ce lien applicatif n’est pas une clé étrangère entre bases. |
+| `nom` | Texte conforme à la section 4.9.2. |
+| `cree_le`, `modifie_le` | Dates UTC définies par le serveur. La date de création est conservée. |
+| `revision` | Entier positif, initialement 1, incrémenté lors de chaque modification acceptée. |
+| `articles` | Tableau de 0 à 200 objets, dans l’ordre d’ajout. |
+| `articles[].id` | Identifiant serveur unique dans la liste. |
+| `articles[].libelle` | Texte conforme à la section 4.9.2. |
+| `articles[].quantite`, `articles[].unite` | Facultatifs ; quantité stockée en décimal exact lorsqu’elle existe, unité contrôlée. La représentation décimale dans le JSON de l’API est documentée dans son contrat. |
+| `articles[].achete` | Booléen obligatoire, faux à l’ajout. |
+
+La validation Django contrôle les champs, types, bornes et règles croisées. Une validation de collection MongoDB impose également la structure et les types autorisés, avec rejet des documents invalides. Les scripts versionnés installent cette validation et un index composé sur `utilisateur_id`, `modifie_le` décroissant et `_id` pour la consultation paginée. [Validation de schéma MongoDB](https://www.mongodb.com/docs/manual/core/schema-validation/)
+
+Les filtres de lecture et d’écriture incluent toujours le propriétaire issu de la session. Pour une mutation, ils incluent aussi la liste et sa révision attendue ; les opérations sur les articles et l’incrément de révision sont exécutés dans la même écriture atomique du document. L’application distingue le conflit sur une liste autorisée (409) de l’accès interdit ou inexistant (404). Les requêtes MongoDB sont construites par le serveur, jamais à partir d’un filtre ou d’opérateurs reçus du client. [Atomicité et contrôle des mises à jour concurrentes](https://www.mongodb.com/docs/manual/core/write-operations-atomicity/)
 
 ## **7. Identité graphique et ergonomie**
 
@@ -588,6 +660,7 @@ L'environnement d'hébergement comprendra :
 - **Gunicorn** comme serveur d'application WSGI pour Django.    
 - **Caddy** pour servir les fichiers compilés d'Angular et acheminer les requêtes vers Django sous `/api/` et `/admin/`, sur la même origine. Pour une route de l'interface ouverte directement ou rechargée, Caddy sert `index.html`. Les routes API et d'administration, les fichiers statiques et les médias sont exclus de ce mécanisme. Les demandes de photos privées passent par le contrôle d'accès Django.
 - **SQLite** pour la phase initiale, avec une migration possible vers PostgreSQL pour un usage multiutilisateur plus important.    
+- Au lot 2, **MongoDB** avec volume persistant, authentification et version d’image fixée, sur le réseau interne Docker. Le compte applicatif est limité aux opérations nécessaires sur les listes ; aucun port MongoDB n’est exposé publiquement. Les secrets de connexion sont fournis à Django par l’environnement.
 - Un espace de stockage persistant pour les fichiers médias, notamment les photographies des recettes et des ingrédients.    
 
 La configuration des différents services devra permettre leur mise à jour et leur redémarrage indépendamment lorsque cela est possible.
@@ -630,6 +703,8 @@ La chaîne d’intégration et de livraison continues repose sur **GitHub Action
 - Le déploiement en démonstration est lancé manuellement par Rémi depuis GitHub Actions, en sélectionnant une version publiée et validée. Les étapes de mise à jour sont ensuite automatisées ; aucune mise en production n’est déclenchée à chaque commit.
 
 Les versions de Python, Node.js et des outils sont fixées dans le projet. La CI installe les dépendances verrouillées, notamment avec `npm ci` pour Angular. Elle utilise une base SQLite et des médias temporaires, des données de test reproductibles et un service d’e-mails de test, sans données personnelles réelles ni accès à la base de démonstration ou de production.
+
+Pour le lot 2, la CI démarre aussi un véritable service MongoDB isolé, avec la version retenue, la validation et les index installés par les scripts du projet. Elle exécute les tests d’intégration PyMongo, les tests négatifs NoSQL, les conflits de révision et les parcours E2E des listes. Ces suites deviennent obligatoires dans `ci-validation` pour J5 ; une simulation de collection ne suffit pas à valider l’intégration. Les deux images applicatives restent Django/Gunicorn et Caddy/Angular ; MongoDB utilise une image de service versionnée et fait partie de la configuration de déploiement du lot 2.
 
 #### **8.4.2. Contrôles obligatoires du pipeline**
 
@@ -687,6 +762,8 @@ Elle devra couvrir :
 
 Les sauvegardes devront être conservées sur un support distinct du serveur principal.
 Une procédure de restauration sera documentée et testée périodiquement.
+
+Au lot 2, la sauvegarde couvre également les documents MongoDB, les index, les règles de validation et les demandes SQL de suppression de compte en cours. Pour obtenir un ensemble cohérent, une sauvegarde coordonnée met temporairement les écritures en maintenance et attend la fin des opérations engagées avant de sauvegarder les deux bases. Le jeu de sauvegarde identifie la version applicative et les sauvegardes SQL/MongoDB associées. La restauration est testée en environnement isolé, avec vérification des propriétaires, articles et états cochés. Avant toute réouverture, les suppressions de comptes intervenues depuis la sauvegarde sont réappliquées à partir du registre de suppression conservé séparément ; une restauration ne doit pas réexposer leurs listes.
 
 ### 8.6. Évolutivité et migration vers AWS
 
@@ -782,6 +859,7 @@ Dans la matrice, la recette et les données personnelles considérées appartien
 | Consulter les rapports d’import CIQUAL | Non | Non | Non | Non | Oui, avec permission de consultation des rapports |
 | Lire ou gérer les favoris de A — lot 2 | Non | Oui | Non | Non | Non ; accès réservé au titulaire |
 | Lire ou gérer le garde-manger de A — lot 2 | Non | Oui | Non | Non | Non ; accès réservé au titulaire |
+| Lire, créer pour A, renommer ou supprimer une liste de courses de A et gérer ses articles — lot 2 | Non | Oui | Non | Non | Non ; accès réservé au titulaire |
 
 Les droits de propriétaire et d’administration se cumulent lorsqu’un même compte remplit les deux conditions. Les permissions d’administration sont attribuées explicitement et testées séparément, notamment l’import et la consultation des rapports. Les parcours utilisateur ne permettent pas de modifier son rôle, ses permissions ou ses attributs d’administration. Les listes publiques ne contiennent jamais de recette privée, même lorsqu’un administrateur consulte le catalogue public ; la consultation administrative utilise son parcours dédié.
 
@@ -795,6 +873,7 @@ Le contrat de l’API distingue les erreurs suivantes :
 - **403** lorsqu’un compte authentifié tente une action interdite sur une ressource qu’il peut consulter, ou lorsqu’une vérification CSRF échoue.
 - **404** lorsqu’une recette privée ou sa photo n’est pas accessible au demandeur, qu’elle existe ou non. Aucun titre, propriétaire, chemin de fichier ou contenu privé n’est renvoyé. Le même principe s’applique à l’accès aux favoris et au stock d’un autre compte.
 - **400** pour une saisie ou un contenu de fichier invalide ; **413** pour un fichier dépassant la taille autorisée. Les réponses de l’API indiquent une erreur exploitable par Angular, sans trace technique ni secret.
+- Au lot 2, les listes de courses appliquent 401 sans session, 404 pour une liste ou un article inaccessible, 400 pour un type, un champ ou une valeur invalide, 409 pour une révision dépassée et 503 en cas d’indisponibilité MongoDB. La protection CSRF reste obligatoire sur les écritures. Les opérateurs ou objets MongoDB fournis à la place de valeurs scalaires sont refusés ; les listes d’autrui restent invisibles aux administrateurs dans les parcours applicatifs.
 
 Ces codes concernent l’API et les accès médias. Django Admin peut rediriger un visiteur ou un compte non admis vers sa connexion. Un compte admis dans l’administration mais dépourvu de la permission nécessaire reçoit un refus 403 sur la vue protégée. Dans tous les cas, une redirection vers une page de connexion ne doit pas être interprétée par les tests comme une opération réussie.
 
@@ -832,10 +911,13 @@ La carte SEC-01 porte ces vérifications et TST-01 les relie à la matrice de tr
 | SEC-FIC-004 — INT | Importer, avec les droits et le CSRF requis, un fichier illisible renommé `.xls`, puis un classeur avec une ligne invalide. | Erreur de validation et rapport exploitable selon 4.2 ; aucun changement partiel du catalogue. Aucun contenu actif exécuté ; aucune erreur technique détaillée exposée. | REC-L1-025, REC-L1-026 ; ING-01 |
 | SEC-CPT-001 — INT | Depuis le profil ou l’inscription, soumettre un rôle administrateur, des permissions ou des attributs d’administration réservés au serveur. | 400 ; aucun privilège ajouté. Une nouvelle inscription valide conserve les droits d’un utilisateur ordinaire. | CPT-01, CPT-02, ADM-01 |
 | SEC-LOT2-001 — INT et E2E | Comme B, remplacer l’identifiant du propriétaire pour lire ou modifier les favoris ou le stock de A. Répéter avec un compte administrateur dans les parcours personnels. | 404 sans donnée de A ; aucun favori ni stock modifié. Chaque compte conserve l’accès à ses propres données. | FAV-01, GAR-01 ; lot 2 |
+| SEC-LST-001 — INT et E2E | Comme B puis comme administrateur, utiliser l’identifiant d’une liste de A pour la lire, la modifier ou la supprimer, ou viser l’un de ses articles. | 404 sans divulgation ni mutation. A conserve l’accès. Une tentative de fournir un propriétaire à la création reçoit 400. | REC-L2-024 ; section 4.9 |
+| SEC-LST-002 — INT et E2E | Avec la session de A, écrire sur sa liste sans jeton CSRF ou avec un jeton invalide. | 403 ; liste et articles inchangés. L’appel équivalent avec jeton valide fonctionne. | REC-L2-025 ; section 4.9 |
+| SEC-LST-003 — INT | Fournir un objet comportant un opérateur MongoDB à la place d’un identifiant, d’un nom ou d’une quantité ; tenter de transmettre un filtre ou un propriétaire arbitraire. | 400 ; aucun opérateur client exécuté, aucune lecture élargie ni modification de document. Une requête scalaire valide reste utilisable. | REC-L2-026 ; sections 4.9 et 6.3.1 |
 
 Les tests CSRF doivent activer explicitement les contrôles réels du client de test Django (`enforce_csrf_checks=True`) et ne pas se limiter à une simulation de vue qui contourne les middlewares. Les tests navigateur vérifient aussi la transmission normale du jeton par Angular. [Documentation du client de test Django](https://docs.djangoproject.com/en/6.0/topics/testing/tools/)
 
-Les résultats indiquent la version testée, les routes et méthodes réellement appelées, le profil, le jeu de données, la réponse et les invariants vérifiés, sans conserver de jeton de session ou de secret. Tout échec ouvre une anomalie selon la section 11.6 et bloque la validation du lot concerné jusqu’à correction et non-régression réussies. Les tests du lot 1 sont requis pour J4 ; SEC-LOT2-001 s’ajoute pour J5.
+Les résultats indiquent la version testée, les routes et méthodes réellement appelées, le profil, le jeu de données, la réponse et les invariants vérifiés, sans conserver de jeton de session ou de secret. Tout échec ouvre une anomalie selon la section 11.6 et bloque la validation du lot concerné jusqu’à correction et non-régression réussies. Les tests du lot 1 sont requis pour J4 ; SEC-LOT2-001 et SEC-LST-001 à SEC-LST-003 s’ajoutent pour J5.
 
 ## **11. Tests et recette fonctionnelle**
 
@@ -860,6 +942,7 @@ La matrice de couverture initiale est la suivante. Elle est détaillée par règ
 | Recherche et navigation — 4.4, 6.2, 8.2 | REC-03, CON-02, OPS-01 | REC-L1-012 à 014 et 035 | TU : validation des filtres ; INT : bornes, tris, pagination et visibilité ; E2E : combinaison de filtres et rechargement d’une route ; SEC : absence de recette privée dans les résultats publics. |
 | Favoris — 4.8 | FAV-01 | REC-L2-005 à 007, avec 001 à 004 | INT : unicité et conservation des liens selon la visibilité ; E2E : ajout, retrait et consultation ; SEC : isolation entre comptes. |
 | Portions, stock et conversions — 4.5.6, 4.6 | POR-01, GAR-01, UNI-01, GAR-02 | REC-L2-008 à 014 | TU : proportions, sommes et conversions ; INT : stock par utilisateur ; E2E : suggestions et manques ; SEC : absence d’accès au stock d’autrui et absence d’écriture lors d’une simple consultation. |
+| Listes de courses MongoDB — 4.9, 6.3.1 | CRS-01 (référence à créer), CPT-02, SEC-01, OPS-01 | REC-L2-015 à 034 ; SEC-LST-001 à 003 | TU : champs, bornes et état acheté ; INT sur MongoDB réel : CRUD, articles imbriqués, validation, révisions et suppression de compte ; E2E : parcours de courses ; SEC : isolation, CSRF, texte inerte et absence d’injection NoSQL. |
 | Performance, accessibilité et mobile — 9.1 à 9.3 | TST-01, CON-01 | REC-L1-031 et protocoles des sections 9.1 à 9.3 | Audits mesurés, contrôles automatisés, clavier, lecteurs d’écran et appareils réels ; rapports distincts du seul résultat E2E. |
 | Livraison, sauvegarde et protections CI — 8.4, 8.5 | QUA-01, OPS-01 | Recette technique CI/CD décrite au début de la section 11 | INT : démarrage des images, migrations et restauration ; E2E : vérifications après déploiement ; essais d’échec et de refus de livraison, avec rapports. |
 
@@ -892,6 +975,7 @@ Les fixtures et scripts de génération sont versionnés, documentés et réinit
 | JDD-NUT — Calculs | Valeurs synthétiques connues pour vérifier 200 g et 0,2 kg, totaux de 0,50 kcal, arrondis par portion, zéro distinct d’une valeur inconnue et bornes de filtre à 500 et 500,4 kcal. Les résultats de référence sont consignés explicitement. |
 | JDD-REC — Recettes et médias | Recettes publiques et privées de A et B, avec ou sans photo, plusieurs lignes du même ingrédient, étapes ordonnées, titres avec accents, égalités de tri et assez de recettes pour dépasser une page de résultats. Ajouter des images valides et des fichiers dont le contenu ne correspond pas au type déclaré ; tester les limites de taille définies par la configuration validée. |
 | JDD-LOT2 — Assistance culinaire | Favoris de A et B ; stocks vides, insuffisants, exactement suffisants et supérieurs au besoin ; masses en g/kg ; équivalences de volume ou de pièce présentes et absentes ; ingrédients désactivés encore référencés. |
+| JDD-CRS — Listes de courses | Documents appartenant à A et B : listes vides, listes de même nom, 21 listes pour la pagination, articles homonymes, quantités absentes et aux bornes, états achetés/non achetés, liste à 200 articles, révisions concurrentes, marqueurs de texte actif et valeurs de types interdits. Prévoir les données nécessaires aux pannes, reprises de suppression de compte et restaurations. |
 | JDD-PERF — Mesures | Jeu fixe d’au moins 1 000 recettes, catalogue CIQUAL importé et photos représentatives conformément à la section 9.1. Documenter la version CIQUAL, le volume des médias, le générateur, sa graine et les paramètres utilisés. |
 
 Chaque test remet ses données dans un état connu et ne dépend pas de l’ordre d’exécution. Les dates et heures sont contrôlées pour tester les expirations sans attendre leur durée réelle. Les identifiants de compte, médias et volumes temporaires sont isolés entre exécutions parallèles. Les jeux de performance sont séparés des petits jeux fonctionnels pour garder les tests courants rapides et reproductibles.
@@ -899,6 +983,8 @@ Chaque test remet ses données dans un état connu et ne dépend pas de l’ordr
 ### **11.4. Environnement et reproductibilité**
 
 L’environnement automatisé est défini par les configurations versionnées de la section 8.4 : dépendances verrouillées, SQLite de test, médias temporaires et réception locale des e-mails de test. Les tests unitaires frontend peuvent simuler les réponses HTTP ; les tests d’intégration et de bout en bout utilisent les composants réels concernés. Les e-mails de confirmation sont capturés dans le service de test afin de suivre les liens sans envoyer de message réel.
+
+Au lot 2, JDD-CRS est chargé dans une base MongoDB de test propre à l’exécution, avec le schéma et les index du projet. Les tests PyMongo contrôlent les documents réellement persistés ; les tests de conflit emploient deux clients avec la même révision. Les scénarios de panne arrêtent ou rendent indisponible uniquement le service de test et vérifient la reprise ; la procédure de remise à zéro nettoie aussi cette base.
 
 La recette manuelle utilise une instance Docker isolée avec les mêmes images identifiées par digest que la version candidate, Angular en configuration de production et Django avec DEBUG désactivé. Les différences nécessaires au test, notamment le service d’e-mails et les données synthétiques, sont documentées. La recette sécurité vérifie aussi le passage par Caddy et les contrôles d’accès aux médias.
 
@@ -997,6 +1083,26 @@ Les identifiants ci-dessous servent de référence à la matrice, aux rapports d
 | REC-L2-012 | Lot 2 | Une recette contient deux lignes de 100 g et 150 g du même ingrédient et le garde-manger en contient 250 g | Les besoins sont additionnés et l'ingrédient est entièrement couvert |
 | REC-L2-013 | Lot 2 | Une recette contient un ingrédient absent du garde-manger et un autre présent en quantité suffisante | Le résultat indique que la quantité totale du premier ingrédient manque |
 | REC-L2-014 | Lot 2 | Une recette demande une quantité en grammes alors que le stock est indiqué en pièces sans équivalence | Le résultat affiche « Quantité à vérifier » et la recette ne figure pas parmi celles entièrement réalisables |
+| REC-L2-015 | Lot 2 | A crée une liste nommée « Courses du week-end » puis recharge la page | La liste vide persiste dans MongoDB, appartient à A et affiche un compteur de 0 sur 0 |
+| REC-L2-016 | Lot 2 | A renomme une liste ; il essaie ensuite un nom vide, composé d’espaces ou de plus de 120 caractères | Le nom valide persiste ; chaque valeur invalide reçoit 400 et conserve le nom précédent |
+| REC-L2-017 | Lot 2 | A ajoute « Pain » sans quantité ni unité, puis « Tomates » avec 500 g | Les deux articles ont des identifiants distincts, restent dans l’ordre d’ajout et sont initialement non achetés |
+| REC-L2-018 | Lot 2 | A saisit une quantité nulle, négative, non numérique, non finie, supérieure à 1 000 000 ou à plus de trois décimales ; une unité sans quantité ou hors liste | Chaque saisie invalide reçoit 400 ; aucune modification n’est persistée. Les valeurs positives aux bornes et une quantité sans unité sont acceptées |
+| REC-L2-019 | Lot 2 | A coche puis décoche un article et recharge la page après chaque opération | L’état souhaité et le compteur persistent ; l’ordre des articles, les recettes et le stock restent inchangés |
+| REC-L2-020 | Lot 2 | A ajoute deux articles « Pain », puis modifie le second par son identifiant | Les deux lignes restent distinctes ; seule la ligne ciblée change |
+| REC-L2-021 | Lot 2 | A retire le dernier article de sa liste | La liste demeure vide et accessible ; le compteur affiche 0 sur 0 |
+| REC-L2-022 | Lot 2 | A annule puis confirme la suppression d’une liste | L’annulation conserve les données ; la confirmation supprime le document et tous ses articles. L’accès direct reçoit ensuite 404 |
+| REC-L2-023 | Lot 2 | Un visiteur appelle les opérations de courses sans session ; un compte non confirmé essaie de se connecter pour y accéder | L’API refuse par 401 sans donnée personnelle ; le compte non confirmé ne reçoit pas de session active |
+| REC-L2-024 | Lot 2 | B puis un administrateur essaient de lire, modifier ou supprimer une liste ou un article de A ; B fournit A comme propriétaire à la création | Les accès aux données de A reçoivent 404 ; le propriétaire fourni reçoit 400. Aucune liste de A n’est divulguée ou modifiée |
+| REC-L2-025 | Lot 2 | A écrit sur sa liste sans jeton CSRF puis avec un jeton invalide | Chaque requête reçoit 403 ; les documents sont inchangés. Le contrôle positif avec jeton valide réussit |
+| REC-L2-026 | Lot 2 | Un objet contenant un opérateur MongoDB est fourni dans un champ scalaire ou comme filtre client | La requête reçoit 400 ; les documents, leur propriétaire et les résultats accessibles restent inchangés |
+| REC-L2-027 | Lot 2 | A enregistre un marqueur HTML/JavaScript dans le nom d’une liste et le libellé d’un article | Le texte est affiché sans exécution, y compris après rechargement ; aucun élément actif n’est créé à partir de la saisie |
+| REC-L2-028 | Lot 2 | Deux onglets modifient une liste à partir de la même révision | La première écriture réussit ; la seconde reçoit 409 sans écrasement. L’interface conserve la saisie et propose de recharger |
+| REC-L2-029 | Lot 2 | MongoDB est indisponible lors d’une consultation ou d’une écriture | La fonction courses reçoit 503 et affiche un message ; aucune sauvegarde n’est annoncée. La consultation des recettes SQL reste utilisable |
+| REC-L2-030 | Lot 2 | A confirme la suppression de son compte alors que MongoDB est indisponible, puis l’exploitation relance après rétablissement | Le compte est bloqué et ses contenus inaccessibles ; la demande reste durablement en attente. La reprise efface toutes les listes puis finalise la suppression sans toucher B ; la répéter n’a pas d’effet indésirable |
+| REC-L2-031 | Lot 2 | Une sauvegarde SQL/MongoDB est restaurée en test, avec un compte supprimé après la sauvegarde | Les listes des comptes conservés retrouvent articles, propriétaires et états ; les suppressions postérieures sont réappliquées avant réouverture et les listes du compte supprimé ne sont pas exposées |
+| REC-L2-032 | Lot 2 | A ajoute un article à une liste qui en contient 199, puis tente d’en ajouter un autre | Le 200e article est accepté ; le 201e est refusé par 400 sans écraser les articles existants |
+| REC-L2-033 | Lot 2 | A consulte ses 21 listes, dont certaines ont le même nom ou la même date de modification | La pagination présente 20 puis 1 liste dans l’ordre défini ; aucune liste de B n’apparaît et les égalités sont départagées par identifiant |
+| REC-L2-034 | Lot 2 | Un test d’intégration tente d’insérer directement un document de structure invalide dans la collection de test | La validation MongoDB rejette l’écriture ; les documents valides restent disponibles et les index attendus sont présents |
 
 ## **12. Livrables attendus**
 
@@ -1015,6 +1121,7 @@ Les identifiants ci-dessous servent de référence à la matrice, aux rapports d
 11. Application déployée dans un environnement de démonstration.
 12. Suivi de projet : backlog Trello, planning des jalons, estimations et relevés prévu/réalisé, comptes rendus de revue et preuves de validation des tâches, selon la section 3.
 13. Chaîne CI/CD du lot 1 : workflows GitHub Actions, configurations des contrôles qualité, tests automatisés backend/frontend et de bout en bout, construction Angular, images Docker publiées et identifiées, rapports conservés, protection de la branche et procédure automatisée de déploiement de démonstration avec retour arrière documenté, selon la section 8.4.
+14. Au lot 2 : interface et API des listes de courses, composant PyMongo, modèle documentaire, scripts de validation/indexation, jeux JDD-CRS, tests NoSQL et E2E intégrés à la CI, configuration MongoDB et procédures de sauvegarde, restauration et reprise des suppressions de compte.
 
 ## **13. Risques et contraintes**
 
@@ -1026,6 +1133,7 @@ Les identifiants ci-dessous servent de référence à la matrice, aux rapports d
 |Complexité du périmètre|Retard de livraison|Développement par lots et priorisation|
 |Performances sur un grand catalogue|Recherche lente|Indexation et pagination|
 |Indisponibilité du service d'envoi d'e-mails|Confirmation du compte ou réinitialisation retardée|Gestion des échecs d'envoi et possibilité de renouveler la demande|
+|Indisponibilité MongoDB ou suppression de compte incomplète entre les bases|Listes momentanément indisponibles ou données à purger|Erreurs explicites, demandes de suppression durables, reprise idempotente, contrôle de restauration et tests de panne|
 ## **14. Critères d'acceptation du projet**
 
 Le **lot 1** est accepté lorsque toutes les conditions suivantes sont remplies.
@@ -1043,3 +1151,5 @@ Le **lot 1** est accepté lorsque toutes les conditions suivantes sont remplies.
 - Les droits de la section 10.1 et les tests négatifs du lot 1 de la section 10.3 sont vérifiés, avec preuve des refus attendus et de l’absence de modification ou de divulgation non autorisée.
 
 Les scénarios du lot 2 sont validés lors de la livraison de ce lot.
+
+Pour le lot 2, l’acceptation exige aussi le CRUD des listes et articles réellement persisté dans MongoDB, les tests REC-L2-015 à REC-L2-034 et SEC-LST-001 à SEC-LST-003 réussis, la CI du lot 2 validée avec MongoDB réel, une restauration vérifiée et la reprise de suppression de compte démontrée. Les parcours de courses sont utilisables au clavier et sur mobile selon les exigences applicables des sections 9.2 et 9.3. La non-régression du lot 1 reste obligatoire.
