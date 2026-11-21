@@ -122,41 +122,13 @@ entity "equivalence_ingredient" as EquivalenceIngredient <<lot_2>> {
   * eqv_masse_g : decimal
 }
 
-entity "source_externe" as SourceExterne <<lot_3>> {
-  * src_id : entier <<PK>>
-  --
-  * src_code : texte <<UQ>>
-  * src_nom : texte
-  * src_url : texte
-}
-
-entity "provenance_recette" as ProvenanceRecette <<lot_3>> {
-  * rec_id : entier <<PK>> <<FK>>
-  --
-  * src_id : entier <<FK>>
-  * prv_identifiant_externe : texte
-  * prv_attribution : texte
-  * prv_droits_reutilisation : texte
-  * prv_droits_verifies_le : date_heure
-}
-
-entity "ingredient_alias" as IngredientAlias <<lot_3>> {
-  * ali_id : entier <<PK>>
-  --
-  * ing_id : entier <<FK>>
-  src_id : entier <<FK>>
-  * ali_libelle : texte
-  ali_identifiant_externe : texte
-}
-
-entity "import_traitement" as ImportTraitement <<lots_1_3>> {
+' Historique des imports du catalogue CIQUAL uniquement.
+entity "import_traitement" as ImportTraitement <<lot_1>> {
   * imp_id : entier <<PK>>
   --
   imp_administrateur_id : entier <<FK>>
-  imp_source_id : entier <<FK>>
-  * imp_type : texte
-  imp_version_source : texte
-  imp_mode : texte
+  * imp_version_source : texte
+  * imp_mode : texte
   * imp_statut : texte
   * imp_debute_le : date_heure
   imp_termine_le : date_heure
@@ -180,12 +152,7 @@ GardeManger ||--o{ GardeMangerIngredient
 Ingredient ||--o{ GardeMangerIngredient
 
 Ingredient ||--o{ EquivalenceIngredient
-Recette ||--o| ProvenanceRecette
-SourceExterne ||--o{ ProvenanceRecette
-Ingredient ||--o{ IngredientAlias
-SourceExterne |o--o{ IngredientAlias
 Utilisateur |o--o{ ImportTraitement : déclenche
-SourceExterne |o--o{ ImportTraitement
 
 note left of Utilisateur
   CDC 4.1 : unicité de uti_email sans distinction de casse.
@@ -281,32 +248,13 @@ note right of EquivalenceIngredient
   inventée ; recette exclue des résultats entièrement réalisables.
 end note
 
-note right of ProvenanceRecette
-  CDC 4.7 : UNIQUE (src_id, prv_identifiant_externe).
-  Recette manuelle : aucune provenance ; recette importée : une.
-  Conserver l'attribution requise et la justification des droits
-  sur les textes et photos avant conservation/publication.
-  Réimportation : retrouver la recette existante sans doublon.
-  Choix : propriétaire initial = administrateur validant l'import.
-end note
-
-note right of IngredientAlias
-  CDC 4.8 et 6.3 : synonymes et correspondances CIQUAL.
-  Sans source : synonyme global ; identifiant externe absent.
-  Avec source : libellé externe et identifiant si la source en fournit.
-  Unicité (ing_id, src_id, libellé normalisé) pour une source renseignée ;
-  unicité (ing_id, libellé normalisé) pour les synonymes sans source.
-  Un identifiant externe renseigné est unique par source.
-  Si un libellé correspond à plusieurs aliments, validation humaine.
-end note
-
 note right of ImportTraitement
-  CDC 4.2 et 4.8 : imp_type dans {ciqual, recettes_externes}.
-  CIQUAL : imp_version_source obligatoire (version ou date),
-  imp_mode dans {partiel, complet}, défaut partiel ; source externe NULL.
-  Recettes externes : imp_source_id obligatoire ; imp_mode NULL.
+  CDC 4.2 et administration : import du catalogue CIQUAL uniquement.
+  imp_version_source obligatoire et non vide (version ou date).
+  imp_mode dans {partiel, complet}, défaut partiel.
   Statuts : en_cours, reussi, echoue ; fin >= début si renseignée.
-  Rapport final obligatoire : résultat, compteurs et erreurs.
+  Traitement terminé : imp_termine_le et imp_rapport obligatoires.
+  Rapport final : résultat, compteurs et erreurs.
   CIQUAL : créés, mis à jour, réactivés, désactivés, doublons ignorés ;
   erreurs avec numéro de ligne Excel, champ et motif.
   Valider avant écriture et confirmer les désactivations en mode complet.
@@ -315,7 +263,7 @@ note right of ImportTraitement
   L'historique subsiste après suppression du compte : auteur mis à NULL.
 end note
 
-note "Règles de suppression — CDC 4.1.3, 4.2.3, 4.5.5\nUtilisateur : CASCADE vers recettes, favoris, garde-manger et jetons.\nRecette : CASCADE vers lignes, étapes, favoris et provenance.\nGarde-manger : CASCADE vers ses lignes de stock.\nCatégories et ingrédients référencés : suppression protégée.\nSource externe référencée : suppression protégée.\nIngrédients CIQUAL absents : désactivation, conservation des liens.\nPhotos téléversées : suppression du stockage par le service applicatif\naprès validation de la suppression ; illustration commune conservée." as ReglesSuppression
+note "Règles de suppression — CDC 4.1.3, 4.2.3, 4.5.5\nUtilisateur : CASCADE vers recettes, favoris, garde-manger et jetons.\nRecette : CASCADE vers lignes, étapes et favoris.\nGarde-manger : CASCADE vers ses lignes de stock.\nCatégories et ingrédients référencés : suppression protégée.\nIngrédients CIQUAL absents : désactivation, conservation des liens.\nPhotos téléversées : suppression du stockage par le service applicatif\naprès validation de la suppression ; illustration commune conservée." as ReglesSuppression
 
 ' Les règles applicatives sont documentées ici ; ce diagramme ne crée pas
 ' les contraintes SQL, les permissions Django ni les traitements de fichiers.

@@ -107,28 +107,12 @@ entity "Équivalence de mesure\n[lot 2]" as Equivalence <<entite>> {
   Masse en grammes pour une unité
 }
 
-' Entités du lot 3 et historique commun aux imports des lots 1 et 3.
-entity "Source externe\n[lot 3]" as SourceExterne <<entite>> {
-  Identifiant source <<identifiant>>
-  --
-  Code de source
-  Nom
-  Adresse du site ou de l'API
-}
-
-entity "Alias d'ingrédient\n[lot 3]" as AliasIngredient <<entite>> {
-  Identifiant alias <<identifiant>>
-  --
-  Libellé
-  Identifiant externe (facultatif)
-}
-
-entity "Traitement d'import\n[lots 1 et 3]" as ImportTraitement <<entite>> {
+' Historique des imports du catalogue CIQUAL au lot 1.
+entity "Import du catalogue CIQUAL\n[lot 1]" as ImportTraitement <<entite>> {
   Identifiant traitement <<identifiant>>
   --
-  Type d'import
-  Version des données source (conditionnel)
-  Mode d'import (conditionnel)
+  Version des données CIQUAL
+  Mode d'import
   Statut
   Date de début
   Date de fin (facultatif tant qu'en cours)
@@ -145,10 +129,7 @@ class "Désigner l'aliment" as DesignerAliment <<association>>
 class "Décrire la préparation" as DecrirePreparation <<association>>
 class "Disposer d'un garde-manger" as DisposerStock <<association>>
 class "Définir une équivalence" as DefinirEquivalence <<association>>
-class "Désigner par un alias" as DesignerAlias <<association>>
-class "Spécifier la source de l'alias" as SourcerAlias <<association>>
-class "Déclencher un import" as DeclencherImport <<association>>
-class "Importer depuis" as SourcerImport <<association>>
+class "Déclencher un import CIQUAL" as DeclencherImport <<association>>
 
 ' Associations porteuses de propriétés : aucune clé technique à ce niveau.
 class "Ajouter aux favoris\n[lot 2]" as Favoriser <<association>> {
@@ -158,13 +139,6 @@ class "Ajouter aux favoris\n[lot 2]" as Favoriser <<association>> {
 class "Stocker\n[lot 2]" as Stocker <<association>> {
   Quantité disponible
   Unité
-}
-
-class "Provenir de\n[lot 3]" as Provenir <<association>> {
-  Identifiant externe de la recette
-  Attribution
-  Droits de réutilisation
-  Date de vérification des droits
 }
 
 ' Lecture : pour une occurrence de l'entité, combien de participations
@@ -200,18 +174,8 @@ Stocker -- "0,n" Ingredient
 Ingredient "0,n" -- DefinirEquivalence
 DefinirEquivalence -- "1,1" Equivalence
 
-Recette "0,1" -- Provenir
-Provenir -- "0,n" SourceExterne
-
-Ingredient "0,n" -- DesignerAlias
-DesignerAlias -- "1,1" AliasIngredient
-SourceExterne "0,n" -- SourcerAlias
-SourcerAlias -- "0,1" AliasIngredient
-
 Utilisateur "0,n" -- DeclencherImport
 DeclencherImport -- "0,1" ImportTraitement
-SourceExterne "0,n" -- SourcerImport
-SourcerImport -- "0,1" ImportTraitement
 
 note left of DemandeCompte
   CDC 4.1 : inscription, changement d'adresse ou réinitialisation.
@@ -253,32 +217,17 @@ note right of Equivalence
   Sans équivalence : « Quantité à vérifier ».
 end note
 
-note right of Provenir
-  CDC 4.7 : une recette manuelle n'a pas de provenance externe.
-  Une recette importée provient d'une seule source.
-  Le couple source / identifiant externe de recette est unique.
-  Cette association devient provenance_recette dans le MLD.
-end note
-
-note right of AliasIngredient
-  CDC 4.8 et 6.3 : sans source, synonyme global sans identifiant externe.
-  Avec source, correspondance propre au fournisseur.
-  Un identifiant externe renseigné désigne au plus un alias par source.
-  Pas de doublon de libellé normalisé pour un ingrédient et une source,
-  ni parmi les synonymes globaux d'un même ingrédient.
-  Un libellé ambigu nécessite une validation humaine.
-end note
-
 note right of ImportTraitement
-  CDC 4.2 et 4.8 : CIQUAL ou recettes externes.
-  CIQUAL : version source et mode partiel/complet obligatoires,
-  sans association à une source externe.
-  Recettes externes : source obligatoire, sans mode CIQUAL.
+  CDC 4.2 et administration : import du catalogue CIQUAL uniquement.
+  Version source et mode partiel/complet obligatoires ; défaut partiel.
+  Une mise à jour complète exige la confirmation des désactivations.
   Un administrateur déclenche le traitement ; son lien peut disparaître
   après suppression du compte, tandis que le rapport est conservé.
   À la fin : date et rapport avec résultat, compteurs et erreurs.
+  Le rapport d'échec est conservé même si les modifications du catalogue
+  sont annulées. Cette entité correspond à import_traitement dans le MLD.
 end note
 
-note "Règles générales\nAdresse e-mail unique sans distinction de casse ; code CIQUAL et code de source uniques.\nLibellé de catégorie unique au sein de chaque type de catégorie.\nNutrition inconnue distincte de zéro ; quantités et calculs décimaux.\nNombre de portions entier > 0 ; durées entières >= 0 ; visibilité privée par défaut.\nTotaux nutritionnels et portions choisies à la consultation : données calculées, non persistées ici.\nIngrédient désactivé : liens existants conservés.\nSuppression du compte : recettes, favoris, stock et demandes associés supprimés.\nSuppression d'une recette : lignes, étapes, favoris, provenance et photo associés supprimés.\nLes préférences utilisateur restent à définir dans le cahier des charges." as ReglesMetier
+note "Règles générales\nAdresse e-mail unique sans distinction de casse ; code CIQUAL unique.\nLibellé de catégorie unique au sein de chaque type de catégorie.\nNutrition inconnue distincte de zéro ; quantités et calculs décimaux.\nNombre de portions entier > 0 ; durées entières >= 0 ; visibilité privée par défaut.\nTotaux nutritionnels et portions choisies à la consultation : données calculées, non persistées ici.\nIngrédient désactivé : liens existants conservés.\nSuppression du compte : recettes, favoris, stock et demandes associés supprimés.\nSuppression d'une recette : lignes, étapes, favoris et photo associés supprimés.\nLes préférences utilisateur restent à définir dans le cahier des charges." as ReglesMetier
 
 @enduml
