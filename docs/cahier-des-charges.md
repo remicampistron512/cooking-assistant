@@ -68,6 +68,9 @@
   - [9.3. Compatibilité mobile et tailles d'écran](#93-compatibilité-mobile-et-tailles-décran)
   - [9.4. Autres exigences](#94-autres-exigences)
 - [10. Sécurité et conformité](#10-sécurité-et-conformité)
+  - [10.1. Matrice des droits](#101-matrice-des-droits)
+  - [10.2. Refus et validation des entrées](#102-refus-et-validation-des-entrées)
+  - [10.3. Tests négatifs de sécurité](#103-tests-négatifs-de-sécurité)
 - [11. Tests et recette fonctionnelle](#11-tests-et-recette-fonctionnelle)
   - [11.1. Traçabilité des exigences et des tests](#111-traçabilité-des-exigences-et-des-tests)
   - [11.2. Niveaux de tests et fréquence](#112-niveaux-de-tests-et-fréquence)
@@ -752,11 +755,87 @@ L'application devra appliquer les principes suivants :
 - L'authentification utilise une session Django par cookie. Django vérifie la protection CSRF pour les requêtes qui modifient des données, y compris la connexion. Django fournit le cookie CSRF et le client HTTP Angular transmet son jeton dans l'en-tête attendu par Django.
 - Protection contre les injections.
 - Validation systématique des données reçues.    
-- Vérification des fichiers téléchargés (taille, type, contenu).    
+- Vérification des fichiers téléversés (taille, type, contenu) selon la section 10.2.
 - Protection des secrets applicatifs et des identifiants du service d'envoi d'e-mails dans des variables d'environnement.
 - Respect des droits d'utilisation des contenus publiés par les utilisateurs, notamment des photographies téléversées.
 - Gestion des données personnelles conformément aux obligations applicables du RGPD.    
 - Sauvegarde et restauration de la base de données.    
+
+### **10.1. Matrice des droits**
+
+Les droits sont vérifiés côté serveur pour chaque opération et chaque ressource, y compris lors d’un appel direct à l’API ou d’une demande de photo. Les contrôles de l’interface facilitent l’utilisation mais ne constituent pas une autorisation. Toute opération non autorisée explicitement est refusée.
+
+Dans la matrice, la recette et les données personnelles considérées appartiennent au compte **A**. **B** est un autre utilisateur confirmé. Le **personnel sans permission** est un compte disposant de l’accès technique au site d’administration, mais sans permission sur la ressource testée. L’**administrateur autorisé** possède les permissions nécessaires à l’opération concernée ; un simple rôle affiché ou l’accès à `/admin/` ne donne pas tous les droits. Les comptes non confirmés ne disposent pas de session applicative active et conservent uniquement les accès publics jusqu’à confirmation.
+
+| Opération | Visiteur | Propriétaire A | Autre compte B | Personnel sans permission sur la ressource | Administrateur autorisé |
+| --- | --- | --- | --- | --- | --- |
+| Consulter le catalogue actif et rechercher les recettes publiques | Oui | Oui | Oui | Oui | Oui |
+| Consulter une recette publique de A et sa photo | Oui | Oui | Oui | Oui | Oui |
+| Consulter une recette privée de A et sa photo | Non | Oui | Non | Non | Oui, avec permission de consultation |
+| Créer une recette pour son propre compte | Non | Oui | Oui | Oui, comme utilisateur | Oui, comme utilisateur |
+| Modifier ou supprimer une recette de A, changer sa visibilité ou sa photo | Non | Oui | Non | Non | Oui, avec permission correspondant à l’action |
+| Choisir ou changer le propriétaire via le formulaire ou l’API utilisateur | Non | Non | Non | Non | Non ; propriété attribuée par le système à la création |
+| Lire ou modifier le profil de A via son espace personnel | Non | Oui | Non | Non | Non ; gestion administrative distincte ci-dessous |
+| Gérer les comptes et leurs droits dans Django Admin | Non | Non | Non | Non | Oui, avec permissions de gestion des utilisateurs et des droits |
+| Modifier le catalogue d’ingrédients dans Django Admin | Non | Non | Non | Non | Oui, avec permission correspondant à l’action |
+| Lancer un import CIQUAL partiel ou complet | Non | Non | Non | Non | Oui, avec permission d’import CIQUAL |
+| Consulter les rapports d’import CIQUAL | Non | Non | Non | Non | Oui, avec permission de consultation des rapports |
+| Lire ou gérer les favoris de A — lot 2 | Non | Oui | Non | Non | Non ; accès réservé au titulaire |
+| Lire ou gérer le garde-manger de A — lot 2 | Non | Oui | Non | Non | Non ; accès réservé au titulaire |
+
+Les droits de propriétaire et d’administration se cumulent lorsqu’un même compte remplit les deux conditions. Les permissions d’administration sont attribuées explicitement et testées séparément, notamment l’import et la consultation des rapports. Les parcours utilisateur ne permettent pas de modifier son rôle, ses permissions ou ses attributs d’administration. Les listes publiques ne contiennent jamais de recette privée, même lorsqu’un administrateur consulte le catalogue public ; la consultation administrative utilise son parcours dédié.
+
+Référence de conception : [contrôle des autorisations OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).
+
+### **10.2. Refus et validation des entrées**
+
+Le contrat de l’API distingue les erreurs suivantes :
+
+- **401** lorsqu’une opération exige une session et que celle-ci est absente ou expirée. Pour les ressources privées, la règle de non-divulgation ci-dessous s’applique.
+- **403** lorsqu’un compte authentifié tente une action interdite sur une ressource qu’il peut consulter, ou lorsqu’une vérification CSRF échoue.
+- **404** lorsqu’une recette privée ou sa photo n’est pas accessible au demandeur, qu’elle existe ou non. Aucun titre, propriétaire, chemin de fichier ou contenu privé n’est renvoyé. Le même principe s’applique à l’accès aux favoris et au stock d’un autre compte.
+- **400** pour une saisie ou un contenu de fichier invalide ; **413** pour un fichier dépassant la taille autorisée. Les réponses de l’API indiquent une erreur exploitable par Angular, sans trace technique ni secret.
+
+Ces codes concernent l’API et les accès médias. Django Admin peut rediriger un visiteur ou un compte non admis vers sa connexion. Un compte admis dans l’administration mais dépourvu de la permission nécessaire reçoit un refus 403 sur la vue protégée. Dans tous les cas, une redirection vers une page de connexion ne doit pas être interprétée par les tests comme une opération réussie.
+
+Les requêtes POST, PUT, PATCH et DELETE protégées utilisent une session, lorsque requise, et un jeton CSRF valide ; la connexion est également protégée. Un jeton absent ou invalide entraîne un refus avant toute modification métier. Pour tester une autre règle de sécurité, la requête possède un jeton valide afin que le test ne réussisse pas uniquement à cause d’un rejet CSRF.
+
+Les textes des recettes, étapes, noms d’affichage et recherches sont traités comme du texte brut. Une séquence ressemblant à du HTML ou du JavaScript ne doit jamais être exécutée, y compris après enregistrement, lors d’une recherche ou dans l’administration. L’affichage l’échappe ; aucun contenu utilisateur n’est rendu comme du HTML de confiance. Les requêtes de données utilisent l’ORM ou des paramètres liés, sans concaténation des valeurs reçues dans du SQL. Les champs réservés au serveur, dont le propriétaire, le rôle et les permissions, sont exclus des champs modifiables ; leur transmission dans une requête utilisateur de création ou de modification est rejetée avec une erreur 400.
+
+Pour les fichiers, les règles suivantes s’appliquent au formulaire, à l’API et à l’administration :
+
+- **Photos** : JPEG, PNG ou WebP uniquement ; taille maximale de **5 Mio** par fichier, soit 5 242 880 octets. Le serveur vérifie le format réel et le décodage de l’image ; extension et type déclaré doivent correspondre au format accepté. Les fichiers SVG, HTML, exécutables, vides, corrompus ou déguisés sont refusés. Une image décodée est limitée à **25 millions de pixels** et réencodée dans un format autorisé avant stockage.
+- **Import CIQUAL** : classeur `.xls` de **20 Mio** maximum, soit 20 971 520 octets, lisible par le traitement et conforme à la section 4.2. Les limites de taille s’ajoutent aux validations du classeur, de ses colonnes et de ses lignes. Aucun contenu actif du classeur n’est exécuté.
+- Les noms de stockage sont générés par le serveur. Le nom fourni par l’utilisateur ne peut choisir un chemin ni écraser un fichier existant. Les contrôles de taille applicatifs sont complétés par une limite de requête au niveau de Caddy, compatible avec les fichiers autorisés et l’enveloppe du formulaire.
+- Une photo privée est délivrée après autorisation Django ; aucun chemin public alternatif dans Caddy ne doit contourner ce contrôle. Un rejet de fichier laisse les données et l’ancienne photo inchangées et supprime les fichiers temporaires associés. Le rapport d’échec d’un import CIQUAL peut être conservé, mais le catalogue reste intact.
+
+Références techniques : [protection CSRF Django](https://docs.djangoproject.com/en/6.0/ref/csrf/) et [validation des fichiers téléversés OWASP](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
+
+### **10.3. Tests négatifs de sécurité**
+
+La carte SEC-01 porte ces vérifications et TST-01 les relie à la matrice de traçabilité. Elles s’exécutent avec JDD-CPT, JDD-REC et JDD-CIQ, puis JDD-LOT2 pour le lot 2. Chaque cas vérifie le code ou le comportement de refus, la réponse, l’état de la base et les fichiers avant/après. Les requêtes utilisent des données métier valides et une session autorisée lorsque le cas ne porte pas sur ces éléments. Un cas positif voisin prouve que l’opération fonctionne lorsque ses prérequis et droits sont satisfaits.
+
+| Test / niveau | Action négative à exécuter | Résultat attendu et invariant | Traçabilité |
+| --- | --- | --- | --- |
+| SEC-REC-001 — INT et E2E | Comme visiteur puis comme B, demander la fiche privée de A, son endpoint API et sa photo par URL directe. | API et média : 404 sans donnée privée ; interface : fiche inaccessible. Pas de contournement par Caddy ni d’exposition dans les listes publiques. A et l’administrateur autorisé accèdent à la même ressource en contrôle positif. | REC-L1-038 ; REC-02 |
+| SEC-REC-002 — INT et E2E | Comme B avec session et CSRF valides, modifier, supprimer ou changer la visibilité de la recette de A en remplaçant son identifiant dans la requête. Répéter sur une recette publique puis privée. | 403 pour la recette publique, 404 pour la privée. Recette, étapes, ingrédients, propriétaire et photo inchangés. A peut effectuer l’opération sur ses données en contrôle positif. | REC-L1-024 ; REC-01, REC-02 |
+| SEC-REC-003 — INT | Comme B, fournir A comme propriétaire lors d’une création ou demander un changement de propriétaire lors d’une modification. | 400 ; aucun transfert de propriété ni création pour A. Sans champ réservé, la recette créée appartient au compte authentifié. | REC-01 ; section 4.5.1 |
+| SEC-ADM-001 — INT et E2E | Ouvrir directement une vue de gestion des recettes ou ingrédients de Django Admin comme visiteur, B, puis personnel sans permission sur ce modèle. | Visiteur et B : accès refusé avec retour à la connexion administrative ; personnel admis sans permission : 403. Aucune donnée administrative accessible ou modifiée. | REC-L1-034 ; ADM-01 |
+| SEC-ADM-002 — INT | Avec un compte admis dans l’administration mais sans permission d’import et un CSRF valide, envoyer directement un XLS valide à l’action d’import et demander un rapport sans permission de lecture. | 403 pour chaque opération ; aucun import lancé, aucun changement de catalogue ni contenu de rapport divulgué. Un administrateur doté des permissions requises réussit. | REC-L1-032, REC-L1-034 ; ING-01, ADM-01 |
+| SEC-CSRF-001 — INT et E2E | Avec la session de A valide, envoyer une modification sans jeton CSRF, en conservant le cookie de session. Tester aussi une connexion sans jeton. | 403 ; aucune modification de recette ni nouvelle connexion réussie. Le même appel muni d’un jeton valide fonctionne. | CPT-01, REC-01 ; section 10.2 |
+| SEC-CSRF-002 — INT | Envoyer un jeton invalide ou celui d’un autre contexte client lors d’un POST, PUT, PATCH ou DELETE pris en charge. Tester aussi l’action d’import CIQUAL. | 403 avant mutation ; recette, fichiers et catalogue inchangés. Chaque méthode et action testée est précisée dans le rapport. | CPT-01, REC-01, ING-01 |
+| SEC-TXT-001 — INT et E2E | Saisir un marqueur HTML/JavaScript de test dans le titre, la description, une étape et le nom d’affichage, puis consulter les écrans qui les affichent. | Contenu traité comme du texte brut, sans exécution ni nœud actif créé à partir de la saisie. Le résultat est vérifié dans le navigateur, y compris après rechargement et dans Django Admin. | REC-01, CPT-02 ; section 10.2 |
+| SEC-TXT-002 — INT | Envoyer un marqueur de tentative d’injection SQL dans une recherche textuelle et dans un identifiant de ressource. | La recherche traite la valeur comme du texte ; un identifiant mal formé est rejeté selon le contrat API (400 ou route introuvable 404). Aucune exécution SQL issue de la saisie, fuite, modification de données ni erreur 500. | REC-03, ING-02 ; section 10.2 |
+| SEC-FIC-001 — INT et E2E | Téléverser un document HTML ou un autre contenu non image renommé `.jpg`, avec un type déclaré d’image. | 400 pour l’API ou erreur de formulaire dans l’administration ; aucun fichier publié ni contenu exécuté. Ancienne photo et recette inchangées. | REC-02 ; JDD-REC |
+| SEC-FIC-002 — INT | Envoyer une image vide, corrompue, SVG ou dépassant 25 millions de pixels ; essayer un nom de fichier contenant un chemin relatif. | Les contenus interdits sont refusés ; aucun chemin utilisateur n’est utilisé pour stocker un fichier. Une image valide portant un nom à risque est stockée sous un nom généré sans écrasement extérieur. | REC-02 ; JDD-REC |
+| SEC-FIC-003 — INT via Caddy | Envoyer une photo de plus de 5 Mio puis un XLS de plus de 20 Mio. Tester séparément les fichiers valides aux limites autorisées. | Dépassement : 413, sans mutation ni fichier persistant. Les limites inclusives sont acceptées si le contenu est valide ; la limite de requête ne rejette pas à tort l’enveloppe d’un fichier autorisé. | REC-02, ING-01 ; sections 4.2 et 10.2 |
+| SEC-FIC-004 — INT | Importer, avec les droits et le CSRF requis, un fichier illisible renommé `.xls`, puis un classeur avec une ligne invalide. | Erreur de validation et rapport exploitable selon 4.2 ; aucun changement partiel du catalogue. Aucun contenu actif exécuté ; aucune erreur technique détaillée exposée. | REC-L1-025, REC-L1-026 ; ING-01 |
+| SEC-CPT-001 — INT | Depuis le profil ou l’inscription, soumettre un rôle administrateur, des permissions ou des attributs d’administration réservés au serveur. | 400 ; aucun privilège ajouté. Une nouvelle inscription valide conserve les droits d’un utilisateur ordinaire. | CPT-01, CPT-02, ADM-01 |
+| SEC-LOT2-001 — INT et E2E | Comme B, remplacer l’identifiant du propriétaire pour lire ou modifier les favoris ou le stock de A. Répéter avec un compte administrateur dans les parcours personnels. | 404 sans donnée de A ; aucun favori ni stock modifié. Chaque compte conserve l’accès à ses propres données. | FAV-01, GAR-01 ; lot 2 |
+
+Les tests CSRF doivent activer explicitement les contrôles réels du client de test Django (`enforce_csrf_checks=True`) et ne pas se limiter à une simulation de vue qui contourne les middlewares. Les tests navigateur vérifient aussi la transmission normale du jeton par Angular. [Documentation du client de test Django](https://docs.djangoproject.com/en/6.0/topics/testing/tools/)
+
+Les résultats indiquent la version testée, les routes et méthodes réellement appelées, le profil, le jeu de données, la réponse et les invariants vérifiés, sans conserver de jeton de session ou de secret. Tout échec ouvre une anomalie selon la section 11.6 et bloque la validation du lot concerné jusqu’à correction et non-régression réussies. Les tests du lot 1 sont requis pour J4 ; SEC-LOT2-001 s’ajoute pour J5.
 
 ## **11. Tests et recette fonctionnelle**
 
@@ -799,6 +878,8 @@ Toute évolution d’une exigence entraîne une revue des tests associés avant 
 | Recette et contrôles non fonctionnels | Exécuter les scénarios du lot et les protocoles de performance, accessibilité et mobile. Vérifier les comportements qui nécessitent une appréciation humaine. | Sur une version candidate identifiée avant J4, puis J5 ; reprendre les contrôles affectés après correction. |
 
 Les contrôles de sécurité passent par les mécanismes réels de protection configurés dans l’application. Les essais de transactions et de concurrence utilisent un dispositif permettant de vérifier les validations et annulations effectives, avec des connexions distinctes si nécessaire. Les assertions portent aussi sur l’état final des données. Les essais s’exécutent exclusivement sur les environnements de test prévus.
+
+La matrice des droits de la section 10.1 et les tests négatifs identifiés en section 10.3 complètent les scénarios fonctionnels de la section 11.7. Ils sont référencés dans la même matrice de traçabilité et exécutés dans les suites de sécurité prévues par la CI.
 
 ### **11.3. Jeux de données**
 
@@ -959,5 +1040,6 @@ Le **lot 1** est accepté lorsque toutes les conditions suivantes sont remplies.
 - L'interface Angular, l'API Django et Django Admin fonctionnent ensemble dans l'environnement Docker documenté. Les parcours du lot 1 sont validés de bout en bout.
 - La chaîne CI/CD de la section 8.4 est opérationnelle : les contrôles obligatoires réussissent sur le commit livré, les rapports sont consultables, les images déployées correspondent aux digests validés et les essais de blocage en cas d’échec décrits en section 11 sont documentés.
 - Les conditions de validation de la section 11.5 sont remplies : traçabilité complète des exigences du lot, résultats et preuves conservés, anomalies bloquantes corrigées et compte rendu de recette daté.
+- Les droits de la section 10.1 et les tests négatifs du lot 1 de la section 10.3 sont vérifiés, avec preuve des refus attendus et de l’absence de modification ou de divulgation non autorisée.
 
 Les scénarios du lot 2 sont validés lors de la livraison de ce lot.
