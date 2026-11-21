@@ -33,11 +33,10 @@
     - [4.6.1. Gestion du stock](#461-gestion-du-stock)
     - [4.6.2. Comparaison avec les recettes](#462-comparaison-avec-les-recettes)
     - [4.6.3. Affichage des suggestions et des manques](#463-affichage-des-suggestions-et-des-manques)
-  - [4.7. Importation de recettes externes](#47-importation-de-recettes-externes)
-  - [4.8. Administration](#48-administration)
-  - [4.9. Gestion des favoris](#49-gestion-des-favoris)
-    - [4.9.1. Ajouter ou retirer un favori](#491-ajouter-ou-retirer-un-favori)
-    - [4.9.2. Affichage dans « Mes favoris »](#492-affichage-dans--mes-favoris-)
+  - [4.7. Administration](#47-administration)
+  - [4.8. Gestion des favoris](#48-gestion-des-favoris)
+    - [4.8.1. Ajouter ou retirer un favori](#481-ajouter-ou-retirer-un-favori)
+    - [4.8.2. Affichage dans « Mes favoris »](#482-affichage-dans--mes-favoris-)
 - [5. Arborescence du site](#5-arborescence-du-site)
 - [6. Architecture technique](#6-architecture-technique)
   - [6.1. Technologies retenues](#61-technologies-retenues)
@@ -71,7 +70,7 @@ Cooking Assistant est un projet d'application web destiné à faciliter la reche
 
 ### **1.2. Objectifs**
 
-Il s'agit de créer une application web permettant combinant efficacement des fonctionnalités retrouvées sur des sites comme myfitnesspal, marmiton ou bien cuisine AZ
+Il s'agit de créer une application web combinant des fonctionnalités de gestion de recettes et de suivi nutritionnel, comme celles proposées par MyFitnessPal, Marmiton ou Cuisine AZ.
 
 Les objectifs secondaires sont de :
 
@@ -79,8 +78,7 @@ Les objectifs secondaires sont de :
 2. Calculer automatiquement les calories et macronutriments.    
 3. Permettre la création de recettes à partir d'ingrédients existants.    
 4. Proposer des recettes selon les ingrédients disponibles.    
-5. Faciliter l'enrichissement du catalogue par l'importation de recettes externes.
-6. Proposer une interface responsive, accessible et entièrement francophone.
+5. Proposer une interface responsive, accessible et entièrement francophone.
 ## 2. **Public cible et utilisateurs**
 
 Trois profils d'utilisateurs sont envisagés.
@@ -89,13 +87,15 @@ Trois profils d'utilisateurs sont envisagés.
 | ------------------- | --------------------------------- | --------------------------------------------------------------------------------------- |
 | Visiteur            | Utilisateur non authentifié       | Consulter et rechercher les recettes publiques, consulter les ingrédients               |
 | Utilisateur inscrit | Utilisateur disposant d'un compte | Créer des recettes, gérer ses favoris et son garde-manger                               |
-| Administrateur      | Responsable de la plateforme      | Administrer les recettes, ingrédients, utilisateurs, imports et traitements automatisés |
+| Administrateur      | Responsable de la plateforme      | Administrer les recettes, ingrédients, utilisateurs et imports CIQUAL |
 
 Les visiteurs pourront consulter le contenu public sans obligation de créer un compte. Les fonctionnalités personnelles nécessiteront une authentification.
 
 ## **3. Périmètre fonctionnel**
 
-Le projet est organisé en trois lots. Le lot 1 constitue le socle de la première livraison. Sa validation repose sur les scénarios du lot 1 de la section 11 et sur les critères de la section 14. Les fonctionnalités des lots 2 et 3 sont validées lors de leurs livraisons respectives.
+Le projet est organisé en deux lots. Le lot 1 constitue le socle de la première livraison. Sa validation repose sur les scénarios du lot 1 de la section 11 et sur les critères de la section 14. Les fonctionnalités du lot 2 sont validées lors de sa livraison.
+
+Les recettes sont saisies dans l'application par les utilisateurs. Le catalogue d'ingrédients est alimenté et mis à jour par les imports CIQUAL décrits en section 4.2.
 
 **Lot 1 — Socle fonctionnel**
 
@@ -104,15 +104,11 @@ Le projet est organisé en trois lots. Le lot 1 constitue le socle de la premiè
 - Consultation et recherche des recettes publiques sans compte, avec filtres, tri et pagination selon la section 4.4.
 - Création, consultation, modification et suppression de ses propres recettes dans « Mes recettes », avec ingrédients en g ou kg, étapes ordonnées, nombre de portions enregistré, photo facultative et gestion de la visibilité, selon les sections 4.5.1 à 4.5.5. Les effets liés aux favoris s'appliquent à partir du lot 2.
 - Calcul de l'énergie et des macronutriments pour la recette entière et par portion, selon la section 4.3.
-- Administration des utilisateurs et de leurs droits, des ingrédients, des recettes et des imports CIQUAL, selon la section 4.8.
+- Administration des utilisateurs et de leurs droits, des ingrédients, des recettes et des imports CIQUAL, selon la section 4.7.
 
 **Lot 2 — Assistance culinaire**
 
 Garde-manger personnel, recherche de recettes réalisables, conversions au-delà des unités de masse du lot 1, adaptation des quantités à la consultation selon le nombre de portions choisi, gestion des favoris et filtre « Mes favoris ».
-
-**Lot 3 — Importation de recettes externes**
-
-Importation de recettes depuis des sources autorisées, stockage des brouillons dans MongoDB, rapprochement de leurs ingrédients avec le catalogue CIQUAL, validation dans Django Admin et enregistrement des recettes validées dans SQLite.
 
 ## **4. Spécifications fonctionnelles détaillées**
 
@@ -214,7 +210,7 @@ Le catalogue public et sa recherche sont accessibles sans compte. Seules les rec
 - **Temps de préparation.** L'utilisateur peut fixer une durée maximale en minutes. Le temps de cuisson est traité séparément sur la fiche et n'entre pas dans ce filtre.
 - **Valeurs nutritionnelles par portion.** L'utilisateur peut renseigner une borne minimale, maximale ou les deux pour l'énergie en kcal et pour les protéines, glucides et lipides en grammes.
 
-Le filtre « Mes favoris » est prévu au lot 2 pour les utilisateurs connectés. Il limite la recherche publique aux recettes publiques qu'ils ont ajoutées à leurs favoris. L'espace « Mes favoris » est décrit à la section 4.9.
+Le filtre « Mes favoris » est prévu au lot 2 pour les utilisateurs connectés. Il limite la recherche publique aux recettes publiques qu'ils ont ajoutées à leurs favoris. L'espace « Mes favoris » est décrit à la section 4.8.
 
 #### **4.4.2. Combinaison des critères**
 
@@ -309,37 +305,23 @@ Le garde-manger et la fonction « Que puis-je cuisiner ? » sont disponibles au 
 - Si le garde-manger est vide, l'application invite l'utilisateur à ajouter des ingrédients. Si aucune recette ne contient un ingrédient du stock, elle indique qu'aucune suggestion ne correspond.
 
 
-### **4.7. Importation de recettes externes**
-
-L'administrateur peut importer des recettes depuis une source externe autorisant cet usage, via une API documentée.
-
-1. Récupérer la recette, vérifier les droits de conservation et relever son identifiant externe, sa source et les informations d'attribution nécessaires.
-2. Créer un brouillon dans MongoDB avec les ingrédients, les quantités, les unités d'origine et les étapes de préparation.
-3. Proposer des correspondances avec le catalogue CIQUAL et des conversions lorsque les unités le permettent. Signaler les lignes qui nécessitent une correction manuelle.
-4. Faire vérifier le brouillon par un administrateur autorisé. La validation exige des ingrédients et des quantités exploitables ainsi que la vérification des droits de réutilisation avant toute publication des contenus concernés.
-5. Enregistrer dans une transaction SQLite la recette validée, ses ingrédients, ses étapes et sa provenance, puis marquer le brouillon comme traité dans MongoDB.
-
-Le couple source et identifiant externe identifie une recette importée. Réimporter la même recette donne accès au brouillon existant ou signale qu'elle a déjà été intégrée. Les corrections déjà saisies sont conservées. Si l'enregistrement dans SQLite réussit mais que la mise à jour du brouillon échoue, une nouvelle tentative retrouve la recette existante et termine le traitement sans doublon.
-
-### **4.8. Administration**
+### **4.7. Administration**
 
 **Lot 1.** Django Admin permet aux administrateurs autorisés de gérer les utilisateurs et leurs droits, les ingrédients et leurs données nutritionnelles, ainsi que les recettes et leur visibilité. Il permet de lancer un import CIQUAL en mode partiel ou complet et de consulter le rapport de validation et le résultat de l'import selon la section 4.2.
 
-**Lot 3.** Les administrateurs autorisés peuvent lancer un import externe, consulter les brouillons, corriger les correspondances CIQUAL et les quantités, puis valider ou rejeter un brouillon. Django Admin affiche l'état du traitement, l'historique et les erreurs, et donne accès à la recette enregistrée après validation.
-
 Un tableau de bord administratif personnalisé pourra être envisagé lors d'une évolution ultérieure.
 
-### **4.9. Gestion des favoris**
+### **4.8. Gestion des favoris**
 
 Les favoris sont disponibles au lot 2. Ils sont associés au compte et accessibles après connexion. Chaque utilisateur peut consulter et gérer sa propre liste.
 
-#### **4.9.1. Ajouter ou retirer un favori**
+#### **4.8.1. Ajouter ou retirer un favori**
 
 - Depuis la fiche d'une recette publique ou de l'une de ses propres recettes privées, l'utilisateur connecté peut choisir « Ajouter aux favoris ». Pour un visiteur, l'action ouvre la page de connexion.
 - Une recette apparaît au plus une fois dans les favoris d'un même compte, même si l'ajout est demandé plusieurs fois. Après l'ajout, la fiche affiche l'action « Retirer des favoris ».
 - L'utilisateur peut retirer la recette depuis sa fiche ou directement depuis « Mes favoris ». Après le retrait, la recette disparaît de la liste et l'action « Ajouter aux favoris » est à nouveau disponible sur la fiche.
 
-#### **4.9.2. Affichage dans « Mes favoris »**
+#### **4.8.2. Affichage dans « Mes favoris »**
 
 - L'espace « Mes favoris » affiche les recettes publiques enregistrées et les recettes privées enregistrées dont l'utilisateur est propriétaire. Chaque carte affiche le titre, la photo ou l'illustration par défaut et le temps de préparation. Elle donne accès à la fiche et à l'action de retrait.
 - Les favoris sont affichés du plus récemment ajouté au plus ancien. Si aucune recette n'est visible, la page affiche « Aucun favori à afficher » et propose un lien vers le catalogue public.
@@ -390,7 +372,6 @@ Les favoris sont disponibles au lot 2. Ils sont associés au compte et accessibl
 | Navigation               | Angular Router |
 | API                      | API REST JSON sous Django. Django REST Framework pourra être retenu pour standardiser la validation, les permissions et la pagination. |
 | Base de données initiale | SQLite                               |
-| Base documentaire du lot 3 | MongoDB, accessible depuis Django via PyMongo, pour les brouillons de recettes externes |
 | Authentification         | Sessions Django par cookie et protection CSRF |
 | Administration           | Django Admin |
 | Construction du front    | Angular CLI, Node.js et npm. Les versions compatibles sont fixées dans le projet et les dépendances sont verrouillées. |
@@ -424,9 +405,9 @@ Importation XLS
 
 **Services externes**
 
-Service d'envoi des e-mails de confirmation et de réinitialisation au lot 1. Sources de recettes externes au lot 3. Le service d'import externe Django lit et écrit les brouillons dans MongoDB. Django Admin permet leur validation. Les recettes validées sont enregistrées dans SQLite et suivent les règles de visibilité existantes.
+Service d'envoi des e-mails de confirmation et de réinitialisation au lot 1.
 
-Les traitements volumineux (importation de milliers d'ingrédients, rapprochement des ingrédients) pourront être exécutés en arrière-plan à l'aide d'une file de tâches, par exemple Celery et Redis.
+Les imports CIQUAL volumineux pourront être exécutés en arrière-plan à l'aide d'une file de tâches, par exemple Celery et Redis.
 
 ### **6.3. Modèle de données prévisionnel**
 
@@ -441,11 +422,8 @@ Les principales entités sont :
 |RecipeStep|Étapes ordonnées de préparation|
 |Favorite|Association entre utilisateur et recette favorite|
 |PantryItem|Ingrédient disponible dans le garde-manger|
-|IngredientAlias|Correspondances et synonymes d'ingrédients|
 
 Les entités du socle seront implémentées en priorité. Les autres seront introduites progressivement, selon les lots retenus.
-
-Le document MongoDB du lot 3 regroupe la source, l'identifiant externe, les données d'origine, les propositions de rapprochement CIQUAL, les corrections et le statut du brouillon. Après validation, il référence la recette enregistrée. Le couple source et identifiant externe est unique dans la collection des brouillons et dans les données relationnelles de provenance des recettes importées.
 
 ## **7. Identité graphique et ergonomie**
 
@@ -504,8 +482,6 @@ L'environnement d'hébergement comprendra :
 
 La configuration des différents services devra permettre leur mise à jour et leur redémarrage indépendamment lorsque cela est possible.
 
-Au lot 3, MongoDB est ajouté à Docker Compose sur le réseau interne et utilise un volume persistant pour les brouillons de recettes externes.
-
 ### 8.3. Sécurité
 
 L'hébergement devra respecter les bonnes pratiques de sécurité :
@@ -537,8 +513,6 @@ Une procédure de déploiement documentée devra permettre :
 Cette automatisation de déploiement s'implémentera grâce aux actions GitHub
 À terme, une chaîne d'intégration et de déploiement continus (CI/CD) pourra automatiser les tests, la construction des images et le déploiement.
 
-La procédure de déploiement du lot 3 documente la configuration de la connexion Django à MongoDB et la vérification du parcours de validation d'un brouillon.
-
 ### 8.5. Sauvegarde et restauration
 
 Une stratégie de sauvegarde sera mise en place afin de prévenir les pertes de données.
@@ -551,8 +525,6 @@ Elle devra couvrir :
 
 Les sauvegardes devront être conservées sur un support distinct du serveur principal.
 Une procédure de restauration sera documentée et testée périodiquement.
-
-Au lot 3, la procédure couvre la sauvegarde et la restauration des brouillons MongoDB. Elle vérifie l'état des brouillons restaurés et leurs liens avec les recettes déjà intégrées.
 
 ### 8.6. Évolutivité et migration vers AWS
 
@@ -606,7 +578,7 @@ En cas d'incident, les journaux techniques devront permettre d'identifier la cau
 ### **9.4. Autres exigences**
 
 - Protection CSRF, validation serveur et contrôle des autorisations
-- Transactions atomiques pour les imports critiques
+- Transactions atomiques pour les imports CIQUAL
 - Gestion des erreurs et messages explicites
 - Séparation entre vues, modèles et services métier
 - Tests automatisés des règles métier essentielles
@@ -622,16 +594,14 @@ L'application devra appliquer les principes suivants :
 - Protection contre les injections.
 - Validation systématique des données reçues.    
 - Vérification des fichiers téléchargés (taille, type, contenu).    
-- Protection des clés d'API dans des variables d'environnement.    
-- Respect des droits d'utilisation des recettes et photographies importées.    
+- Protection des secrets applicatifs et des identifiants du service d'envoi d'e-mails dans des variables d'environnement.
+- Respect des droits d'utilisation des contenus publiés par les utilisateurs, notamment des photographies téléversées.
 - Gestion des données personnelles conformément aux obligations applicables du RGPD.    
 - Sauvegarde et restauration de la base de données.    
 
-Au lot 3, Django accède à MongoDB depuis le réseau interne. La consultation, la modification et la validation des brouillons sont réservées aux administrateurs autorisés.
-
 ## **11. Tests et recette fonctionnelle**
 
-La recette du socle couvre les scénarios marqués « Lot 1 » et les contrôles de performance, d'accessibilité et de compatibilité mobile des sections 9.1 à 9.3. Les scénarios marqués « Lot 2 » et « Lot 3 » sont exécutés lors de la recette de leur lot. Le rapport indique, pour chaque scénario exécuté, le résultat observé et son statut.
+La recette du socle couvre les scénarios marqués « Lot 1 » et les contrôles de performance, d'accessibilité et de compatibilité mobile des sections 9.1 à 9.3. Les scénarios marqués « Lot 2 » sont exécutés lors de la recette de ce lot. Le rapport indique, pour chaque scénario exécuté, le résultat observé et son statut.
 
 | Lot | Scénario | Résultat attendu |
 | --- | --- | --- |
@@ -688,10 +658,6 @@ La recette du socle couvre les scénarios marqués « Lot 1 » et les contrôles
 | Lot 2 | Une recette contient deux lignes de 100 g et 150 g du même ingrédient et le garde-manger en contient 250 g | Les besoins sont additionnés et l'ingrédient est entièrement couvert |
 | Lot 2 | Une recette contient un ingrédient absent du garde-manger et un autre présent en quantité suffisante | Le résultat indique que la quantité totale du premier ingrédient manque |
 | Lot 2 | Une recette demande une quantité en grammes alors que le stock est indiqué en pièces sans équivalence | Le résultat affiche « Quantité à vérifier » et la recette ne figure pas parmi celles entièrement réalisables |
-| Lot 3 | Une recette externe contient un ingrédient sans correspondance CIQUAL. | Le brouillon est consultable dans Django Admin. La ligne est signalée et la validation finale reste bloquée jusqu'à sa correction. |
-| Lot 3 | Un administrateur valide un brouillon corrigé. | Une recette est enregistrée dans SQLite avec ses ingrédients, ses étapes et sa provenance. Le brouillon est marqué comme traité. |
-| Lot 3 | Le même identifiant externe est importé une seconde fois depuis la même source. | Le brouillon ou la recette existante est retrouvé. Les corrections sont conservées et aucun doublon n'est créé. |
-| Lot 3 | SQLite enregistre la recette, puis la mise à jour du brouillon MongoDB échoue. | Une nouvelle tentative rattache le brouillon à la recette existante et termine le traitement sans créer de seconde recette. |
 
 ## **12. Livrables attendus**
 
@@ -709,23 +675,16 @@ La recette du socle couvre les scénarios marqués « Lot 1 » et les contrôles
 10. Guide utilisateur et documentation d'administration.    
 11. Application déployée dans un environnement de démonstration.
 
-**Livrables du lot 3**
-
-- Modèle documentaire des brouillons et schéma du passage d'un brouillon MongoDB à une recette SQLite.
-- Configuration Docker Compose de MongoDB et procédure de sauvegarde et de restauration.
-- Résultats de la recette du lot 3.
-
 ## **13. Risques et contraintes**
 
 |Risque|Impact|Mesure envisagée|
 |---|---|---|
 |Hétérogénéité des données CIQUAL|Erreurs d'importation|Normalisation, validation et tests|
-|Ingrédients difficiles à rapprocher|Calculs incomplets|Synonymes, scores de correspondance et validation humaine|
 |Conversion des unités imprécise|Erreurs nutritionnelles|Conversions spécifiques aux ingrédients|
-|Droits de réutilisation des recettes|Risque juridique|Vérification des licences et conditions des API|
+|Droits d'utilisation des contenus publiés|Risque juridique|Information des utilisateurs sur les droits nécessaires à la publication de leurs textes et photographies|
 |Complexité du périmètre|Retard de livraison|Développement par lots et priorisation|
 |Performances sur un grand catalogue|Recherche lente|Indexation et pagination|
-|Dépendance aux services externes|Indisponibilité|Gestion des échecs et mécanismes de reprise|
+|Indisponibilité du service d'envoi d'e-mails|Confirmation du compte ou réinitialisation retardée|Gestion des échecs d'envoi et possibilité de renouveler la demande|
 ## **14. Critères d'acceptation du projet**
 
 Le **lot 1** est accepté lorsque toutes les conditions suivantes sont remplies.
@@ -735,10 +694,8 @@ Le **lot 1** est accepté lorsque toutes les conditions suivantes sont remplies.
 - Un visiteur peut consulter et rechercher les recettes publiques selon les critères, tris et règles de pagination de la section 4.4.
 - Un utilisateur connecté peut créer, retrouver, modifier et supprimer ses recettes, ainsi que changer leur visibilité. Les quantités en g ou kg, les étapes dans l'ordre et le nombre de portions sont enregistrés conformément à la section 4.5. Les accès directs aux fiches et aux photos privées sont soumis aux droits prévus.
 - L'énergie et les macronutriments sont calculés pour la recette entière et par portion selon les règles de la section 4.3, y compris les arrondis, les valeurs manquantes et la prise en compte des mises à jour CIQUAL.
-- Les administrateurs autorisés peuvent réaliser les opérations du lot 1 prévues en section 4.8.
+- Les administrateurs autorisés peuvent réaliser les opérations du lot 1 prévues en section 4.7.
 - Tous les scénarios du lot 1 de la section 11 sont exécutés avec succès et leurs résultats figurent dans le rapport de recette. Les seuils de performance et les contrôles d'accessibilité et de compatibilité mobile des sections 9.1 à 9.3 sont validés et documentés.
 - L'interface Angular, l'API Django et Django Admin fonctionnent ensemble dans l'environnement Docker documenté. Les parcours du lot 1 sont validés de bout en bout.
 
-Les scénarios des lots 2 et 3 sont validés lors de la livraison de ces lots.
-
-Le lot 3 est accepté lorsqu'un administrateur autorisé peut importer une recette externe, corriger son brouillon dans Django Admin et l'enregistrer dans SQLite. La recette vérifie qu'une réimportation ou une reprise après incident ne crée aucun doublon et que les brouillons peuvent être restaurés.
+Les scénarios du lot 2 sont validés lors de la livraison de ce lot.
