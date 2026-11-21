@@ -5,6 +5,12 @@
   - [1.2. Objectifs](#12-objectifs)
 - [2. Public cible et utilisateurs](#2-public-cible-et-utilisateurs)
 - [3. Périmètre fonctionnel](#3-périmètre-fonctionnel)
+  - [3.1. Méthode de gestion du projet](#31-méthode-de-gestion-du-projet)
+  - [3.2. Responsabilités](#32-responsabilités)
+  - [3.3. Backlog et états des tâches](#33-backlog-et-états-des-tâches)
+  - [3.4. Jalons de livraison](#34-jalons-de-livraison)
+  - [3.5. Estimations et suivi prévu/réalisé](#35-estimations-et-suivi-prévuréalisé)
+  - [3.6. Définition d’une tâche terminée](#36-définition-dune-tâche-terminée)
 - [4. Spécifications fonctionnelles détaillées](#4-spécifications-fonctionnelles-détaillées)
   - [4.1. Authentification et comptes utilisateurs](#41-authentification-et-comptes-utilisateurs)
     - [4.1.1. Inscription, connexion et profil](#411-inscription-connexion-et-profil)
@@ -48,6 +54,11 @@
   - [8.2. Environnement technique](#82-environnement-technique)
   - [8.3. Sécurité](#83-sécurité)
   - [8.4. Déploiement et maintenance](#84-déploiement-et-maintenance)
+    - [8.4.1. Périmètre livré et déclenchement](#841-périmètre-livré-et-déclenchement)
+    - [8.4.2. Contrôles obligatoires du pipeline](#842-contrôles-obligatoires-du-pipeline)
+    - [8.4.3. Construction et publication des images](#843-construction-et-publication-des-images)
+    - [8.4.4. Rapports et traçabilité](#844-rapports-et-traçabilité)
+    - [8.4.5. Blocage et déploiement contrôlé](#845-blocage-et-déploiement-contrôlé)
   - [8.5. Sauvegarde et restauration](#85-sauvegarde-et-restauration)
   - [8.6. Évolutivité et migration vers AWS](#86-évolutivité-et-migration-vers-aws)
   - [8.7. Supervision et disponibilité](#87-supervision-et-disponibilité)
@@ -109,6 +120,94 @@ Les recettes sont saisies dans l'application par les utilisateurs. Le catalogue 
 **Lot 2 — Assistance culinaire**
 
 Garde-manger personnel, recherche de recettes réalisables, conversions au-delà des unités de masse du lot 1, adaptation des quantités à la consultation selon le nombre de portions choisi, gestion des favoris et filtre « Mes favoris ».
+
+### **3.1. Méthode de gestion du projet**
+
+Le projet est piloté avec une méthode Kanban adaptée à une réalisation individuelle et à des livraisons progressives. Le travail est découpé en tâches vérifiables, ordonnées par priorité et dépendances. Le lot 1 est livré et validé avant la livraison du lot 2. La conception, les tests et la documentation sont complétés au fil des fonctionnalités.
+
+Une revue hebdomadaire permet de comparer l’avancement au planning, examiner les blocages et sélectionner les prochaines tâches selon le temps disponible. Le tableau est actualisé à la fin de chaque séance de travail. Une seule tâche est normalement en cours de réalisation ; une tâche bloquée peut être suspendue pour avancer sur une autre, sans dépasser deux tâches commencées et non validées. La validation des travaux déjà réalisés est prioritaire sur le démarrage d’une nouvelle tâche.
+
+Toute modification du périmètre fait l’objet d’une décision datée précisant le besoin, les conséquences sur la charge et les jalons, puis les documents et cartes concernés. Une évolution non retenue pour les deux lots reste hors du planning de livraison.
+
+### **3.2. Responsabilités**
+
+L’organisation retenue repose sur Rémi comme porteur et réalisateur du projet. Les interventions extérieures éventuelles sont identifiées avant de leur affecter une validation.
+
+| Rôle | Responsable | Responsabilités |
+| --- | --- | --- |
+| Pilotage et arbitrage fonctionnel | Rémi | Maintenir le cahier des charges et le backlog, prioriser, estimer, fixer les dates cibles et décider des reports. |
+| Conception et développement | Rémi | Réaliser les maquettes, modèles, composants Angular et Django, migrations et documentation technique. |
+| Qualité et recette | Rémi, avec des utilisateurs testeurs lorsqu’ils sont disponibles | Préparer et exécuter les tests, consigner les résultats et anomalies, vérifier les critères d’acceptation. Rémi reste responsable du suivi des corrections. |
+| Livraison et exploitation | Rémi | Préparer le déploiement, les sauvegardes, les vérifications de restauration et la documentation d’exploitation. |
+| Relecture pédagogique | Référent CDA, s’il est désigné | Donner un avis sur les choix et les preuves de compétences ; consigner les retours dans les cartes concernées. |
+
+Chaque tâche comporte un responsable de réalisation et le nom de la personne qui valide le résultat. En l’absence de relecteur disponible, Rémi réalise une auto-vérification distincte du développement et la signale comme telle. Elle ne vaut pas validation pédagogique par un tiers.
+
+### **3.3. Backlog et états des tâches**
+
+Le suivi opérationnel est centralisé dans le tableau privé [Cooking Assistant — Suivi CDA](https://trello.com/b/1bQb6u0a/cooking-assistant-suivi-cda). La carte [CAD-02 — Organiser le projet](https://trello.com/c/0kZi44sF) référence les décisions de pilotage, les jalons datés et les comptes rendus hebdomadaires. Le cahier des charges définit le périmètre ; Trello porte l’état des travaux et les prévisions actualisées.
+
+Chaque carte conserve un identifiant stable, un objectif, le lot ou caractère transversal, les sections du cahier des charges concernées, les critères d’acceptation, les dépendances, le responsable, l’estimation initiale, le temps passé, le reste à faire, les dates prévues et réelles ainsi que les liens vers les preuves. Les informations sont renseignées dans la description et les checklists ; aucun module payant n’est requis.
+
+Les priorités sont : **P0**, prérequis de cadrage et de réalisation ; **P1**, travaux indispensables au socle et aux livrables CDA retenus ; **P2**, fonctionnalités du lot 2 ; **P3**, évolutions non engagées. Une dépendance peut imposer de traiter une tâche avant une autre de priorité supérieure.
+
+| Colonne Trello | Signification et condition de passage |
+| --- | --- |
+| À faire | Besoin recensé et priorisé, encore à préciser ou à planifier. |
+| Prêt | Tâche conforme au périmètre retenu, objectif et critères vérifiables définis, dépendances levées, ressources disponibles, responsable, estimation et créneau prévisionnel renseignés. Le travail peut commencer. |
+| En cours | Réalisation commencée ; date de début réelle et temps passé renseignés. |
+| Bloqué | Avancement impossible. La carte précise la cause, la date du blocage, la prochaine action et la personne chargée de le lever. Après résolution, elle revient dans « Prêt », « En cours » ou « À valider » selon le travail restant. |
+| À valider | Résultat disponible, auto-vérifications effectuées et preuves jointes ; contrôle des critères d’acceptation restant à conclure. Un échec renvoie la carte dans « En cours » ou « Bloqué ». |
+| Terminé | Toutes les conditions de la section 3.6 sont remplies et la validation est datée. |
+
+**Mise en cohérence du backlog existant.** Les anciennes cartes NOS-01 et EVO-01 liées à l’import de recettes sont hors du périmètre actuel. Elles doivent être identifiées comme abandonnées puis archivées avec le motif, et non comptabilisées comme terminées. Les références de sections et les dépendances devenues obsolètes, notamment dans DAT-01 et EVO-02, sont à corriger avant passage dans « Prêt ». La présence d’une ancienne carte ne réintroduit pas une fonctionnalité supprimée du cahier des charges.
+
+### **3.4. Jalons de livraison**
+
+Les jalons suivants organisent la progression. Les dates cibles sont fixées dans CAD-02 après estimation des tâches et définition de la disponibilité hebdomadaire ; aucune date de livraison n’est engagée à ce stade.
+
+| Jalon | Travaux concernés | Condition de validation | Dépendance |
+| --- | --- | --- | --- |
+| J1 — Cadrage établi | CAD-01, CAD-02 | Périmètre retenu, responsabilités, backlog cohérent, premières estimations et dates cibles consignés. | Aucune |
+| J2 — Conception et environnement prêts | CON-01, CON-02, DAT-01, ENV-01, QUA-01 | Parcours et architecture documentés, modèles cohérents avec le périmètre, environnement reproductible et premiers contrôles automatisés exécutables. | J1 |
+| J3 — Socle fonctionnel intégré | CPT-01/02, ING-01/02, REC-01/02/03, NUT-01, ADM-01 | Parcours du lot 1 utilisables de bout en bout avec leurs vérifications associées. | J2 |
+| J4 — Lot 1 livré et accepté | SEC-01, TST-01, OPS-01, DOC-01 pour le lot 1 | Critères de la section 14 satisfaits, rapport de recette conservé, version identifiée déployée en démonstration et documentation de livraison disponible. | J3 |
+| J5 — Lot 2 livré et accepté | FAV-01, POR-01, GAR-01, UNI-01, GAR-02 et compléments de tests, déploiement et documentation | Scénarios du lot 2 validés, contrôles de non-régression du lot 1 réussis et version mise à jour en démonstration. | J4 |
+
+Les vérifications de sécurité, la préparation des tests et la documentation commencent dès J2. Leur rattachement à J4 et J5 désigne leur validation pour la livraison, et non leur démarrage. La charge de chaque jalon correspond aux tâches qui lui sont affectées, sans compter deux fois les travaux transversaux.
+
+### **3.5. Estimations et suivi prévu/réalisé**
+
+Les charges sont estimées en **heures de travail effectif**, en incluant réalisation, tests, corrections prévisibles et documentation. Pour préparer une tâche, les repères sont 1 h, 2 h, 4 h ou 8 h ; une tâche dépassant 8 h est décomposée en éléments vérifiables. Une incertitude importante donne lieu à une courte tâche d’exploration avant engagement. Les cartes générales du backlog peuvent regrouper plusieurs tâches ainsi estimées.
+
+L’estimation initiale est conservée une fois la tâche engagée. Le temps réellement passé et le reste à faire sont mis à jour séparément ; le reste à faire est réévalué, sans être automatiquement déduit de l’estimation initiale. Une charge non encore estimée est indiquée « à estimer », jamais assimilée à zéro.
+
+- **Charge prévisionnelle à terminaison** = temps passé + reste à faire.
+- **Écart de charge prévu** = charge prévisionnelle à terminaison − estimation initiale.
+- **Écart final** = temps total réellement passé − estimation initiale.
+
+Les dates tiennent compte des dépendances et des heures réellement disponibles chaque semaine. Une réserve de 20 % de cette capacité est prévue pour les aléas ; les tâches planifiées occupent au plus les 80 % restants. Ce choix de planification est réexaminé lors des revues selon les écarts observés. Les dates initiales sont conservées dans la description ; l’échéance Trello représente la prévision actualisée.
+
+Le compte rendu hebdomadaire reprend le tableau suivant, avec une ligne par tâche suivie et un total des charges par jalon :
+
+| Carte / jalon | Responsable | Estimation initiale (h) | Temps passé (h) | Reste à faire (h) | Écart prévu (h) | Fin initiale / révisée / réelle | État, blocage et décision |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| À renseigner à chaque revue | — | — | — | — | — | — | — |
+
+Tout risque de dépassement d’une date de jalon, tout blocage de plus d’une journée ouvrée ou tout dépassement prévu supérieur à 20 % de la charge initiale est signalé lors du suivi. Rémi consigne la cause et l’action décidée : aide, redécoupage, réorganisation ou report explicite. Les personnes concernées sont informées dès qu’une date ou un engagement est menacé. Le compte rendu conserve les décisions, leur responsable et leur échéance ; les anciennes prévisions ne sont pas effacées.
+
+### **3.6. Définition d’une tâche terminée**
+
+Une tâche passe dans « Terminé » lorsque toutes les conditions applicables sont remplies :
+
+1. Le résultat satisfait les critères d’acceptation de la carte et les exigences concernées du cahier des charges.
+2. Les vérifications adaptées à la tâche sont réussies et leurs résultats conservés : tests métier, intégration, droits d’accès, interface ou contrôle documentaire selon le changement. Les contrôles automatisés applicables sont réussis ; aucun défaut empêchant l’acceptation de la tâche ne reste ouvert.
+3. Le code ou les documents sont relus, versionnés et intégrés à la branche de référence du projet lorsqu’ils relèvent du dépôt. Une tâche de maquettage ou de documentation dispose d’une version identifiable et vérifiée.
+4. La documentation, les modèles, le contrat API ou les procédures affectés sont actualisés. Une absence d’impact est explicitée si nécessaire.
+5. La carte contient les preuves utiles : lien vers commit ou pull request, maquette, rapport de tests, compte rendu ou démonstration. Le validateur, la date et le résultat de la validation sont renseignés.
+6. Le temps passé et la date de fin réelle sont saisis, et le reste à faire est nul. Les suites distinctes du résultat accepté sont décrites dans des cartes liées et priorisées.
+
+Une tâche terminée n’implique pas que le lot est livré : la livraison exige aussi la validation du jalon correspondant et des critères de la section 14. Une tâche abandonnée est tracée puis archivée avec son motif ; elle ne compte pas comme une réalisation terminée.
 
 ## **4. Spécifications fonctionnelles détaillées**
 
@@ -378,6 +477,7 @@ Les favoris sont disponibles au lot 2. Ils sont associés au compte et accessibl
 | Conteneurisation         | Docker et Docker Compose             |
 | Import Excel             | pandas et xlrd                       |
 | Gestion des versions     | Git                                  |
+| Intégration et livraison continues | GitHub Actions, avec contrôles obligatoires, publication des images dans GitHub Container Registry et déploiement de démonstration déclenché manuellement selon la section 8.4. |
 | Tests                    | Django TestCase pour le backend et l'API, tests de composants Angular et tests de bout en bout sur les parcours critiques |
 | Maquettes                | Figma                                |
 
@@ -510,8 +610,60 @@ Une procédure de déploiement documentée devra permettre :
 6. Le démarrage ou la mise à jour des services.    
 7. La vérification du fonctionnement de l'interface Angular, de l'API et de Django Admin, y compris l'ouverture directe d'une route Angular.
 
-Cette automatisation de déploiement s'implémentera grâce aux actions GitHub
-À terme, une chaîne d'intégration et de déploiement continus (CI/CD) pourra automatiser les tests, la construction des images et le déploiement.
+#### **8.4.1. Périmètre livré et déclenchement**
+
+La chaîne d’intégration et de livraison continues repose sur **GitHub Actions** et fait partie des livrables obligatoires du lot 1. Les workflows, configurations de contrôle et scripts sont versionnés dans le dépôt. QUA-01 met en place les premiers contrôles au jalon J2 ; ils sont enrichis avec les fonctionnalités. TST-01 et OPS-01 vérifient la chaîne complète avant l’acceptation du lot 1 au jalon J4. Les tests du lot 2 sont ajoutés pour J5.
+
+- Chaque ouverture, réouverture ou mise à jour d’une pull request vers la branche de référence déclenche les contrôles de la section 8.4.2. Le nom effectif de cette branche est documenté lors de la configuration du dépôt.
+- Chaque modification intégrée à cette branche déclenche à nouveau la chaîne sur le commit intégré. Seule une exécution réussie sur cette branche autorise la publication des images livrables.
+- Une pull request exécute les contrôles et les constructions sans publier d’image livrable ni accéder aux secrets de déploiement.
+- Le déploiement en démonstration est lancé manuellement par Rémi depuis GitHub Actions, en sélectionnant une version publiée et validée. Les étapes de mise à jour sont ensuite automatisées ; aucune mise en production n’est déclenchée à chaque commit.
+
+Les versions de Python, Node.js et des outils sont fixées dans le projet. La CI installe les dépendances verrouillées, notamment avec `npm ci` pour Angular. Elle utilise une base SQLite et des médias temporaires, des données de test reproductibles et un service d’e-mails de test, sans données personnelles réelles ni accès à la base de démonstration ou de production.
+
+#### **8.4.2. Contrôles obligatoires du pipeline**
+
+| Contrôle | Travail exécuté | Condition de réussite |
+| --- | --- | --- |
+| Qualité Python | Analyse statique et vérification du formatage avec Ruff ; contrôles de configuration Django et vérification de l’absence de modifications de modèles sans migration versionnée. | Aucune erreur des règles retenues ; formatage conforme ; aucune migration manquante. Les configurations des outils sont versionnées. |
+| Qualité frontend | Analyse TypeScript et des templates Angular avec ESLint ; vérification du formatage avec Prettier. | Aucune erreur ni avertissement ESLint ; formatage conforme. Les commandes vérifient les fichiers sans les corriger automatiquement dans la CI. |
+| Tests backend et API | Tests Django des calculs nutritionnels, arrondis, valeurs manquantes, imports CIQUAL, transactions, authentification, autorisations et opérations sur les recettes. Vérifier aussi les refus d’accès et la protection CSRF avec des tests adaptés. Exécuter les migrations sur une base vierge. | Tous les tests prévus pour le lot sont découverts, exécutés et réussis ; aucune migration en échec. Un rapport de résultats et de couverture du code applicatif Python est produit. |
+| Tests frontend | Tests automatisés des composants et services Angular : formulaires, validations, erreurs de l’API, états de chargement, listes vides, navigation et affichage des données. Exécution non interactive, sans mode de surveillance. | Tous les tests prévus sont exécutés et réussis ; rapports de résultats et de couverture du code applicatif frontend produits. |
+| Construction Angular | Compilation avec la configuration de production, vérification des types et templates, puis production des fichiers statiques optimisés. | Compilation réussie et sortie exploitable par Caddy. Le serveur de développement Angular n’est pas utilisé pour la livraison. |
+| Construction Docker | Construction de l’image Django/Gunicorn et de l’image Caddy contenant les fichiers Angular compilés ; validation de la configuration Docker Compose de test. | Les deux images sont construites et les services démarrent ensemble avec les migrations et les fichiers statiques de Django Admin. |
+| Tests de bout en bout | Exécution avec Playwright contre l’application servie par les images construites : inscription et confirmation via le service d’e-mails de test, connexion, création d’une recette, calcul nutritionnel, recherche publique, changement de visibilité et refus d’accès à une recette ou photo privée. Vérifier aussi l’ouverture directe et le rechargement d’une route Angular. | Tous les parcours critiques automatisés passent sur la pile intégrée Angular/API/Caddy. Les traces d’échec permettent de diagnostiquer le parcours concerné. |
+
+Les rapports de couverture servent à identifier les parties non testées ; ils ne remplacent pas les scénarios d’acceptation. Une suite vide, un scénario critique désactivé ou un rapport obligatoire absent ne permet pas de valider la chaîne. La matrice exigences/tests précise ce qui est automatisé et ce qui relève de la recette manuelle. Les audits et contrôles manuels des sections 9.1 à 9.3 restent requis pour accepter le lot.
+
+#### **8.4.3. Construction et publication des images**
+
+Les images sont construites à partir du même commit et testées ensemble avant publication. L’image Caddy embarque la sortie de la construction Angular de production validée par le pipeline. L’image Django contient l’application et ses dépendances ; les données SQLite et les médias restent dans des volumes persistants, hors des images. Aucun secret d’exploitation n’est intégré aux images ni aux fichiers frontend.
+
+Après réussite de tous les contrôles, les images de la branche de référence sont publiées dans **GitHub Container Registry**. Chaque version est identifiée par le SHA du commit et par les empreintes des deux images, appelées « digests ». Le manifeste de livraison conserve cette correspondance et le lien vers l’exécution GitHub Actions. Le déploiement utilise ces digests, sans reconstruire les images sur le serveur ni dépendre d’une étiquette mutable telle que `latest`.
+
+La version actuellement déployée et la version précédente utilisable pour un retour arrière sont conservées dans le registre. Leur suppression est exclue du nettoyage courant des anciennes images.
+
+#### **8.4.4. Rapports et traçabilité**
+
+Chaque exécution conserve les résultats des contrôles qualité, les résultats des tests backend/frontend dans un format exploitable automatiquement, les rapports de couverture, le rapport Playwright et les journaux de construction. Les captures et traces Playwright sont conservées pour les scénarios en échec. Chaque ensemble est associé au commit, à l’identifiant d’exécution et aux versions des outils.
+
+Les rapports sont déposés comme artefacts GitHub Actions et conservés pendant **30 jours**, avec une configuration du dépôt permettant cette durée. Le dépôt des diagnostics est tenté même lorsqu’un test ou une construction échoue ; cet échec reste visible dans le statut final. Un rapport non produit à cause d’une erreur est signalé comme absent, et non interprété comme un succès. L’absence d’un rapport obligatoire bloque la validation de la chaîne.
+
+Pour chaque livraison acceptée, les rapports de recette et le manifeste des images sont également joints à la version de livraison et référencés dans les cartes Trello concernées. Ces preuves sont conservées au minimum jusqu’à la fin de l’évaluation CDA, indépendamment de l’expiration des artefacts temporaires. Les journaux et rapports ne doivent contenir ni secret ni donnée personnelle réelle.
+
+Référence technique : [artefacts et durée de conservation dans GitHub Actions](https://docs.github.com/en/actions/tutorials/store-and-share-data).
+
+#### **8.4.5. Blocage et déploiement contrôlé**
+
+La branche de référence est protégée : les modifications passent par une pull request et un contrôle final obligatoire, nommé `ci-validation`, doit réussir sur la révision à intégrer. Les règles s’appliquent également au responsable du dépôt, sans contournement pour livrer une version en échec. Le contrôle final vérifie explicitement la réussite de tous les contrôles obligatoires et la présence des rapports attendus. Un contrôle obligatoire ignoré, annulé, expiré ou en échec ne vaut pas réussite. Les commandes obligatoires ne doivent pas masquer leur code d’erreur et ne sont pas configurées pour tolérer un échec.
+
+Un échec bloque la fusion, la publication des images livrables et leur déploiement. Les étapes de collecte des diagnostics et de nettoyage de l’environnement de test restent exécutables. Après correction, une nouvelle exécution complète doit réussir ; le succès d’un ancien commit ne valide pas la nouvelle version. Les tests ne sont pas désactivés pour faire passer le pipeline.
+
+Le workflow de déploiement vérifie que la version sélectionnée provient d’un commit de la branche de référence dont la CI a réussi, puis récupère les deux images par digest. Il sauvegarde les données avant les migrations, applique la procédure de la section 8.4 et vérifie l’accès à l’interface, à l’API et à Django Admin ainsi que le chargement direct d’une route Angular. Les déploiements sont sérialisés pour éviter deux mises à jour simultanées. Les secrets nécessaires sont réservés à l’environnement de déploiement.
+
+Une erreur de migration ou de vérification après déploiement marque la livraison en échec et déclenche l’application de la procédure de retour arrière documentée. Celle-ci tient compte de la compatibilité des migrations : un simple retour à une ancienne image ne suffit pas si le schéma est devenu incompatible. Le résultat, la version réellement en service et, le cas échéant, la restauration réalisée sont consignés avant de considérer l’incident comme résolu.
+
+Référence technique : [protection des branches et contrôles obligatoires](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
 
 ### 8.5. Sauvegarde et restauration
 
@@ -603,6 +755,8 @@ L'application devra appliquer les principes suivants :
 
 La recette du socle couvre les scénarios marqués « Lot 1 » et les contrôles de performance, d'accessibilité et de compatibilité mobile des sections 9.1 à 9.3. Les scénarios marqués « Lot 2 » sont exécutés lors de la recette de ce lot. Le rapport indique, pour chaque scénario exécuté, le résultat observé et son statut.
 
+La recette technique du lot 1 vérifie aussi les engagements CI/CD de la section 8.4. Elle conserve une exécution complète réussie, ainsi que des essais sur des pull requests de test introduisant volontairement une erreur de qualité, un test backend en échec, un test frontend en échec et une construction en échec. Dans chaque cas, le contrôle final échoue, la fusion est bloquée, aucune image livrable n’est publiée et les diagnostics disponibles sont conservés. Une correction permet de retrouver une chaîne réussie. Le déploiement d’une version non validée est refusé ; celui d’une version validée utilise les digests attendus et produit un compte rendu des vérifications après mise à jour.
+
 | Lot | Scénario | Résultat attendu |
 | --- | --- | --- |
 | Lot 1 | Un utilisateur s'inscrit puis confirme son adresse e-mail | Le compte est activé et l'utilisateur peut se connecter |
@@ -674,6 +828,8 @@ La recette du socle couvre les scénarios marqués « Lot 1 » et les contrôles
 9. Documentation technique incluant le contrat de l'API, guide d'installation et procédure de construction et de déploiement de l'interface Angular.
 10. Guide utilisateur et documentation d'administration.    
 11. Application déployée dans un environnement de démonstration.
+12. Suivi de projet : backlog Trello, planning des jalons, estimations et relevés prévu/réalisé, comptes rendus de revue et preuves de validation des tâches, selon la section 3.
+13. Chaîne CI/CD du lot 1 : workflows GitHub Actions, configurations des contrôles qualité, tests automatisés backend/frontend et de bout en bout, construction Angular, images Docker publiées et identifiées, rapports conservés, protection de la branche et procédure automatisée de déploiement de démonstration avec retour arrière documenté, selon la section 8.4.
 
 ## **13. Risques et contraintes**
 
@@ -697,5 +853,6 @@ Le **lot 1** est accepté lorsque toutes les conditions suivantes sont remplies.
 - Les administrateurs autorisés peuvent réaliser les opérations du lot 1 prévues en section 4.7.
 - Tous les scénarios du lot 1 de la section 11 sont exécutés avec succès et leurs résultats figurent dans le rapport de recette. Les seuils de performance et les contrôles d'accessibilité et de compatibilité mobile des sections 9.1 à 9.3 sont validés et documentés.
 - L'interface Angular, l'API Django et Django Admin fonctionnent ensemble dans l'environnement Docker documenté. Les parcours du lot 1 sont validés de bout en bout.
+- La chaîne CI/CD de la section 8.4 est opérationnelle : les contrôles obligatoires réussissent sur le commit livré, les rapports sont consultables, les images déployées correspondent aux digests validés et les essais de blocage en cas d’échec décrits en section 11 sont documentés.
 
 Les scénarios du lot 2 sont validés lors de la livraison de ce lot.
