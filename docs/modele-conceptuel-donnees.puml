@@ -4,6 +4,7 @@ hide circle
 hide methods
 skinparam shadowing false
 skinparam classAttributeIconSize 0
+' Référence : CDC avec listes de courses, branche docs/redaction-cahier-des-charges.
 skinparam class {
   BackgroundColor<<entite>> #EDF4FA
   BackgroundColor<<association>> #FFF3D6
@@ -15,6 +16,7 @@ legend left
   Les cardinalités sont placées du côté de l'entité :
   0,1 = facultatif et unique ; 1,1 = obligatoire et unique ;
   0,n = facultatif et multiple ; 1,n = obligatoire et multiple.
+  0,200 = de zéro à deux cents articles par liste.
   <<identifiant>> : identifiant conceptuel, sans clé étrangère ni type SQL.
   Les propriétés facultatives sont signalées par « (facultatif) ».
   Les identifiants propres aux associations seront définis dans le MLD.
@@ -30,6 +32,7 @@ entity "Utilisateur\n[lot 1]" as Utilisateur <<entite>> {
   Image de profil (facultatif)
   Date de confirmation de l'adresse (facultatif)
   Rôle
+  Suppression en cours [lot 2]
 }
 
 entity "Demande de validation de compte\n[lot 1]" as DemandeCompte <<entite>> {
@@ -107,6 +110,36 @@ entity "Équivalence de mesure\n[lot 2]" as Equivalence <<entite>> {
   Masse en grammes pour une unité
 }
 
+' Entités métier des courses : le stockage documentaire est détaillé au MLD.
+entity "Liste de courses\n[lot 2]" as ListeCourses <<entite>> {
+  Identifiant liste <<identifiant>>
+  --
+  Nom
+  Date de création
+  Date de modification
+}
+
+entity "Article de courses\n[lot 2]" as ArticleCourses <<entite>> {
+  Identifiant article dans la liste <<identifiant relatif>>
+  --
+  Libellé
+  Quantité (facultatif)
+  Unité (facultatif)
+  Acheté
+  Ordre d'ajout
+}
+
+entity "Demande de suppression de compte\n[lot 2]" as SuppressionCompte <<entite>> {
+  Identifiant demande de suppression <<identifiant>>
+  --
+  Identifiant du compte visé conservé
+  Date de demande
+  Étape atteinte
+  Date de dernière tentative (facultatif)
+  Code de dernière erreur (facultatif)
+  Date de fin (facultatif)
+}
+
 ' Historique des imports du catalogue CIQUAL au lot 1.
 entity "Import du catalogue CIQUAL\n[lot 1]" as ImportTraitement <<entite>> {
   Identifiant traitement <<identifiant>>
@@ -130,6 +163,9 @@ class "Décrire la préparation" as DecrirePreparation <<association>>
 class "Disposer d'un garde-manger" as DisposerStock <<association>>
 class "Définir une équivalence" as DefinirEquivalence <<association>>
 class "Déclencher un import CIQUAL" as DeclencherImport <<association>>
+class "Posséder une liste" as PossederListe <<association>>
+class "Contenir un article" as ContenirArticle <<association>>
+class "Supprimer le compte" as SupprimerCompte <<association>>
 
 ' Associations porteuses de propriétés : aucune clé technique à ce niveau.
 class "Ajouter aux favoris\n[lot 2]" as Favoriser <<association>> {
@@ -177,6 +213,14 @@ DefinirEquivalence -- "1,1" Equivalence
 Utilisateur "0,n" -- DeclencherImport
 DeclencherImport -- "0,1" ImportTraitement
 
+Utilisateur "0,n" -- PossederListe
+PossederListe -- "1,1" ListeCourses
+ListeCourses "0,200" -- ContenirArticle
+ContenirArticle -- "1,1" ArticleCourses
+
+Utilisateur "0,1" -- SupprimerCompte
+SupprimerCompte -- "0,1" SuppressionCompte
+
 note left of DemandeCompte
   CDC 4.1 : inscription, changement d'adresse ou réinitialisation.
   Une demande au maximum par utilisateur et usage dans l'état courant.
@@ -200,7 +244,7 @@ note right of Etape
 end note
 
 note right of Favoriser
-  CDC 4.9 : un seul favori par couple utilisateur / recette.
+  CDC 4.8 (version sans import de recettes) : un seul favori par couple utilisateur / recette.
   Un changement de visibilité conserve l'association,
   mais son affichage dépend des droits de l'utilisateur.
 end note
@@ -228,6 +272,41 @@ note right of ImportTraitement
   sont annulées. Cette entité correspond à import_traitement dans le MLD.
 end note
 
-note "Règles générales\nAdresse e-mail unique sans distinction de casse ; code CIQUAL unique.\nLibellé de catégorie unique au sein de chaque type de catégorie.\nNutrition inconnue distincte de zéro ; quantités et calculs décimaux.\nNombre de portions entier > 0 ; durées entières >= 0 ; visibilité privée par défaut.\nTotaux nutritionnels et portions choisies à la consultation : données calculées, non persistées ici.\nIngrédient désactivé : liens existants conservés.\nSuppression du compte : recettes, favoris, stock et demandes associés supprimés.\nSuppression d'une recette : lignes, étapes, favoris et photo associés supprimés.\nLes préférences utilisateur restent à définir dans le cahier des charges." as ReglesMetier
+note right of ListeCourses
+  CDC 4.9 : listes manuelles privées, réservées au propriétaire,
+  y compris vis-à-vis des autres administrateurs.
+  Nom : 1 à 120 caractères après retrait des espaces aux extrémités.
+  Noms identiques autorisés ; liste vide conservée.
+  Tri : modification décroissante puis identifiant ; pages de 20.
+  Compteur acheté / total calculé, non stocké comme référence.
+  Supprimer une liste supprime tous ses articles après confirmation.
+  Une révision technique dans le MLD protège les écritures concurrentes.
+end note
+
+note right of ArticleCourses
+  Identité relative : liste + identifiant article ; pas d'article isolé.
+  Libellé : 1 à 120 caractères après retrait des espaces aux extrémités.
+  Quantité facultative : décimale finie > 0 et <= 1 000 000,
+  avec au plus trois décimales. Unité interdite sans quantité.
+  Unités : g, kg, ml, l, pièce, paquet, boîte, bouteille.
+  Acheté : faux à l'ajout. Cocher conserve l'ordre d'ajout.
+  Articles homonymes autorisés, sans fusion automatique.
+  Aucun lien vers CIQUAL, une recette ou le garde-manger :
+  les courses ne modifient ni nutrition ni stock.
+  L'ordre métier est porté par le tableau imbriqué dans le MLD.
+end note
+
+note right of SuppressionCompte
+  CDC 4.9.3 : demande durable avant purge des listes.
+  Une demande par compte ; le compte est bloqué et ses contenus
+  deviennent inaccessibles pendant la suppression.
+  La demande subsiste après suppression du compte : lien facultatif,
+  identifiant du compte visé conservé pour reprise et restauration.
+  Purger les listes, puis finaliser les données relationnelles et médias.
+  Une erreur conserve l'étape atteinte ; reprise idempotente.
+  Même procédure depuis l'espace personnel ou l'administration.
+end note
+
+note "Règles générales\nAdresse e-mail unique sans distinction de casse ; code CIQUAL unique.\nLibellé de catégorie unique au sein de chaque type de catégorie.\nNutrition inconnue distincte de zéro ; quantités et calculs décimaux.\nNombre de portions entier > 0 ; durées entières >= 0 ; visibilité privée par défaut.\nTotaux nutritionnels et portions choisies à la consultation : données calculées, non persistées ici.\nIngrédient désactivé : liens existants conservés.\nSuppression du compte : recettes, favoris, stock et demandes de validation supprimés.\nAu lot 2 : purge préalable des listes et articles ; demande de suppression conservée.\nSuppression d'une recette : lignes, étapes, favoris et photo associés supprimés.\nLes préférences utilisateur restent à définir dans le cahier des charges." as ReglesMetier
 
 @enduml

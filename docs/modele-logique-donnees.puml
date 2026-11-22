@@ -1,11 +1,15 @@
 @startuml
-title Cooking Assistant — Modèle logique de données
+title Cooking Assistant — Modèle logique de données SQL et MongoDB
 hide circle
 skinparam linetype ortho
+' Référence : CDC avec listes de courses, branche docs/redaction-cahier-des-charges.
 
 legend left
-  * : attribut obligatoire ; absence de * : NULL autorisé
+  * : attribut obligatoire ; SQL sans * : NULL autorisé.
+  MongoDB sans * : champ absent autorisé (pas de null pour ces champs).
   PK : clé primaire ; FK : clé étrangère ; UQ : unicité
+  REF : référence applicative entre bases, sans contrainte FK.
+  Composition MongoDB : articles imbriqués, aucune table/collection d'articles.
   Types logiques : tailles et précisions à fixer dans le modèle physique.
   Les notes décrivent les contraintes de données et les règles serveur.
   Les tables techniques Django (sessions, groupes, permissions) sont hors vue.
@@ -20,6 +24,7 @@ entity "utilisateur" as Utilisateur <<lot_1>> {
   uti_image_url : texte
   uti_email_confirme_le : date_heure
   * uti_role : texte
+  * uti_suppression_en_cours : booleen = false [lot 2]
 }
 
 entity "jeton_compte" as JetonCompte <<lot_1>> {
@@ -135,6 +140,41 @@ entity "import_traitement" as ImportTraitement <<lot_1>> {
   imp_rapport : texte
 }
 
+' Extension SQL : la demande survit à la suppression du compte.
+entity "suppression_compte\n[SQL — lot 2]" as SuppressionCompte <<lot_2>> {
+  * sup_id : entier <<PK>>
+  --
+  uti_id : entier <<FK>> <<UQ>>
+  * sup_compte_id : entier <<UQ>>
+  * sup_demandee_le : date_heure
+  * sup_etape : texte
+  sup_derniere_tentative_le : date_heure
+  sup_derniere_erreur_code : texte
+  sup_terminee_le : date_heure
+}
+
+package "MongoDB — Listes de courses personnelles [lot 2]" {
+  entity "listes_courses" as ListeCourses <<document>> {
+    * _id : identifiant_document <<PK>>
+    --
+    * utilisateur_id : entier <<REF>>
+    * nom : texte
+    * cree_le : date_heure_UTC
+    * modifie_le : date_heure_UTC
+    * revision : entier = 1
+    * articles : tableau<ArticleCourses> = []
+  }
+
+  entity "articles[]" as ArticleCourses <<sous_document>> {
+    * id : identifiant_article <<identifiant_local>>
+    --
+    * libelle : texte
+    quantite : decimal_exact
+    unite : texte
+    * achete : booleen = false
+  }
+}
+
 Utilisateur ||--o{ JetonCompte
 CategorieAlimentaire ||--o{ Ingredient
 CategorieRecette ||--o{ Recette
@@ -153,6 +193,11 @@ Ingredient ||--o{ GardeMangerIngredient
 
 Ingredient ||--o{ EquivalenceIngredient
 Utilisateur |o--o{ ImportTraitement : déclenche
+Utilisateur |o--o| SuppressionCompte : uti_id (SET NULL)
+
+' Les cardinalités sont applicatives pour le lien SQL / MongoDB.
+Utilisateur "1" .. "0..*" ListeCourses : utilisateur_id = uti_id (REF)
+ListeCourses "1" *-- "0..200" ArticleCourses : articles imbriqués
 
 note left of Utilisateur
   CDC 4.1 : unicité de uti_email sans distinction de casse.
@@ -216,7 +261,7 @@ note left of RecetteIngredient
 end note
 
 note right of Favori
-  CDC 4.9
+  CDC 4.8 (version sans import de recettes)
   UNIQUE (uti_id, rec_id)
   Tri : fav_ajoute_le décroissant.
   Passage en privé : conserver les favoris et filtrer leur affichage
@@ -263,7 +308,64 @@ note right of ImportTraitement
   L'historique subsiste après suppression du compte : auteur mis à NULL.
 end note
 
-note "Règles de suppression — CDC 4.1.3, 4.2.3, 4.5.5\nUtilisateur : CASCADE vers recettes, favoris, garde-manger et jetons.\nRecette : CASCADE vers lignes, étapes et favoris.\nGarde-manger : CASCADE vers ses lignes de stock.\nCatégories et ingrédients référencés : suppression protégée.\nIngrédients CIQUAL absents : désactivation, conservation des liens.\nPhotos téléversées : suppression du stockage par le service applicatif\naprès validation de la suppression ; illustration commune conservée." as ReglesSuppression
+note right of ListeCourses
+  CDC 4.9 et 6.3.1 : accès via Django/PyMongo uniquement.
+  _id généré côté serveur ; utilisateur_id issu de la session,
+  même type entier que uti_id, jamais fourni ou modifié par le client.
+  Nom : 1 à 120 caractères après trim ; doublons de noms autorisés.
+  Dates serveur UTC ; création immuable ; révision initiale 1.
+  Index : (utilisateur_id ASC, modifie_le DESC, _id ASC).
+  Pages de 20 listes ; filtre propriétaire sur toute lecture/écriture.
+  Validation Django + validation de collection MongoDB versionnée.
+  Mutation : filtre _id + propriétaire + révision attendue ;
+  modification des articles, date et incrément de révision atomiques.
+  Révision absente/invalide : 400 ; conflit : 409, sans écrasement.
+  Liste/article inaccessible : 404 ; sans session : 401 ; CSRF : 403.
+  Refuser les filtres/opérateurs clients ; textes affichés inertes.
+  Administrateur tiers : aucun accès aux listes personnelles.
+  Panne MongoDB : 503 ; aucune sauvegarde annoncée à tort,
+  aucune copie de repli SQL ; fonctions SQL indépendantes disponibles.
+end note
+
+note right of ArticleCourses
+  Sous-document appartenant à une seule liste, sans FK ni liste_id.
+  id généré serveur et unique DANS la liste ; identité = (_id, id).
+  Unicité des id contrôlée par le service, pas par un index global.
+  Libellé : 1 à 120 caractères après trim ; homonymes autorisés.
+  quantite absente ou décimal exact fini > 0 et <= 1 000 000,
+  au plus trois décimales ; encodage BSON/JSON fixé au modèle physique/API.
+  unite absente ou dans {g, kg, ml, l, pièce, paquet, boîte, bouteille}.
+  unite présente implique quantite présente ; pas de conversion.
+  Tableau obligatoire de 0 à 200 articles, achetés compris.
+  Ordre du tableau = ordre d'ajout ; cocher ne réordonne pas.
+  Envoyer l'état achete souhaité, pas une inversion.
+  Compteurs calculés depuis le tableau ; aucune fusion automatique.
+  Pas de référence CIQUAL/recette/stock ; aucun effet sur ces données.
+  Validation de structure/types en MongoDB et règles croisées côté Django.
+end note
+
+note right of SuppressionCompte
+  CDC 4.9.3 et 8.5 : choix de suivi durable SQL, une demande par compte.
+  uti_id nullable : SET NULL après suppression, jamais CASCADE.
+  sup_compte_id : copie immuable de l'identifiant visé, sans FK ;
+  égale à uti_id tant que le compte existe. Ne pas réutiliser cet ID.
+  Étapes : demandee, mongodb_purge, terminee ; défaut demandee.
+  Erreur : conserver l'étape et un code sans secret ni contenu personnel.
+  Date de fin obligatoire seulement à l'étape terminee.
+  1. Transaction SQL : demande + uti_suppression_en_cours = true.
+     Invalider les sessions, refuser connexions/nouvelles écritures,
+     masquer les contenus publics/privés et coordonner les écritures en vol.
+  2. Purger MongoDB par sup_compte_id, puis enregistrer mongodb_purge.
+  3. Finaliser SQL et médias ; terminee seulement après succès complet.
+     Garder les références nécessaires au nettoyage des médias jusqu'à
+     son succès, même si une étape SQL a déjà été validée.
+  Reprise idempotente après panne ; jamais de transaction interbases
+  supposée. Suppression administrative soumise au même service.
+  Conserver la demande après purge et un registre séparé des suppressions
+  pour les réappliquer après restauration, avant réouverture du service.
+end note
+
+note "Règles de suppression — CDC 4.1.3, 4.2.3, 4.5.5 et 4.9.3\nAu lot 2 : bloquer le compte et purger MongoDB avant la suppression SQL finale.\nUtilisateur : CASCADE vers recettes, favoris, garde-manger et jetons.\nDemande de suppression conservée, lien uti_id mis à NULL.\nListe MongoDB : supprimer le document supprime ses articles imbriqués.\nRecette : CASCADE vers lignes, étapes et favoris.\nGarde-manger : CASCADE vers ses lignes de stock.\nCatégories et ingrédients référencés : suppression protégée.\nIngrédients CIQUAL absents : désactivation, conservation des liens.\nPhotos téléversées : nettoyage idempotent par le service applicatif ;\nillustration commune conservée. Pas de succès final tant que le nettoyage échoue." as ReglesSuppression
 
 ' Les règles applicatives sont documentées ici ; ce diagramme ne crée pas
 ' les contraintes SQL, les permissions Django ni les traitements de fichiers.
