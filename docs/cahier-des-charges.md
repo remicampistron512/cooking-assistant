@@ -10,6 +10,11 @@
   - [3.3. Backlog et états des tâches](#33-backlog-et-états-des-tâches)
   - [3.4. Jalons de livraison](#34-jalons-de-livraison)
   - [3.5. Estimations et suivi prévu/réalisé](#35-estimations-et-suivi-prévuréalisé)
+    - [3.5.1. Hypothèses du chiffrage](#351-hypothèses-du-chiffrage)
+    - [3.5.2. Répartition par lot et par carte](#352-répartition-par-lot-et-par-carte)
+    - [3.5.3. Répartition par jalon](#353-répartition-par-jalon)
+    - [3.5.4. Réserve de capacité et calendrier](#354-réserve-de-capacité-et-calendrier)
+    - [3.5.5. Suivi prévu/réalisé](#355-suivi-prévuréalisé)
   - [3.6. Définition d’une tâche terminée](#36-définition-dune-tâche-terminée)
 - [4. Spécifications fonctionnelles détaillées](#4-spécifications-fonctionnelles-détaillées)
   - [4.1. Authentification et comptes utilisateurs](#41-authentification-et-comptes-utilisateurs)
@@ -184,16 +189,111 @@ Les jalons suivants organisent la progression. Les dates cibles sont fixées dan
 | Jalon | Travaux concernés | Condition de validation | Dépendance |
 | --- | --- | --- | --- |
 | J1 — Cadrage établi | CAD-01, CAD-02 | Périmètre retenu, responsabilités, backlog cohérent, premières estimations et dates cibles consignés. | Aucune |
-| J2 — Conception et environnement prêts | CON-01, CON-02, DAT-01, ENV-01, QUA-01 | Parcours et architecture documentés, modèles cohérents avec le périmètre, environnement reproductible et premiers contrôles automatisés exécutables. | J1 |
-| J3 — Socle fonctionnel intégré | CPT-01/02, ING-01/02, REC-01/02/03, NUT-01, ADM-01 | Parcours du lot 1 utilisables de bout en bout avec leurs vérifications associées. | J2 |
-| J4 — Lot 1 livré et accepté | SEC-01, TST-01, OPS-01, DOC-01 pour le lot 1 | Critères de la section 14 satisfaits, rapport de recette conservé, version identifiée déployée en démonstration et documentation de livraison disponible. | J3 |
-| J5 — Lot 2 livré et accepté | FAV-01, POR-01, GAR-01, UNI-01, GAR-02, listes de courses (référence CRS-01 à créer dans le backlog) et compléments de tests, déploiement et documentation | Scénarios du lot 2 validés, accès MongoDB et restauration vérifiés, contrôles de non-régression du lot 1 réussis et version mise à jour en démonstration. | J4 |
+| J2 — Conception et environnement prêts | CON-01, CON-02, DAT-01, ENV-01, CI initiale QUA-01 et préparation TST-01 | Parcours et architecture documentés, modèles cohérents avec le périmètre, environnement reproductible et premiers contrôles automatisés exécutables. | J1 |
+| J3 — Socle fonctionnel intégré | CPT-01/02, ING-01/02, REC-01/02/03, NUT-01, ADM-01 et suivi CAD-02 | Parcours du lot 1 utilisables de bout en bout avec leurs vérifications associées. | J2 |
+| J4 — Lot 1 livré et accepté | Finalisation QUA-01, SEC-01, TST-01, OPS-01, DOC-01 et revue CAD-02 pour le lot 1 | Critères de la section 14 satisfaits, rapport de recette conservé, version identifiée déployée en démonstration et documentation de livraison disponible. | J3 |
+| J5 — Lot 2 livré et accepté | FAV-01, POR-01, GAR-01, UNI-01, GAR-02, [CRS-01](https://trello.com/c/W4TfYFHa) et compléments transversaux ventilés en section 3.5.3 | Scénarios du lot 2 validés, accès MongoDB et restauration vérifiés, contrôles de non-régression du lot 1 réussis et version mise à jour en démonstration. | J4 |
 
 Les vérifications de sécurité, la préparation des tests et la documentation commencent dès J2. Leur rattachement à J4 et J5 désigne leur validation pour la livraison, et non leur démarrage. La charge de chaque jalon correspond aux tâches qui lui sont affectées, sans compter deux fois les travaux transversaux.
 
 ### **3.5. Estimations et suivi prévu/réalisé**
 
 Les charges sont estimées en **heures de travail effectif**, en incluant réalisation, tests, corrections prévisibles et documentation. Pour préparer une tâche, les repères sont 1 h, 2 h, 4 h ou 8 h ; une tâche dépassant 8 h est décomposée en éléments vérifiables. Une incertitude importante donne lieu à une courte tâche d’exploration avant engagement. Les cartes générales du backlog peuvent regrouper plusieurs tâches ainsi estimées.
+
+#### **3.5.1. Hypothèses du chiffrage**
+
+La base estimative du **22 novembre 2026**, renseignée sur les 29 cartes actives du tableau Trello et synthétisée dans [CAD-02 — Organiser le projet](https://trello.com/c/0kZi44sF), suppose une réalisation individuelle dans le cadre du CDA, avec des bases en Django et Angular et une prise en main ponctuelle de MongoDB et de la CI. Elle couvre la réalisation, les tests, les corrections courantes et la documentation ; elle exclut une formation complète aux technologies et les délais d’attente externes.
+
+Il s’agit de la **charge du périmètre complet**, et non du seul travail restant. Des documents ont déjà été produits, mais leur existence et le statut des cartes ne permettent pas de déduire le temps passé. Le reste à faire doit être réévalué séparément. Ces estimations sont provisoires, à confronter aux premières tâches mesurées ; elles ne constituent pas des engagements de date.
+
+Pour éviter de compter plusieurs fois les mêmes travaux :
+
+- Les cartes fonctionnelles portent l’implémentation, les tests unitaires et d’intégration métier, les corrections locales et les notes techniques.
+- SEC-01 porte les tests négatifs dédiés et les preuves de sécurité ; TST-01 porte la matrice, les jeux communs, les tests de bout en bout, les audits et les campagnes de recette. Les tests déjà produits sont réutilisés.
+- DAT-01 porte les modèles et contraintes ; ENV-01, l’environnement et les commandes de chargement ; QUA-01, les contrôles et l’exécution CI ; OPS-01, le déploiement et la restauration ; DOC-01, la synthèse des guides et des preuves.
+- Pour MongoDB, CRS-01 porte le CRUD, l’interface et le service de purge ; CPT-02 porte l’orchestration de suppression et de reprise ; ADM-01 porte son raccordement administratif.
+
+Le détail en éléments vérifiables de 8 h maximum figure sur chaque carte. CAD-02 comprend 4 h d’organisation initiale et une enveloppe de 20 h de suivi et de revues, à adapter à la durée réelle du projet.
+
+#### **3.5.2. Répartition par lot et par carte**
+
+| Périmètre retenu | Charge estimée |
+| --- | ---: |
+| Lot 1 — Socle, cadrage, fondations et travaux transversaux associés | 400 h |
+| Lot 2 — Assistance culinaire, listes de courses et compléments transversaux | 208 h |
+| **Total des deux lots** | **608 h** |
+
+Les cartes transversales sont ventilées entre les deux lots : leur charge totale ne doit pas être imputée en entier à chacun. Les zéros ci-dessous indiquent une absence de charge dans le lot concerné, pas une tâche non estimée.
+
+| Carte | Lot 1 (h) | Lot 2 (h) | Total carte (h) |
+| --- | ---: | ---: | ---: |
+| [CAD-01](https://trello.com/c/uO8fnAwc) — Fixer le périmètre CDA | 8 | 0 | 8 |
+| [CAD-02](https://trello.com/c/0kZi44sF) — Organiser le projet | 16 | 8 | 24 |
+| [CON-01](https://trello.com/c/LUJKNYU2) — Concevoir les parcours | 24 | 8 | 32 |
+| [CON-02](https://trello.com/c/M9SluKj2) — Définir l’architecture | 16 | 4 | 20 |
+| [DAT-01](https://trello.com/c/3758px3U) — Concevoir les données | 16 | 8 | 24 |
+| [ENV-01](https://trello.com/c/EDMEVlHg) — Préparer l’environnement | 16 | 8 | 24 |
+| [QUA-01](https://trello.com/c/BmMUo4BV) — Mettre en place la CI et les contrôles qualité | 24 | 8 | 32 |
+| [CPT-01](https://trello.com/c/FqakU9KD) — Inscription et authentification | 28 | 0 | 28 |
+| [CPT-02](https://trello.com/c/aC1iinxy) — Gestion du compte | 24 | 16 | 40 |
+| [ING-01](https://trello.com/c/jR0Q6EKr) — Import CIQUAL | 24 | 0 | 24 |
+| [ING-02](https://trello.com/c/OeFnp2ih) — Consultation des ingrédients | 12 | 0 | 12 |
+| [REC-01](https://trello.com/c/EzTIEg2K) — Gestion des recettes | 32 | 0 | 32 |
+| [REC-02](https://trello.com/c/dMNRlfpy) — Visibilité et photographies | 24 | 0 | 24 |
+| [NUT-01](https://trello.com/c/rQstbIyr) — Calcul nutritionnel | 16 | 0 | 16 |
+| [REC-03](https://trello.com/c/4LzoaJgh) — Recherche publique | 24 | 0 | 24 |
+| [ADM-01](https://trello.com/c/aN6DmLnl) — Administration | 12 | 4 | 16 |
+| [SEC-01](https://trello.com/c/y48OxvjZ) — Vérifications de sécurité et de concurrence | 16 | 8 | 24 |
+| [TST-01](https://trello.com/c/vwsuG8IO) — Plan de tests et recette | 28 | 12 | 40 |
+| [OPS-01](https://trello.com/c/2O1xh65T) — Livraison et exploitation | 24 | 8 | 32 |
+| [DOC-01](https://trello.com/c/kdeK3Bqa) — Documentation et preuves CDA | 16 | 8 | 24 |
+| [FAV-01](https://trello.com/c/bYmopSYx) — Favoris | 0 | 12 | 12 |
+| [POR-01](https://trello.com/c/vr4VKdFs) — Adaptation des portions | 0 | 8 | 8 |
+| [GAR-01](https://trello.com/c/5ORraztf) — Garde-manger | 0 | 16 | 16 |
+| [UNI-01](https://trello.com/c/GP6T5JHM) — Conversions complémentaires | 0 | 12 | 12 |
+| [GAR-02](https://trello.com/c/j3db4AM3) — Suggestions de recettes | 0 | 20 | 20 |
+| [CRS-01](https://trello.com/c/W4TfYFHa) — Listes de courses personnelles avec MongoDB | 0 | 40 | 40 |
+| **Total** | **400** | **208** | **608** |
+
+Les trois évolutions P3 restent **hors planning et hors des 608 h**. Leur chiffrage indicatif doit être confirmé après cadrage du besoin, avant toute décision d’engagement.
+
+| Évolution non engagée | Charge indicative (h) |
+| --- | ---: |
+| [EVO-02](https://trello.com/c/bRxMoMxF) — Exécuter les imports CIQUAL en arrière-plan | 24 |
+| [EVO-03](https://trello.com/c/tBvjjZxa) — Tableau de bord administratif personnalisé | 32 |
+| [EVO-04](https://trello.com/c/5Jprwin3) — Migrer vers AWS | 40 |
+| **Total P3, hors lots** | **96** |
+
+EVO-02 suppose un besoin mesuré de traitement CIQUAL en arrière-plan ; EVO-03 suppose un écran d’indicateurs en lecture seule ; EVO-04 suppose une démonstration sur EC2/RDS/S3 sans haute disponibilité. Les anciennes cartes NOS-01 et EVO-01, abandonnées et archivées, sont exclues de ces totaux.
+
+#### **3.5.3. Répartition par jalon**
+
+| Jalon de rattachement | Lot | Ventilation des charges | Charge (h) |
+| --- | --- | --- | ---: |
+| J1 — Cadrage | Lot 1 | CAD-01 : 8 h ; CAD-02 : 4 h | 12 |
+| J2 — Conception et environnement | Lot 1 | CON-01 : 24 h ; CON-02 : 16 h ; DAT-01 : 16 h ; ENV-01 : 16 h ; QUA-01 : 8 h ; TST-01 : 8 h | 88 |
+| J3 — Socle fonctionnel intégré | Lot 1 | CAD-02 : 8 h ; CPT-01 : 28 h ; CPT-02 : 24 h ; ING-01 : 24 h ; ING-02 : 12 h ; REC-01 : 32 h ; REC-02 : 24 h ; NUT-01 : 16 h ; REC-03 : 24 h ; ADM-01 : 12 h | 204 |
+| J4 — Livraison du lot 1 | Lot 1 | CAD-02 : 4 h ; QUA-01 : 16 h ; SEC-01 : 16 h ; TST-01 : 20 h ; OPS-01 : 24 h ; DOC-01 : 16 h | 96 |
+| J5 — Livraison du lot 2 | Lot 2 | CAD-02 : 8 h ; CON-01 : 8 h ; CON-02 : 4 h ; DAT-01 : 8 h ; ENV-01 : 8 h ; QUA-01 : 8 h ; CPT-02 : 16 h ; ADM-01 : 4 h ; SEC-01 : 8 h ; TST-01 : 12 h ; OPS-01 : 8 h ; DOC-01 : 8 h ; FAV-01 : 12 h ; POR-01 : 8 h ; GAR-01 : 16 h ; UNI-01 : 12 h ; GAR-02 : 20 h ; CRS-01 : 40 h | 208 |
+| **Total** | **Lots 1 et 2** | **Même périmètre que la section 3.5.2** | **608** |
+
+Les charges de J1 à J4 totalisent **400 h** pour le lot 1 ; J5 représente **208 h** pour le lot 2. Ce tableau répartit les mêmes heures que le tableau par carte : les deux tableaux ne s’additionnent pas. Le rattachement indique le jalon auquel le résultat est attendu, pas une période de travail exclusive. Les tests, le suivi et la documentation progressent avant la validation finale ; les compléments du lot 2 aux cartes de conception et d’environnement sont rattachés à J5.
+
+#### **3.5.4. Réserve de capacité et calendrier**
+
+Conformément à la méthode retenue, **20 % de la capacité disponible est réservée aux aléas** : les tâches n’occupent que les 80 % restants. Pour couvrir les 608 h estimées, le calcul est donc **608 / 0,80 = 760 h de capacité**, dont 152 h de réserve.
+
+| Périmètre | Charge des tâches | Réserve de capacité | Capacité à prévoir |
+| --- | ---: | ---: | ---: |
+| Lot 1 | 400 h | 100 h | 500 h |
+| Lot 2 | 208 h | 52 h | 260 h |
+| **Total** | **608 h** | **152 h** | **760 h** |
+
+La réserve n’est ni du temps consommé ni une charge à ajouter une seconde fois aux cartes. Elle ne garantit pas l’absorption de tous les écarts. Les principaux risques portent sur les sessions et le CSRF entre Angular et Django, les règles CIQUAL, les audits d’accessibilité, la CI avec les images, la suppression entre bases et la restauration.
+
+La conversion en calendrier dépend de la disponibilité réelle : **nombre de semaines = reste à faire réévalué / (0,80 × heures disponibles par semaine)**. La disponibilité hebdomadaire et le reste à faire n’étant pas encore renseignés, aucune date de livraison n’est fixée. Les dépendances, les disponibilités des testeurs et les éventuels délais externes sont pris en compte lors de la planification.
+
+#### **3.5.5. Suivi prévu/réalisé**
 
 L’estimation initiale est conservée une fois la tâche engagée. Le temps réellement passé et le reste à faire sont mis à jour séparément ; le reste à faire est réévalué, sans être automatiquement déduit de l’estimation initiale. Une charge non encore estimée est indiquée « à estimer », jamais assimilée à zéro.
 
