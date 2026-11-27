@@ -97,49 +97,80 @@
 
 ### **1.1. Contexte**
 
-Cooking Assistant est un projet d'application web destiné à faciliter la recherche, la création, la gestion et la préparation de recettes de cuisine.
+La cuisine et la nutrition sont des sujets auxquels je porte un intérêt tout particulier. Afin de faciliter le quotidien de mon entourage et le mien, j'ai décidé de réaliser cet assistant à la cuisine.
 
-### **1.2. Objectifs**
+Il existe pléthore d'applications et de sites dédiés à la cuisine et à la nutrition. On peut citer FatSecret et MyFitnessPal pour la nutrition, Cuisine AZ et Marmiton pour les recettes, ainsi que TookAndCook et Cookie pour l'importation et numérisation de recettes.
 
-Il s'agit de créer une application web combinant des fonctionnalités de gestion de recettes et de suivi nutritionnel, comme celles proposées par MyFitnessPal, Marmiton ou Cuisine AZ.
+De plus, un nombre important de personnes utilisent désormais l'IA générative pour gérer [leur plan nutritionnel](https://www.jandonline.org/article/S2212-2672(23)01308-4/fulltext), [leurs courses](https://www.budget-box.com/ia-courses-alimentaires-enseignes-consommateurs-habitudes/) ou bien leurs recettes.
 
-Les objectifs secondaires sont de :
+L'une des raisons pour lesquelles je réalise cette application est d'aider les personnes à importer des recettes manuscrites et à les transformer en recettes numériques structurées.
 
-1. Centraliser un catalogue de recettes et d'ingrédients.    
-2. Calculer automatiquement les calories et macronutriments.    
-3. Permettre la création de recettes à partir d'ingrédients existants.    
-4. Proposer des recettes selon les ingrédients disponibles.    
-5. Proposer une interface responsive, accessible et entièrement francophone.
+Cette application s'adresse avant tout aux personnes passionnées de cuisine qui ont, comme moi, hérité de multiples recettes manuscrites de leurs parents, de leur famille ou de leurs amis, mais aussi aux gens qui souhaitent bénéficier d'une aide à la gestion de leur alimentation.
+
+### **1.2. Problématique**
+
+Les recettes manuscrites peuvent s'avérer peu pratiques au quotidien : on peut les perdre, les tacher ou les détruire par inadvertance. On ne peut pas les afficher sur des tablettes ou sur un téléphone. Dès que l'on veut adapter les quantités au nombre de convives, il faut recalculer manuellement les proportions. De plus, si l'on suit un régime alimentaire, il est difficile d'évaluer leur valeur énergétique ainsi que leur teneur en macronutriments, de nouvelles problématiques se présentent comme la conversion des unités de mesure, la distinction entre poids cru et poids cuit, l'imprécision de certaines quantités, par exemple une poignée de farine ou une cuillère d'huile. 
+
+L'une des difficultés majeures que l'on rencontre lorsque l'on veut transcrire manuellement un grand nombre de recettes est le temps que cela peut prendre. De surcroît, on obtient un résultat qui est rarement exploitable.
+
+Leur numérisation, transcription et structuration permettrait de les conserver potentiellement de manière pérenne ainsi que de les rendre exploitables numériquement.
+
+On peut se demander alors comment permettre à des passionnés de cuisine de conserver des recettes personnelles et de les exploiter informatiquement, tout en proposant un outil simple et accessible. 
+
+### **1.3. Objectifs**
+
+Il s'agit de créer une application web qui permet d'extraire et structurer des recettes à partir d'une photographie, d'une page de magazine, de notes manuscrites, d'un fichier PDF ou d'une URL.
+
+Les recettes sont alors stockées sous une forme structurée afin de pouvoir les exploiter et obtenir des étapes de préparation, la liste de leurs ingrédients et de leurs quantités ainsi que l'estimation de leurs valeurs nutritionnelles.
+
+
 ## 2. **Public cible et utilisateurs**
 
-Trois profils d'utilisateurs sont envisagés.
+Cette application est destinée à un large public, mais elle se focalise sur les personnes soucieux de leur santé et aimant cuisiner ayant des difficultés avec l'outil informatique et l'IA générative. 
 
-| Profil              | Description                       | Principales possibilités                                                                |
-| ------------------- | --------------------------------- | --------------------------------------------------------------------------------------- |
-| Visiteur            | Utilisateur non authentifié       | Consulter et rechercher les recettes publiques, consulter les ingrédients               |
-| Utilisateur inscrit | Utilisateur disposant d'un compte | Créer des recettes, gérer ses favoris, son garde-manger et ses listes de courses personnelles |
-| Administrateur      | Responsable de la plateforme      | Administrer les recettes, ingrédients, utilisateurs et imports CIQUAL |
-
-Les visiteurs pourront consulter le contenu public sans obligation de créer un compte. Les fonctionnalités personnelles nécessiteront une authentification.
+Cette application se veut focalisée sur la facilité d'utilisation et l'accessibilité, pour permettre à une population éloignée du numérique de profiter des avantages d'une base de données culinaire et nutritionelle sur tous supports. 
 
 ## **3. Périmètre fonctionnel**
 
-Le projet est organisé en deux lots. Le lot 1 constitue le socle de la première livraison. Sa validation repose sur les scénarios du lot 1 de la section 11 et sur les critères de la section 14. Les fonctionnalités du lot 2 sont validées lors de sa livraison.
+**3.1 Fonctionnalités incluses**
 
-Les recettes sont saisies dans l'application par les utilisateurs. Le catalogue d'ingrédients est alimenté et mis à jour par les imports CIQUAL décrits en section 4.2.
+L'application permet :
+- Une gestion de comptes : inscription, authentification, gestion du profil.
+- Une gestion des ingrédients : Création, modification, suppression, consultation. 
+- Numérisation : Importation et transcription de recettes manuscrites
+- Nutrition : Calcul des valeurs nutritionnelles.
+- Recherche : Recherche multicritère et filtrage d'une recette
+- Proposer des recettes basées sur les ingrédients que l'on a chez soit
+- Gestion d'un garde-manger
 
-**Lot 1 — Socle fonctionnel**
+**3.2 Fonctionnalités exclues**
 
-- Gestion du compte utilisateur, de l'inscription et de la confirmation de l'adresse e-mail à la suppression du compte, selon la section 4.1.
-- Consultation du catalogue d'ingrédients CIQUAL, recherche par nom, filtrage par catégorie et accès aux fiches nutritionnelles. Import initial et mises à jour partielles ou complètes depuis l'administration, selon la section 4.2.
-- Consultation et recherche des recettes publiques sans compte, avec filtres, tri et pagination selon la section 4.4.
-- Création, consultation, modification et suppression de ses propres recettes dans « Mes recettes », avec ingrédients en g ou kg, étapes ordonnées, nombre de portions enregistré, photo facultative et gestion de la visibilité, selon les sections 4.5.1 à 4.5.5. Les effets liés aux favoris s'appliquent à partir du lot 2.
-- Calcul de l'énergie et des macronutriments pour la recette entière et par portion, selon la section 4.3.
-- Administration des utilisateurs et de leurs droits, des ingrédients, des recettes et des imports CIQUAL, selon la section 4.7.
+L'application ne permet pas de : 
+- Gérer ses courses
+- Planifier ses repas
+- Prendre en photo un plat et obtenir la recette
+- L'intégration à des objets connectés tels le cookeo
+- Générer des photos gràce à des modeles de diffusion 
+- Générer des vidéos d'instructions gràce à des modèles videos
 
-**Lot 2 — Assistance culinaire**
+**3.3 Priorisation des Fonctionnalités**
+1.6.3.1. Méthode de priorisation
+  
+Développer seul une application  dans un temps limité demande de faire des choix. Afin de m'aider dans cette démarche et respecter les délais j'ai voulu utiliser la méthode MoSCoW, qui est plus simple à appréhender que des niveaux de priorisation comme haut, moyen, et bas. 
 
-Garde-manger personnel, recherche de recettes réalisables, conversions au-delà des unités de masse du lot 1, adaptation des quantités à la consultation selon le nombre de portions choisi, gestion des favoris et filtre « Mes favoris », ainsi que listes de courses personnelles saisies manuellement et stockées dans MongoDB.
+1.6.3.2. Niveaux de priorité
+| Priorité | Signification | Description |
+|---|---|---|
+| Must have (M) | Indispensable | Fonctionnalité nécessaire à la livraison d'une application viable. |
+| Should have (S) | Importante | Fonctionnalité apportant une valeur importante, mais non indispensable. |
+| Could have (C) | Souhaitable | Fonctionnalité pouvant être réalisée si le temps disponible le permet. |
+| Won't have (W) | Non retenue | Fonctionnalité exclue de cette version du projet. |
+
+
+1.6.3.3. Tableau de priorisation
+
+
+1.6.3.4. Stratégie d'arbitrage
 
 ### **3.1. Méthode de gestion du projet**
 
