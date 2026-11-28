@@ -117,12 +117,21 @@ Leur numérisation, transcription et structuration permettrait de les conserver 
 
 On peut se demander alors comment permettre à des passionnés de cuisine de conserver des recettes personnelles et de les exploiter informatiquement, tout en proposant un outil simple et accessible. 
 
-### **1.3. Objectifs**
+### 1.3. Objectifs
 
-Il s'agit de créer une application web qui permet d'extraire et structurer des recettes à partir d'une photographie, d'une page de magazine, de notes manuscrites, d'un fichier PDF ou d'une URL.
+**1.3.1. Objectif général**
 
-Les recettes sont alors stockées sous une forme structurée afin de pouvoir les exploiter et obtenir des étapes de préparation, la liste de leurs ingrédients et de leurs quantités ainsi que l'estimation de leurs valeurs nutritionnelles.
+Cette application a pour objectif de conserver et de gérer des recettes collectées et héritées au fil des années, afin de permettre leur exploitation aussi bien pour la cuisine que pour la nutrition.
 
+**1.3.2. Objectifs spécifiques**
+
+- Conserver les recettes en ligne, et pouvoir les rapatrier si besoin
+- Réduire le temps de saisie par rapport à une saisie manuelle
+- Structurer les données pour mieux les exploiter
+- Faciliter la consultation sur tous supports
+- Faciliter la conversion d'unités
+- Adapter les parts selon le nombre de convives 
+- Maîtriser ses apports énergétiques et de nutriments 
 
 ## 2. **Public cible et utilisateurs**
 
@@ -131,6 +140,10 @@ Cette application est destinée à un large public, mais elle se focalise sur le
 Cette application se veut focalisée sur la facilité d'utilisation et l'accessibilité, pour permettre à une population éloignée du numérique de profiter des avantages d'une base de données culinaire et nutritionelle sur tous supports. 
 
 ## **3. Périmètre fonctionnel**
+
+Il s'agit de créer une application web qui permet d'extraire et structurer des recettes dans un premier temps à partir de notes manuscrites puis d'une photographie, d'une page de magazine, de notes manuscrites, d'un fichier PDF ou d'une URL.
+
+Les recettes sont alors stockées sous une forme structurée afin de pouvoir les exploiter et obtenir des étapes de préparation, la liste de leurs ingrédients et de leurs quantités ainsi que l'estimation de leurs valeurs nutritionnelles.
 
 **3.1 Fonctionnalités incluses**
 
