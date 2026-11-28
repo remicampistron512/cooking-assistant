@@ -133,11 +133,11 @@ Cette application a pour objectif de conserver et de gérer des recettes collect
 - Adapter les parts selon le nombre de convives 
 - Maîtriser ses apports énergétiques et de nutriments 
 
-## 2. **Public cible et utilisateurs**
+## 1.4. **Public cible et utilisateurs**
 
-Cette application est destinée à un large public, mais elle se focalise sur les personnes soucieux de leur santé et aimant cuisiner ayant des difficultés avec l'outil informatique et l'IA générative. 
+Cette application est destinée à un large public, mais elle s'adresse plus particulièrement aux personnes soucieuses de leur santé et aimant cuisiner qui ont accumulé des recettes qu'ils souhaitent conserver. Aussi à une population éloignée de l'outil numérique et de l'IA générative. 
 
-Cette application se veut focalisée sur la facilité d'utilisation et l'accessibilité, pour permettre à une population éloignée du numérique de profiter des avantages d'une base de données culinaire et nutritionelle sur tous supports. 
+Cette application se veut focalisée sur la facilité d'utilisation et l'accessibilité, pour permettre à une population éloignée du numérique de profiter des avantages d'une base de données culinaire et nutritionelle sur tous supports.  
 
 ## **3. Périmètre fonctionnel**
 
