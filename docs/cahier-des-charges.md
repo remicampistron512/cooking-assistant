@@ -242,6 +242,9 @@ Développer seul une application  dans un temps limité demande de faire des cho
 
 ### 3.1. Méthode de gestion du projet
 
+Le projet est géré selon la méthode Kanban. Un tableau au sein de l'application Trello permet de visualiser chaque tâche à réaliser, suivre leur avancement, et repérer d'éventuels blocages. chaque tâche et sous-tâches est représentée par une carte. Chaque carte contient une description de la tâche, une estimation du temps nécessaire à sa réalisation, le temps passé et les personnes concernées. Les cartes sont catégorisées dans les colonnes « À faire », « En cours », « À vérifier » et « Terminé ».
+Chaque tâche est réévaluée périodiquement pour determiner son ordre en fonction des priorités, des dépendances et du temps disponible. Si une tâche est bloquée la cause est indiquée sur la carte pour poursuivre sur une autre tâche réalisable.
+
 ### 3.2. Responsabilités
 
 ### 3.3. Backlog et états des tâches
