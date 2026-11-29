@@ -249,6 +249,18 @@ Chaque tâche est réévaluée périodiquement pour determiner son ordre en fonc
 
 ### 3.3. Backlog et états des tâches
 
+Le backlog recense les tâches identifiées qui restent à planifier. Il est mis à jour au fil du développement. L’ordre de traitement dépend des priorités définies selon la méthode MoSCoW, des dépendances entre les tâches et du prochain jalon. Une carte passe dans la colonne « À faire » lorsque la tâche est suffisamment décrite et que ses prérequis sont réunis.
+
+| État | Condition |
+|---|---|
+| À faire | La tâche est prête à être commencée. |
+| En cours | La réalisation de la tâche a commencé. |
+| À vérifier | La réalisation est achevée et le résultat doit être vérifié. Si une correction est nécessaire, la carte revient dans la colonne « En cours ». |
+| Terminé | Le résultat a été vérifié et satisfait aux critères de la section 3.6. |
+
+En cas de blocage, sa cause est consignée sur la carte. Une autre tâche prête peut être commencée en attendant la résolution du blocage.
+
+
 ### 3.4. Jalons de livraison
 
 ### 3.5. Estimations et suivi prévu/réalisé
