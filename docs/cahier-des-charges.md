@@ -263,9 +263,28 @@ En cas de blocage, sa cause est consignée sur la carte. Une autre tâche prête
 
 ### 3.4. Jalons de livraison
 
+La livraison du projet est organisée en trois jalons couvrant les fonctionnalités indispensables définies par la méthode MoSCoW. Un quatrième jalon peut être engagé en fonction du temps disponible après validation de la première version.
+
+| Jalon | Périmètre | Critères de validation |
+|---|---|---|
+| **1. Répertoire de recettes utilisable** | Inscription et authentification (F05–F06), gestion du catalogue d’ingrédients (F02, F08–F11) et gestion des recettes personnelles (F20–F23). | Après inscription et connexion, une recette peut être créée avec des ingrédients du catalogue, puis consultée, modifiée et supprimée. Les opérations de gestion du catalogue sont vérifiées. |
+| **2. Numérisation des recettes manuscrites** | Importation, transcription et structuration des recettes manuscrites (F12–F14). | Une recette manuscrite peut être importée, transcrite et enregistrée sous forme structurée. Ses ingrédients, ses quantités et ses étapes de préparation sont consultables dans le répertoire. |
+| **3. Première version livrable** | Calcul nutritionnel (F15), administration des recettes (F03) et validation des fonctionnalités indispensables. | Les valeurs nutritionnelles sont calculées et affichées pour les recettes saisies manuellement ou importées. Les opérations d’administration des recettes et les parcours des deux premiers jalons sont validés. |
+| **4. Améliorations selon le temps disponible** | Recherche et filtrage (F16–F17), adaptation des portions (F24–F25), gestion du profil (F07), administration des utilisateurs et des catégories (F01, F04) et suggestions de recettes (F18). | Les fonctionnalités retenues sont validées selon leurs critères de recette. |
+
+Un essai de transcription sur quelques recettes manuscrites représentatives peut être réalisé dès le premier jalon pour repérer les difficultés avant l’intégration du parcours d’importation. Le garde-manger (F19), classé « Could have », peut faire l’objet d’une évolution ultérieure. Les fonctionnalités classées « Won’t have » restent hors du périmètre de cette version.
+
 ### 3.5. Estimations et suivi prévu/réalisé
 
 #### 3.5.1. Hypothèses du chiffrage
+
+Le projet est réalisé par une seule personne, dont la disponibilité varie de 5 à 10 heures par semaine. Cette disponibilité couvre la conception, le développement, les tests, les corrections et la rédaction du cahier des charges. La charge est exprimée en heures de travail. Le calendrier prévisionnel tient compte des variations de la disponibilité hebdomadaire.
+
+La charge est estimée pour chaque carte du tableau Kanban dans Trello. Les estimations sont ensuite regroupées par lot et par jalon. L’estimation de chaque carte comprend la réalisation, les tests et les corrections.
+
+Le chiffrage de la première version couvre les fonctionnalités « Must have » des trois premiers jalons. Les fonctionnalités « Should have » du quatrième jalon font l’objet d’une estimation distincte.
+
+En cas d’incertitude, l’estimation de la charge peut être exprimée sous forme de fourchette, puis affinée.
 
 #### 3.5.2. Répartition par lot et par carte
 
