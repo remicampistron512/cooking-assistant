@@ -362,13 +362,50 @@ Une revue hebdomadaire regroupe les charges et les écarts par jalon. Elle perme
 
 
 
-### 3.6. Définition d'une tâche terminée
+### 3.6. Définition d’une tâche terminée
+
+Une carte Trello passe dans la colonne « Terminé » lorsque les conditions suivantes sont remplies.
+
+- **Le résultat attendu est disponible.** Les sous-tâches nécessaires sont achevées. Le code ou le document est enregistré dans le dépôt lorsque la tâche le prévoit.
+- **Les critères de validation de la carte sont satisfaits.** Les tests ou la relecture applicables ont été réalisés. Toute correction apportée à la suite d’une vérification est à son tour contrôlée.
+- **Le résultat de la vérification est consigné sur la carte.** Selon la nature de la tâche, il peut s’agir d’un lien vers un résultat de test, une modification dans le dépôt ou un document relu.
+- **Le suivi de la charge est renseigné.** Le champ **Temps passé (h)** indique la durée réellement consacrée à la tâche et le champ **Reste à faire (h)** est ramené à zéro.
+
+Dans le cadre du développement individuel, la vérification est réalisée par la personne chargée du projet. Lorsqu’une validation externe est prévue, la carte est clôturée après réception et consignation de cette validation.
 
 ## 4. Spécifications fonctionnelles détaillées
 
 ### 4.1. Authentification et comptes utilisateurs
 
 #### 4.1.1. Inscription, connexion et profil
+
+À l’ouverture de l’application, l’utilisateur peut s’inscrire ou se connecter. Ces deux parcours relèvent du jalon 1. La gestion du profil relève du jalon 4.
+
+**Inscription**
+
+L’option « S’inscrire » ouvre un formulaire qui demande un nom d’utilisateur et un mot de passe.
+
+Le nom d’utilisateur est obligatoire et limité à 30 caractères. Seuls les lettres non accentuées de `A` à `Z` et de `a` à `z`, ainsi que les chiffres de `0` à `9`, sont acceptés. Le nom d’utilisateur doit être unique, sans distinction entre majuscules et minuscules. Par exemple, si `Camille` est déjà utilisé, l’inscription avec `camille` est refusée.
+
+Le mot de passe doit comporter au moins 15 caractères. Il peut contenir des majuscules, des minuscules, des chiffres et des symboles, sans qu’aucune de ces catégories soit obligatoire. Le mot de passe doit être saisi à l’identique dans les deux champs prévus à cet effet. Des indications s’affichent au fur et à mesure de la saisie pour signaler si la longueur minimale est respectée. Après validation du formulaire, l’utilisateur est redirigé vers la page d’accueil en mode connecté.
+
+**Connexion**
+
+L’option « Se connecter » ouvre un formulaire qui demande le nom d’utilisateur et le mot de passe. Le nom d’utilisateur est comparé sans distinction entre majuscules et minuscules. Ainsi, `Camille` et `camille` désignent le même compte. Si les identifiants sont incorrects, un message d’erreur invite l’utilisateur à réessayer. Si les identifiants sont corrects, l’utilisateur est redirigé vers la page d’accueil en mode connecté.
+
+**Profil**
+
+Une fois connecté, l’utilisateur a accès à l’ensemble de la partie publique du site. Le bouton « Profil » ouvre un formulaire dont tous les champs sont facultatifs.
+
+- Une photo de profil.
+- Le nom et le prénom, chacun dans un champ de texte.
+- La ville, dans un champ avec autocomplétion qui propose des villes françaises.
+- L’âge, dans un champ numérique libre.
+- Le type de cuisine préféré, dans un champ de texte.
+
+Chaque modification d’un champ déclenche un enregistrement automatique. Une fois l’enregistrement confirmé, le message « Modification enregistrée » s’affiche et la nouvelle valeur reste disponible après rechargement de la page.
+
+En cas d’échec, un message indique que la modification n’a pas été enregistrée. La dernière valeur enregistrée est conservée et la saisie reste visible dans le formulaire pour permettre de la corriger ou de réessayer.
 
 #### 4.1.2. Réinitialisation du mot de passe
 
