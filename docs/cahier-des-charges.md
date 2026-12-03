@@ -348,6 +348,19 @@ Le calendrier est révisé chaque semaine à partir du reste à faire indiqué s
 
 #### 3.5.5. Suivi prévu/réalisé
 
+Le suivi de la charge est effectué en heures à partir de trois champs renseignés sur chaque carte Trello.
+
+| Champ | Utilisation |
+|---|---|
+| **Estimé (h)** | Charge prévue au moment de la planification. Elle sert de référence pour mesurer l’écart. |
+| **Temps passé (h)** | Nombre d’heures effectivement consacrées à la carte depuis son démarrage. Le cumul est mis à jour après chaque séance de travail. |
+| **Reste à faire (h)** | Estimation du travail encore nécessaire pour satisfaire les critères de validation de la carte. Elle est réévaluée selon l’avancement et les difficultés rencontrées. |
+
+La charge prévisionnelle d’une carte correspond à la somme du **temps passé** et du **reste à faire**. L’écart prévisionnel est obtenu en retranchant l’**estimation initiale** de cette somme. Un écart positif indique un dépassement prévu. À la clôture de la carte, le reste à faire est ramené à zéro et l’écart définitif correspond à la différence entre le temps passé et la charge estimée.
+
+Une revue hebdomadaire regroupe les charges et les écarts par jalon. Elle permet de comparer le travail restant à la capacité disponible jusqu’à l’échéance, d’identifier les tâches susceptibles de retarder la livraison et, si nécessaire, d’ajuster l’ordre de traitement des cartes. Les écarts qui affectent un jalon sont documentés avec leur cause et la décision prise.
+
+
 
 ### 3.6. Définition d'une tâche terminée
 
