@@ -324,6 +324,18 @@ Les **181 h** de la première version et les **40 h** du jalon facultatif sont e
 
 #### 3.5.3. Répartition par jalon
 
+La charge prévisionnelle de chaque jalon correspond à la somme des valeurs du champ **Estimé (h)** des cartes actives qui lui sont rattachées dans le [tableau Trello](https://trello.com/b/1bQb6u0a/cooking-assistant-suivi-cda). Les tâches qui s’étendent sur plusieurs jalons sont comptabilisées une seule fois, au jalon indiqué sur leur carte.
+
+| Jalon | Travaux couverts | Nombre de cartes | Charge estimée |
+|---|---|---:|---:|
+| **1. Répertoire de recettes utilisable** | Cadrage, pilotage, documentation, conception, préparation de l’environnement, comptes utilisateurs, catalogue d’ingrédients et recettes personnelles. | 14 | **110 h** |
+| **2. Numérisation des recettes manuscrites** | Importation, transcription, structuration et enregistrement des recettes manuscrites. | 3 | **32 h** |
+| **3. Première version livrable** | Calcul nutritionnel, administration des recettes, contrôles qualité, vérifications de sécurité, validation et livraison. | 6 | **39 h** |
+| **Total de la première version** | **Jalons 1 à 3** | **23** | **181 h** |
+| **4. Améliorations selon le temps disponible** | Profil, administration des utilisateurs et des catégories, recherche et filtrage, adaptation des portions et suggestions de recettes. | 6 | **40 h** |
+
+La charge atteint **221 h** si le jalon 4 est réalisé dans son intégralité. Les cinq cartes classées **Hors jalons** représentent **104 h** et sont exclues de ce total. Les charges sont exprimées hors réserve de capacité, présentée en section 3.5.4.
+
 #### 3.5.4. Réserve de capacité et calendrier
 
 #### 3.5.5. Suivi prévu/réalisé
