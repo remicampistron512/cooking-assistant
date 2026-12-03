@@ -288,12 +288,47 @@ En cas d’incertitude, l’estimation de la charge peut être exprimée sous fo
 
 #### 3.5.2. Répartition par lot et par carte
 
+#### 3.5.2. Répartition par lot et par carte
+
+La charge prévisionnelle est établie à partir du champ **Estimé (h)** des cartes actives du [tableau Trello](https://trello.com/b/1bQb6u0a/cooking-assistant-suivi-cda). Les cartes sont regroupées par lot de travail. Chaque carte est comptabilisée une seule fois, y compris lorsqu’elle contribue à plusieurs jalons. Les sous-tâches sont comprises dans l’estimation de leur carte.
+
+| Lot de travail | Première version (jalons 1 à 3) | Jalon 4 facultatif | Sous-total du lot |
+|---|---|---|---:|
+| Cadrage | `CAD-01` — Périmètre CDA (3 h) | — | **3 h** |
+| Pilotage | `CAD-02` — Organisation du projet (5 h), `CAD-03` — Backlog initial (3 h) | — | **8 h** |
+| Documentation | `DOC-02` — Rédaction du cahier des charges (8 h), `DOC-01` — Mise à jour de la documentation et preuves CDA (8 h) | — | **16 h** |
+| Conception | `CON-01` — Parcours (7 h), `CON-02` — Architecture (4 h), `DAT-01` — Modèle de données (5 h) | — | **16 h** |
+| Fondations | `ENV-01` — Environnement de développement et de test (6 h) | — | **6 h** |
+| Qualité | `QUA-01` — Intégration continue et contrôles qualité (4 h) | — | **4 h** |
+| Comptes utilisateurs | `CPT-01` — Inscription et authentification (16 h) | `CPT-02` — Gestion du profil (6 h) | **22 h** |
+| Catalogue des ingrédients | `ING-01` — Import CIQUAL (12 h), `ING-02` — Consultation des ingrédients (5 h), `ING-03` — Création, modification et suppression des ingrédients (8 h) | — | **25 h** |
+| Recettes | `REC-01` — Gestion des recettes personnelles (20 h) | `POR-01` — Adaptation des portions (8 h) | **28 h** |
+| Numérisation | `NUM-01` — Importation (7 h), `NUM-02` — Transcription (13 h), `NUM-03` — Structuration et enregistrement (12 h) | — | **32 h** |
+| Nutrition | `NUT-01` — Calcul nutritionnel (10 h) | — | **10 h** |
+| Administration | `ADM-01` — Administration des recettes (4 h) | `ADM-02` — Administration des utilisateurs (4 h), `ADM-03` — Administration des catégories (4 h) | **12 h** |
+| Validation | `SEC-01` — Vérifications de sécurité (6 h), `TST-01` — Tests et validation des jalons (8 h) | — | **14 h** |
+| Déploiement | `OPS-01` — Livraison et exploitation (7 h) | — | **7 h** |
+| Recherche | — | `REC-03` — Recherche multicritère et filtrage (8 h) | **8 h** |
+| Assistance culinaire | — | `GAR-02` — Suggestions à partir des ingrédients disponibles (10 h) | **10 h** |
+| **Total** | **181 h** | **40 h** | **221 h** |
+
+Les cartes hors jalons sont chiffrées séparément. Leurs estimations sont provisoires et exclues de la charge de livraison.
+
+| Lot de travail | Cartes hors jalons | Sous-total du lot |
+|---|---|---:|
+| Recettes | `REC-02` — Visibilité et photographies (24 h), `FAV-01` — Favoris (12 h) | **36 h** |
+| Nutrition | `UNI-01` — Conversions complémentaires (12 h) | **12 h** |
+| Assistance culinaire | `GAR-01` — Garde-manger (16 h) | **16 h** |
+| Évolution technique | `EVO-04` — Étude de la migration vers AWS (40 h) | **40 h** |
+| **Total hors jalons** | | **104 h** |
+
+Les **181 h** de la première version et les **40 h** du jalon facultatif sont exprimées hors réserve. La répartition par jalon est détaillée en section 3.5.3 et la réserve de capacité en section 3.5.4.
+
 #### 3.5.3. Répartition par jalon
 
 #### 3.5.4. Réserve de capacité et calendrier
 
 #### 3.5.5. Suivi prévu/réalisé
-
 ### 3.6. Définition d'une tâche terminée
 
 ## 4. Spécifications fonctionnelles détaillées
