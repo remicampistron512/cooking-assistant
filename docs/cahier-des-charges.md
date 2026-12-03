@@ -338,7 +338,17 @@ La charge atteint **221 h** si le jalon 4 est réalisé dans son intégralité. 
 
 #### 3.5.4. Réserve de capacité et calendrier
 
+La livraison de la première version est prévue au **24 avril 2027**. Sur les vingt semaines environ qui précèdent cette échéance, une disponibilité variable de **5 à 10 heures par semaine** représente une capacité prévisionnelle de **100 à 200 h**. Cette capacité couvre l’ensemble des activités du projet, dont le développement, les tests, les corrections et la documentation.
+
+La charge estimée des trois premiers jalons s’élève à **181 h**. Une réserve prévisionnelle de **16 h** est prévue pour les imprévus, notamment les difficultés de transcription manuscrite ou les corrections relevées pendant la validation. Le budget total atteint ainsi **197 h**, soit une moyenne d’environ **9 h 50 par semaine** sur vingt semaines. L’échéance suppose donc une disponibilité proche de la borne haute sur la période.
+
+Le calendrier suit l’ordre des trois premiers jalons. La transcription manuscrite fait l’objet d’un essai dès le premier jalon afin d’affiner l’estimation avant l’intégration. Le jalon 4, facultatif, peut être engagé si la première version est validée et qu’une capacité suffisante reste disponible.
+
+Le calendrier est révisé chaque semaine à partir du reste à faire indiqué sur les cartes Trello, des blocages et de la disponibilité des semaines suivantes. Si la charge restante dépasse la capacité disponible avant le 24 avril, le périmètre et le calendrier font l’objet d’un arbitrage, en donnant la priorité aux fonctionnalités indispensables.
+
 #### 3.5.5. Suivi prévu/réalisé
+
+
 ### 3.6. Définition d'une tâche terminée
 
 ## 4. Spécifications fonctionnelles détaillées
