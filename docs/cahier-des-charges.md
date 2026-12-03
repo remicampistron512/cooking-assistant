@@ -237,6 +237,8 @@ Développer seul une application  dans un temps limité demande de faire des cho
 | F33  | Numérisation/Intelligence artificielle | Importation de recettes imprimées à partir d'une photographie              | W                   | Présente une complexité technique importante                                                                                          |
 | F34  | Numérisation/Intelligence artificielle | Importation de recettes depuis un fichier PDF                              | W                   | Présente une complexité technique importante                                                                                          |
 | F35  | Importation/Intelligence artificielle  | Importation de recettes depuis une URL                                     | W                   | Présente une complexité technique importante                                                                                          |
+| F36  | Comptes utilisateurs                   | Réinitialisation d’un mot de passe oublié                                  | W                   | Aucun moyen de récupération ne permet de vérifier que la demande provient du titulaire du compte.                                   |
+| F37  | Comptes utilisateurs                   | Suppression du compte en libre-service                                     | W                   | La suppression est réservée aux administrateurs habilités via l’administration Django.                                              |
 
 ## 3. Gestion du projet
 
@@ -409,7 +411,15 @@ En cas d’échec, un message indique que la modification n’a pas été enregi
 
 #### 4.1.2. Réinitialisation du mot de passe
 
+La réinitialisation d’un mot de passe oublié est exclue du périmètre de la première version. L’inscription ne demande pas d’adresse e-mail et aucun autre moyen de récupération n’est associé au compte. Le nom d’utilisateur seul ne permet pas de vérifier que la demande provient du titulaire.
+
+Cette fonctionnalité est reportée afin de prioriser les parcours indispensables à la première livraison. En cas d’oubli du mot de passe, la récupération du compte n’est donc pas disponible dans cette version.
+
 #### 4.1.3. Suppression du compte
+
+La suppression d’un compte en libre-service est hors périmètre. Aucun parcours n’est prévu dans l’interface Angular et aucune opération de suppression n’est exposée dans l’API destinée aux utilisateurs.
+
+La suppression d’un compte reste réservée aux administrateurs habilités, depuis l’interface d’administration de Django.
 
 ### 4.2. Catalogue des ingrédients
 
