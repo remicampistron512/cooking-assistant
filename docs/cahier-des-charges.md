@@ -288,8 +288,6 @@ En cas d’incertitude, l’estimation de la charge peut être exprimée sous fo
 
 #### 3.5.2. Répartition par lot et par carte
 
-#### 3.5.2. Répartition par lot et par carte
-
 La charge prévisionnelle est établie à partir du champ **Estimé (h)** des cartes actives du [tableau Trello](https://trello.com/b/1bQb6u0a/cooking-assistant-suivi-cda). Les cartes sont regroupées par lot de travail. Chaque carte est comptabilisée une seule fois, y compris lorsqu’elle contribue à plusieurs jalons. Les sous-tâches sont comprises dans l’estimation de leur carte.
 
 | Lot de travail | Première version (jalons 1 à 3) | Jalon 4 facultatif | Sous-total du lot |
