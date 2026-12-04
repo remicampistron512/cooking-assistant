@@ -135,7 +135,7 @@ Cette application a pour objectif de conserver et de gérer des recettes collect
 
 #### 1.3.2. Objectifs spécifiques
 
-- Conserver les recettes en ligne, et pouvoir les rapatrier si besoin
+- Conserver les recettes en ligne
 - Réduire le temps de saisie par rapport à une saisie manuelle
 - Structurer les données pour mieux les exploiter
 - Faciliter la consultation sur tous supports
@@ -151,37 +151,56 @@ Cette application se veut focalisée sur la facilité d'utilisation et l'accessi
 
 ## 2. Périmètre fonctionnel
 
-Il s'agit de créer une application web qui permet d'extraire et de structurer des recettes, dans un premier temps à partir de notes manuscrites, puis à partir d'autres sources : photographies, pages de magazines, fichiers PDF ou URL.
+La première version de l’application web permet de gérer des recettes personnelles, saisies à la main ou numérisées à partir de notes manuscrites. L’import de recettes imprimées, de fichiers PDF ou de pages web est hors périmètre pour cette version.
 
-Les recettes sont alors stockées sous une forme structurée afin de pouvoir les exploiter et obtenir les étapes de préparation, la liste des ingrédients et leurs quantités, ainsi qu'une estimation de leurs valeurs nutritionnelles.
+Chaque recette est enregistrée sous une forme structurée qui réunit les ingrédients, leurs quantités et les étapes de préparation. Les ingrédients et leurs quantités servent également à estimer les valeurs nutritionnelles de la recette.
 
 ### 2.1. Fonctionnalités incluses
 
-L'application permet :
+**Première version — jalons 1 à 3**
 
-- Gérer les utilisateurs
-- Gérer les ingrédients
-- Gérer les recettes et leurs catégories
-- La gestion des comptes : inscription, authentification et gestion du profil.
-- La gestion des ingrédients : création, modification, suppression et consultation.
-- La numérisation : importation et transcription de recettes manuscrites.
-- L'analyse nutritionnelle : calcul des valeurs nutritionnelles.
-- La recherche : recherche multicritère et filtrage des recettes.
-- La suggestion de recettes à partir des ingrédients dont on dispose chez soi.
-- La gestion d'un garde-manger.
-- La gestion des recettes : Création, consultation, modification, suppression.
-- Modification du nombre de portions et calcul des quantités.
+- **Jalon 1 — Répertoire de recettes.** L’utilisateur peut créer un compte, se connecter, consulter le catalogue d’ingrédients et créer, consulter, modifier ou supprimer ses recettes personnelles. Les administrateurs habilités peuvent importer les données CIQUAL et gérer le catalogue de référence.
+- **Jalon 2 — Numérisation des recettes manuscrites.** L’utilisateur peut importer une recette manuscrite. L’application la transcrit, structure ses ingrédients, ses quantités et ses étapes, puis l’enregistre dans le répertoire.
+- **Jalon 3 — Nutrition et administration des recettes.** L’application calcule et affiche les valeurs nutritionnelles des recettes saisies ou numérisées. Les administrateurs habilités peuvent gérer les recettes enregistrées.
+
+**Améliorations facultatives — jalon 4**
+
+Une fois la première version validée, les améliorations suivantes peuvent être engagées selon le temps disponible.
+
+- Consulter et modifier son profil.
+- Rechercher et filtrer les recettes.
+- Adapter une recette à un autre nombre de portions et recalculer les quantités.
+- Obtenir des suggestions de recettes à partir des ingrédients indiqués par l’utilisateur.
+- Ajouter des fonctions d’administration des utilisateurs et de gestion des catégories de recettes.
+
+**Évolution hors jalons**
+
+Le garde-manger personnel est une évolution possible, sans engagement de livraison. Les suggestions de recettes du jalon 4 ne dépendent pas de sa réalisation.
+
+Voici une proposition pour le § 2.2, sans modifier le fichier.
 
 ### 2.2. Fonctionnalités exclues
 
-L'application ne permet pas de :
+Les fonctionnalités ci-dessous sont hors périmètre de la première version. Elles ne font pas non plus partie des améliorations prévues au jalon 4.
 
-- Gérer ses courses.
-- Planifier ses repas.
-- Prendre en photo un plat pour en obtenir la recette.
-- S'intégrer à des objets connectés tels que le Cookeo.
-- Générer des photographies grâce à des modèles de diffusion.
-- Générer des vidéos d'instructions grâce à des modèles de génération vidéo.
+**Comptes utilisateurs**
+
+- L’inscription ne demande pas d’adresse e-mail et ne comporte donc pas de confirmation par e-mail.
+- La réinitialisation d’un mot de passe oublié n’est pas proposée.
+- L’utilisateur ne peut pas supprimer son compte en libre-service. Cette opération reste réservée aux administrateurs habilités, depuis l’administration de Django.
+
+**Import et numérisation des recettes**
+
+- La numérisation prévue au jalon 2 concerne les recettes manuscrites. L’import de recettes imprimées à partir de photographies, notamment de pages de magazines, ainsi que l’import à partir de fichiers PDF ou d’URL, sont exclus.
+- L’application ne reconstitue pas de recette à partir de la photo d’un plat.
+- Aucun écran de relecture ou de correction des données extraites n’est prévu avant leur enregistrement. L’utilisateur peut toutefois modifier la recette une fois enregistrée.
+
+**Autres fonctionnalités**
+
+- Créer ou gérer des listes de courses.
+- Planifier des repas.
+- Connecter l’application à des appareils de cuisine.
+- Générer des images de recettes ou des vidéos d’instructions.
 
 ### 2.3. Priorisation des Fonctionnalités
 
@@ -244,23 +263,28 @@ Développer seul une application  dans un temps limité demande de faire des cho
 
 ### 3.1. Méthode de gestion du projet
 
-Le projet est géré selon la méthode Kanban. Un tableau au sein de l'application Trello permet de visualiser chaque tâche à réaliser, suivre leur avancement, et repérer d'éventuels blocages. chaque tâche et sous-tâches est représentée par une carte. Chaque carte contient une description de la tâche, une estimation du temps nécessaire à sa réalisation, le temps passé et les personnes concernées. Les cartes sont catégorisées dans les colonnes « À faire », « En cours », « À vérifier » et « Terminé ».
-Chaque tâche est réévaluée périodiquement pour determiner son ordre en fonction des priorités, des dépendances et du temps disponible. Si une tâche est bloquée la cause est indiquée sur la carte pour poursuivre sur une autre tâche réalisable.
+Le projet est suivi en Kanban sur le [tableau Trello](https://trello.com/b/1bQb6u0a/cooking-assistant-suivi-cda). Chaque carte décrit une tâche, son résultat attendu et les critères qui permettent de la considérer comme terminée. Les sous-tâches peuvent figurer dans une liste de contrôle sur la même carte.
+
+Les champs **Estimé (h)**, **Temps passé (h)** et **Reste à faire (h)** servent à suivre la charge selon les règles de la section 3.5.5. La revue hebdomadaire permet de faire le point sur les écarts et les blocages, puis d’ajuster l’ordre de traitement si nécessaire.
 
 ### 3.2. Responsabilités
 
+Le porteur du projet réalise le travail, tient à jour le tableau Trello, vérifie les résultats et consigne les preuves de validation. Le référent est sollicité pour valider le périmètre du projet CDA. Lorsqu’une validation externe est prévue pour une tâche, le porteur du projet consigne son résultat sur la carte avant de la clôturer.
+
 ### 3.3. Backlog et états des tâches
 
-Le backlog recense les tâches identifiées qui restent à planifier. Il est mis à jour au fil du développement. L’ordre de traitement dépend des priorités définies selon la méthode MoSCoW, des dépendances entre les tâches et du prochain jalon. Une carte passe dans la colonne « À faire » lorsque la tâche est suffisamment décrite et que ses prérequis sont réunis.
+Le backlog rassemble les tâches identifiées, qu’elles soient déjà rattachées à un jalon ou conservées pour plus tard. Il est mis à jour au fil du projet. L’ordre de traitement tient compte des priorités MoSCoW, des dépendances, du prochain jalon et du temps disponible. Les cartes hors jalons restent distinctes des travaux prévus pour la livraison.
 
-| État | Condition |
+| Colonne Trello | Signification |
 |---|---|
-| À faire | La tâche est prête à être commencée. |
+| À faire | La tâche est identifiée, mais n’est pas encore prête à être commencée. |
+| Prêt | Le résultat attendu est clair et les prérequis sont réunis. La tâche peut être commencée. |
 | En cours | La réalisation de la tâche a commencé. |
-| À vérifier | La réalisation est achevée et le résultat doit être vérifié. Si une correction est nécessaire, la carte revient dans la colonne « En cours ». |
+| Bloqué | Un obstacle empêche d’avancer. La cause et la prochaine action de déblocage sont notées sur la carte. |
+| À valider | La réalisation est achevée, mais le résultat doit encore être vérifié ou recevoir la validation prévue. Si une correction est nécessaire, la carte revient dans « En cours ». |
 | Terminé | Le résultat a été vérifié et satisfait aux critères de la section 3.6. |
 
-En cas de blocage, sa cause est consignée sur la carte. Une autre tâche prête peut être commencée en attendant la résolution du blocage.
+En cas de blocage, une autre tâche de la colonne « Prêt » peut être commencée en attendant sa résolution.
 
 
 ### 3.4. Jalons de livraison
