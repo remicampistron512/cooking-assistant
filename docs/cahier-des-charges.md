@@ -405,7 +405,7 @@ Dans le cadre du développement individuel, la vérification est réalisée par 
 
 #### 4.1.1. Inscription, connexion et profil
 
-À l’ouverture de l’application, l’utilisateur peut s’inscrire ou se connecter. Ces deux parcours relèvent du jalon 1. La gestion du profil relève du jalon 4.
+À l’ouverture de l’application, l’utilisateur peut s’inscrire ou se connecter. L’inscription, la connexion et la déconnexion relèvent du jalon 1. La gestion du profil relève du jalon 4.
 
 **Inscription**
 
@@ -418,6 +418,10 @@ Le mot de passe doit comporter au moins 15 caractères. Il peut contenir des maj
 **Connexion**
 
 L’option « Se connecter » ouvre un formulaire qui demande le nom d’utilisateur et le mot de passe. Le nom d’utilisateur est comparé sans distinction entre majuscules et minuscules. Ainsi, `Camille` et `camille` désignent le même compte. Si les identifiants sont incorrects, un message d’erreur invite l’utilisateur à réessayer. Si les identifiants sont corrects, l’utilisateur est redirigé vers la page d’accueil en mode connecté.
+
+**Déconnexion**
+
+L’option « Se déconnecter » met fin à la session en cours. L’utilisateur doit alors se reconnecter pour accéder à son espace personnel.
 
 **Profil**
 
