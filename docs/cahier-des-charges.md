@@ -425,6 +425,30 @@ La suppression d’un compte reste réservée aux administrateurs habilités, de
 
 #### 4.2.1. Format du fichier d'import
 
+Le catalogue d’ingrédients de référence est alimenté par un classeur Excel (`.xlsx`) préparé à partir de la [table CIQUAL de l’Anses](https://doi.org/10.57745/RDMHWY). Ce classeur se distingue du fichier source par ses en-têtes. Il contient une feuille nommée `Ingredients`, avec une ligne d’en-têtes suivie d’une ligne par ingrédient. L’ordre des colonnes est libre.
+
+**Colonnes obligatoires**
+
+| En-tête | Contenu | Valeur par ingrédient |
+|---|---|---|
+| `code_ciqual` | Code de l’aliment dans CIQUAL, conservé comme texte pour préserver les éventuels zéros initiaux | Obligatoire |
+| `designation_fr` | Nom de l’aliment en français | Obligatoire |
+| `groupe_alimentaire` | Groupe alimentaire utilisé pour classer l’ingrédient | Obligatoire |
+| `energie_kcal_100g` | Énergie en kcal pour 100 g | Peut être inconnue |
+| `proteines_g_100g` | Protéines en g pour 100 g | Peut être inconnue |
+| `glucides_g_100g` | Glucides en g pour 100 g | Peut être inconnue |
+| `lipides_g_100g` | Lipides en g pour 100 g | Peut être inconnue |
+
+Les quatre colonnes nutritionnelles doivent être présentes même lorsque certaines valeurs sont inconnues. Une valeur inconnue n’est pas assimilée à zéro (voir § 4.3.3).
+
+**Colonnes facultatives**
+
+Aucune autre colonne n’est lue au jalon 1. Les colonnes supplémentaires peuvent être conservées dans le classeur, mais leurs données ne sont pas importées.
+
+**Déclenchement de l’import**
+
+Au jalon 1, l’import manuel est prévu depuis l’interface d’administration de Django ([ING-01](https://trello.com/c/jR0Q6EKr)). Un administrateur habilité sélectionne le classeur et renseigne la version ou la date de publication des données CIQUAL avant de lancer l’import. Aucune commande d’import dédiée n’est prévue dans ce parcours.
+
 #### 4.2.2. Validation, lignes invalides et doublons
 
 #### 4.2.3. Mise à jour et ingrédients absents
