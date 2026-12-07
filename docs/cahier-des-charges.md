@@ -390,12 +390,14 @@ Une revue hebdomadaire regroupe les charges et les écarts par jalon. Elle perme
 
 ### 3.6. Définition d’une tâche terminée
 
-Une carte Trello passe dans la colonne « Terminé » lorsque les conditions suivantes sont remplies.
+Une carte dont la réalisation est achevée reste dans « À valider » tant que le résultat doit être vérifié ou qu’une validation prévue est en attente. Si la vérification révèle une correction à faire, la carte revient dans « En cours ».
+
+La carte passe dans « Terminé » lorsque toutes les conditions suivantes sont remplies.
 
 - **Le résultat attendu est disponible.** Les sous-tâches nécessaires sont achevées. Le code ou le document est enregistré dans le dépôt lorsque la tâche le prévoit.
 - **Les critères de validation de la carte sont satisfaits.** Les tests ou la relecture applicables ont été réalisés. Toute correction apportée à la suite d’une vérification est à son tour contrôlée.
-- **Le résultat de la vérification est consigné sur la carte.** Selon la nature de la tâche, il peut s’agir d’un lien vers un résultat de test, une modification dans le dépôt ou un document relu.
-- **Le suivi de la charge est renseigné.** Le champ **Temps passé (h)** indique la durée réellement consacrée à la tâche et le champ **Reste à faire (h)** est ramené à zéro.
+- **Le résultat de la vérification est consigné sur la carte.** Selon la tâche, il peut s’agir d’une note de relecture, d’un résultat de test ou d’un lien vers le document ou la modification vérifiés.
+- **Le suivi de la charge est renseigné dans Trello.** Le champ **Temps passé (h)** contient le total réellement consacré à la tâche et le champ **Reste à faire (h)** est renseigné à **0**, sans laisser le champ vide.
 
 Dans le cadre du développement individuel, la vérification est réalisée par la personne chargée du projet. Lorsqu’une validation externe est prévue, la carte est clôturée après réception et consignation de cette validation.
 
@@ -479,7 +481,15 @@ Au jalon 1, l’import manuel est prévu depuis l’interface d’administration
 
 #### 4.2.2. Validation, lignes invalides et doublons
 
+- **Classeur.** L’import est refusé si le fichier est illisible, si la feuille `Ingredients` ou une colonne obligatoire manque, si un en-tête obligatoire est répété ou si le classeur ne contient aucune donnée. Les lignes vides sont ignorées.
+- **Lignes invalides.** Une ligne est invalide si le code CIQUAL, le nom ou le groupe manque, ou si une valeur nutritionnelle est négative ou non reconnue (voir § 4.3.3). Le rapport indique la ligne Excel, la colonne et le motif de l’erreur.
+- **Doublons.** Les lignes sont comparées par code CIQUAL, après retrait des espaces autour du code. Si leurs données sont identiques, une seule ligne est importée et le doublon est signalé. Si elles diffèrent, l’import est bloqué et les lignes en conflit sont signalées.
+- **Enregistrement.** Le classeur est vérifié avant toute modification. Si une erreur bloque l’import, le catalogue reste intact. Sinon, toutes les modifications sont enregistrées ensemble et le rapport récapitule le résultat.
+
+
 #### 4.2.3. Mise à jour et ingrédients absents
+
+
 
 ### 4.3. Calcul nutritionnel
 
