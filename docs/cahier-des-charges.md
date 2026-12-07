@@ -642,6 +642,36 @@ L’application propose à l’utilisateur connecté des recettes de son répert
 
 ## 5. Arborescence du site
 
+Le site distingue les pages accessibles sans compte, l’espace personnel après connexion et l’administration réservée aux comptes habilités.
+
+```text
+Site
+├── Accès sans compte
+│   ├── Accueil
+│   ├── S’inscrire — J1
+│   └── Se connecter — J1
+│
+├── Espace personnel — après connexion
+│   ├── Mes recettes — J1
+│   │   ├── Liste des recettes (recherche et filtres au J4 facultatif)
+│   │   ├── Créer une recette
+│   │   ├── Fiche recette (nutrition au J3, adaptation des portions au J4 facultatif)
+│   │   ├── Modifier une recette
+│   │   └── Importer une recette manuscrite — J2
+│   ├── Catalogue des ingrédients — J1
+│   │   ├── Liste des ingrédients
+│   │   └── Fiche ingrédient
+│   └── Suggestions de recettes — J4 facultatif
+│
+└── Administration Django — accès réservé
+    ├── Catalogue de référence et import CIQUAL — J1
+    ├── Administration des recettes — J3
+    └── Gestion complémentaire des comptes et des catégories — J4 facultatif
+```
+
+- **Menu du compte.** L’action « Se déconnecter » est disponible dès le J1. Le lien « Profil » est ajouté si le J4 est engagé.
+- **Fiche recette.** La suppression se fait depuis la fiche, après confirmation. Les valeurs nutritionnelles s’ajoutent à la fiche au J3, sans entrée distincte dans le menu.
+
 ## 6. Architecture technique
 
 ### 6.1. Technologies retenues
