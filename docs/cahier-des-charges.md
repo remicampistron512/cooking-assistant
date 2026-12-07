@@ -25,49 +25,48 @@
     - [3.5.3. Répartition par jalon](#353-répartition-par-jalon)
     - [3.5.4. Réserve de capacité et calendrier](#354-réserve-de-capacité-et-calendrier)
     - [3.5.5. Suivi prévu/réalisé](#355-suivi-prévuréalisé)
-  - [3.6. Définition d'une tâche terminée](#36-définition-dune-tâche-terminée)
+  - [3.6. Définition d’une tâche terminée](#36-définition-dune-tâche-terminée)
 - [4. Spécifications fonctionnelles détaillées](#4-spécifications-fonctionnelles-détaillées)
   - [4.1. Authentification et comptes utilisateurs](#41-authentification-et-comptes-utilisateurs)
     - [4.1.1. Inscription, connexion et profil](#411-inscription-connexion-et-profil)
     - [4.1.2. Réinitialisation du mot de passe](#412-réinitialisation-du-mot-de-passe)
     - [4.1.3. Suppression du compte](#413-suppression-du-compte)
-  - [4.2. Catalogue des ingrédients](#42-catalogue-des-ingrédients)
+  - [4.2. Catalogue des ingrédients — J1](#42-catalogue-des-ingrédients--j1)
     - [4.2.1. Format du fichier d'import](#421-format-du-fichier-dimport)
     - [4.2.2. Validation, lignes invalides et doublons](#422-validation-lignes-invalides-et-doublons)
     - [4.2.3. Mise à jour et ingrédients absents](#423-mise-à-jour-et-ingrédients-absents)
-  - [4.3. Calcul nutritionnel](#43-calcul-nutritionnel)
-    - [4.3.1. Unités autorisées au lot 1](#431-unités-autorisées-au-lot-1)
+    - [4.2.4. Consultation et gestion des ingrédients](#424-consultation-et-gestion-des-ingrédients)
+  - [4.3. Calcul nutritionnel — J3](#43-calcul-nutritionnel--j3)
+    - [4.3.1. Unités autorisées dans la première version](#431-unités-autorisées-dans-la-première-version)
     - [4.3.2. Calcul et arrondis](#432-calcul-et-arrondis)
     - [4.3.3. Valeurs CIQUAL manquantes](#433-valeurs-ciqual-manquantes)
   - [4.4. Recherche et consultation des recettes](#44-recherche-et-consultation-des-recettes)
-    - [4.4.1. Critères disponibles au lot 1](#441-critères-disponibles-au-lot-1)
+    - [4.4.1. Critères disponibles au jalon 4](#441-critères-disponibles-au-jalon-4)
     - [4.4.2. Combinaison des critères](#442-combinaison-des-critères)
     - [4.4.3. Tri et présentation des résultats](#443-tri-et-présentation-des-résultats)
-  - [4.5. Gestion des recettes](#45-gestion-des-recettes)
+  - [4.5. Gestion des recettes personnelles — J1](#45-gestion-des-recettes-personnelles--j1)
     - [4.5.1. Propriétés d'une recette](#451-propriétés-dune-recette)
     - [4.5.2. Actions dans « Mes recettes »](#452-actions-dans--mes-recettes-)
     - [4.5.3. Règles de gestion](#453-règles-de-gestion)
     - [4.5.4. Affichage de la fiche recette](#454-affichage-de-la-fiche-recette)
-    - [4.5.5. Effets d'un changement de visibilité ou d'une suppression](#455-effets-dun-changement-de-visibilité-ou-dune-suppression)
-    - [4.5.6. Adaptation des portions au lot 2](#456-adaptation-des-portions-au-lot-2)
-  - [4.6. Garde-manger personnel](#46-garde-manger-personnel)
-    - [4.6.1. Gestion du stock](#461-gestion-du-stock)
-    - [4.6.2. Comparaison avec les recettes](#462-comparaison-avec-les-recettes)
-    - [4.6.3. Affichage des suggestions et des manques](#463-affichage-des-suggestions-et-des-manques)
+    - [4.5.5. Effets de la suppression d’une recette](#455-effets-de-la-suppression-dune-recette)
+    - [4.5.6. Adaptation des portions — J4 facultatif](#456-adaptation-des-portions--j4-facultatif)
+  - [4.6. Numérisation des recettes manuscrites — J2](#46-numérisation-des-recettes-manuscrites--j2)
+    - [4.6.1. Import d’une recette manuscrite](#461-import-dune-recette-manuscrite)
+    - [4.6.2. Transcription du manuscrit](#462-transcription-du-manuscrit)
+    - [4.6.3. Structuration et enregistrement de la recette](#463-structuration-et-enregistrement-de-la-recette)
   - [4.7. Administration](#47-administration)
-  - [4.8. Gestion des favoris](#48-gestion-des-favoris)
-    - [4.8.1. Ajouter ou retirer un favori](#481-ajouter-ou-retirer-un-favori)
-    - [4.8.2. Affichage dans « Mes favoris »](#482-affichage-dans--mes-favoris-)
-  - [4.9. Listes de courses personnelles](#49-listes-de-courses-personnelles)
-    - [4.9.1. Fonctionnalités et parcours](#491-fonctionnalités-et-parcours)
-    - [4.9.2. Règles de gestion](#492-règles-de-gestion)
-    - [4.9.3. Conflits, indisponibilité et suppression du compte](#493-conflits-indisponibilité-et-suppression-du-compte)
+    - [4.7.1. Administration des recettes — J3](#471-administration-des-recettes--j3)
+    - [4.7.2. Administration des utilisateurs et des catégories de recettes — J4 facultatif](#472-administration-des-utilisateurs-et-des-catégories-de-recettes--j4-facultatif)
+  - [4.8. Suggestions de recettes — J4 facultatif](#48-suggestions-de-recettes--j4-facultatif)
+    - [4.8.1. Saisie des ingrédients disponibles, sans garde-manger](#481-saisie-des-ingrédients-disponibles-sans-garde-manger)
+    - [4.8.2. Comparaison avec les ingrédients des recettes](#482-comparaison-avec-les-ingrédients-des-recettes)
+    - [4.8.3. Affichage des suggestions et des ingrédients manquants](#483-affichage-des-suggestions-et-des-ingrédients-manquants)
 - [5. Arborescence du site](#5-arborescence-du-site)
 - [6. Architecture technique](#6-architecture-technique)
   - [6.1. Technologies retenues](#61-technologies-retenues)
   - [6.2. Architecture applicative](#62-architecture-applicative)
   - [6.3. Modèle de données prévisionnel](#63-modèle-de-données-prévisionnel)
-    - [6.3.1. Documents MongoDB des listes de courses](#631-documents-mongodb-des-listes-de-courses)
 - [7. Identité graphique et ergonomie](#7-identité-graphique-et-ergonomie)
 - [8. Hébergement et déploiement](#8-hébergement-et-déploiement)
   - [8.1. Stratégie d'hébergement](#81-stratégie-dhébergement)
@@ -80,8 +79,7 @@
     - [8.4.4. Rapports et traçabilité](#844-rapports-et-traçabilité)
     - [8.4.5. Blocage et déploiement contrôlé](#845-blocage-et-déploiement-contrôlé)
   - [8.5. Sauvegarde et restauration](#85-sauvegarde-et-restauration)
-  - [8.6. Évolutivité et migration vers AWS](#86-évolutivité-et-migration-vers-aws)
-  - [8.7. Supervision et disponibilité](#87-supervision-et-disponibilité)
+  - [8.6. Supervision et disponibilité](#86-supervision-et-disponibilité)
 - [9. Exigences non fonctionnelles](#9-exigences-non-fonctionnelles)
   - [9.1. Performance](#91-performance)
   - [9.2. Accessibilité](#92-accessibilité)
@@ -102,6 +100,12 @@
 - [12. Livrables attendus](#12-livrables-attendus)
 - [13. Risques et contraintes](#13-risques-et-contraintes)
 - [14. Critères d'acceptation du projet](#14-critères-dacceptation-du-projet)
+- [Annexe — Évolutions hors jalons](#annexe--évolutions-hors-jalons)
+  - [Garde-manger personnel](#garde-manger-personnel)
+  - [Visibilité et photos des recettes](#visibilité-et-photos-des-recettes)
+  - [Favoris](#favoris)
+  - [Conversions complémentaires](#conversions-complémentaires)
+  - [Étude de la migration vers AWS](#étude-de-la-migration-vers-aws)
 
 ## 1. Présentation générale du projet
 
@@ -451,7 +455,7 @@ La suppression d’un compte en libre-service est hors périmètre. Aucun parcou
 
 La suppression d’un compte reste réservée aux administrateurs habilités, depuis l’interface d’administration de Django.
 
-### 4.2. Catalogue des ingrédients
+### 4.2. Catalogue des ingrédients — J1
 
 #### 4.2.1. Format du fichier d'import
 
@@ -494,9 +498,11 @@ Au jalon 1, l’import manuel est prévu depuis l’interface d’administration
 - **Import complet, sur confirmation.** Ce mode est réservé à un fichier contenant l’intégralité du catalogue CIQUAL. Avant confirmation, l’application indique combien d’ingrédients CIQUAL absents du fichier seront désactivés.
 - **Ingrédients désactivés.** Ils ne sont pas supprimés. Ils restent visibles dans les recettes qui les utilisent, avec leurs dernières valeurs nutritionnelles, mais ne peuvent plus être sélectionnés pour de nouvelles lignes.
 
-### 4.3. Calcul nutritionnel
+#### 4.2.4. Consultation et gestion des ingrédients
 
-#### 4.3.1. Unités autorisées au lot 1
+### 4.3. Calcul nutritionnel — J3
+
+#### 4.3.1. Unités autorisées dans la première version
 
 - Chaque ingrédient est saisi avec une quantité décimale strictement positive, en grammes (`g`) ou en kilogrammes (`kg`). Le calcul utilise les grammes (`1 kg = 1 000 g`).
 - Les mesures en volume (millilitres, cuillères) et les quantités à la pièce ne sont pas prises en charge dans la première version.
@@ -539,43 +545,67 @@ La consultation des recettes personnelles est disponible dès le jalon 1. La rec
 - **Égalités et pagination.** En cas d’égalité, départager les recettes par titre, puis par identifiant croissant. Conserver les critères et le tri lors d’un changement de page.
 - **Résultats.** Présenter chaque recette avec son titre, son temps de préparation et ses valeurs nutritionnelles par portion. Chaque résultat donne accès à la fiche de la recette.
 
-### 4.5. Gestion des recettes
+### 4.5. Gestion des recettes personnelles — J1
+
+Au J1, l’utilisateur connecté peut créer, consulter, modifier et supprimer ses propres recettes ([REC-01](https://trello.com/c/EzTIEg2K)). Il enregistre le nombre de portions prévu par la recette. Le recalcul automatique des quantités pour un autre nombre de portions relève du J4 facultatif (§ 4.5.6).
 
 #### 4.5.1. Propriétés d'une recette
 
+- **Informations obligatoires.** Un titre, une catégorie parmi celles proposées, un temps de préparation en minutes entières (zéro accepté) et un nombre entier de portions strictement positif.
+- **Ingrédients et étapes.** Au moins un ingrédient du catalogue, avec une quantité positive en `g` ou en `kg` pour l’ensemble de la recette, et au moins une étape contenant une instruction. Les étapes sont ordonnées.
+- **Informations facultatives.** Une description, un temps de cuisson en minutes entières (zéro accepté) et un pays d’origine.
+- **Données attribuées par le système.** Un identifiant unique et le compte propriétaire. Les valeurs nutritionnelles sont calculées au J3 selon le § 4.3.
+
 #### 4.5.2. Actions dans « Mes recettes »
+
+- **Créer et consulter.** L’utilisateur saisit une recette, l’enregistre et accède à sa fiche. Il retrouve ses recettes dans « Mes recettes ».
+- **Modifier.** Le formulaire reprend les données enregistrées. L’utilisateur peut les corriger, ajouter ou retirer des ingrédients et réordonner les étapes.
+- **Supprimer.** L’application demande une confirmation avant de retirer la recette.
 
 #### 4.5.3. Règles de gestion
 
+- Dans « Mes recettes », seul le propriétaire peut consulter, modifier ou supprimer sa recette, y compris par accès direct à la fiche. L’administration des recettes relève du § 4.7.1.
+- Le serveur vérifie les données avant l’enregistrement. En cas d’erreur, le formulaire conserve la saisie et indique les champs à corriger. Une modification refusée laisse la recette enregistrée intacte.
+- Un ingrédient désactivé peut rester sur une ligne existante, mais il ne peut pas être ajouté à une nouvelle ligne (§ 4.2.3).
+
 #### 4.5.4. Affichage de la fiche recette
 
-#### 4.5.5. Effets d'un changement de visibilité ou d'une suppression
+- Afficher le titre, la catégorie, le temps de préparation, le nombre de portions, les ingrédients avec leurs quantités et unités, puis les étapes dans l’ordre. Afficher les informations facultatives lorsqu’elles sont renseignées.
+- Le propriétaire accède aux actions de modification et de suppression depuis la fiche. Au J3, la fiche affiche aussi les valeurs nutritionnelles pour la recette entière et par portion (§ 4.3).
 
-#### 4.5.6. Adaptation des portions au lot 2
+#### 4.5.5. Effets de la suppression d’une recette
 
-### 4.6. Garde-manger personnel
+- Après confirmation, la recette disparaît de « Mes recettes » et sa fiche n’est plus accessible par son lien direct.
+- La suppression n’affecte ni les ingrédients du catalogue ni les autres recettes qui les utilisent.
 
-#### 4.6.1. Gestion du stock
+#### 4.5.6. Adaptation des portions — J4 facultatif
 
-#### 4.6.2. Comparaison avec les recettes
+- **Sélecteur.** La fiche affiche d’abord le nombre de portions enregistré. L’utilisateur peut choisir un autre entier strictement positif ou revenir au nombre d’origine. Une saisie invalide affiche un message et conserve le dernier résultat valide.
+- **Recalcul.** Repartir des quantités enregistrées à chaque changement et conserver leurs unités. Appliquer `quantité adaptée = quantité d’origine × portions choisies ÷ portions d’origine`. Par exemple, `300 g` pour `4` portions donnent `450 g` pour `6` portions.
+- **Nutrition.** Adapter le total dans la même proportion, sans changer les valeurs par portion ni les mentions « Non disponible ». Appliquer les règles d’arrondi du § 4.3.2 à l’affichage.
+- **Effet temporaire.** Le changement ne modifie ni la recette enregistrée, ni les étapes, ni les durées. Ce parcours ne dépend pas du garde-manger ([POR-01](https://trello.com/c/vr4VKdFs)).
 
-#### 4.6.3. Affichage des suggestions et des manques
+### 4.6. Numérisation des recettes manuscrites — J2
+
+#### 4.6.1. Import d’une recette manuscrite
+
+#### 4.6.2. Transcription du manuscrit
+
+#### 4.6.3. Structuration et enregistrement de la recette
 
 ### 4.7. Administration
 
-### 4.8. Gestion des favoris
+#### 4.7.1. Administration des recettes — J3
 
-#### 4.8.1. Ajouter ou retirer un favori
+#### 4.7.2. Administration des utilisateurs et des catégories de recettes — J4 facultatif
 
-#### 4.8.2. Affichage dans « Mes favoris »
+### 4.8. Suggestions de recettes — J4 facultatif
 
-### 4.9. Listes de courses personnelles
+#### 4.8.1. Saisie des ingrédients disponibles, sans garde-manger
 
-#### 4.9.1. Fonctionnalités et parcours
+#### 4.8.2. Comparaison avec les ingrédients des recettes
 
-#### 4.9.2. Règles de gestion
-
-#### 4.9.3. Conflits, indisponibilité et suppression du compte
+#### 4.8.3. Affichage des suggestions et des ingrédients manquants
 
 ## 5. Arborescence du site
 
@@ -586,8 +616,6 @@ La consultation des recettes personnelles est disponible dès le jalon 1. La rec
 ### 6.2. Architecture applicative
 
 ### 6.3. Modèle de données prévisionnel
-
-#### 6.3.1. Documents MongoDB des listes de courses
 
 ## 7. Identité graphique et ergonomie
 
@@ -613,9 +641,7 @@ La consultation des recettes personnelles est disponible dès le jalon 1. La rec
 
 ### 8.5. Sauvegarde et restauration
 
-### 8.6. Évolutivité et migration vers AWS
-
-### 8.7. Supervision et disponibilité
+### 8.6. Supervision et disponibilité
 
 ## 9. Exigences non fonctionnelles
 
@@ -656,3 +682,15 @@ La consultation des recettes personnelles est disponible dès le jalon 1. La rec
 ## 13. Risques et contraintes
 
 ## 14. Critères d'acceptation du projet
+
+## Annexe — Évolutions hors jalons
+
+### Garde-manger personnel
+
+### Visibilité et photos des recettes
+
+### Favoris
+
+### Conversions complémentaires
+
+### Étude de la migration vers AWS
