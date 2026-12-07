@@ -516,11 +516,28 @@ Au jalon 1, l’import manuel est prévu depuis l’interface d’administration
 
 ### 4.4. Recherche et consultation des recettes
 
-#### 4.4.1. Critères disponibles au lot 1
+La consultation des recettes personnelles est disponible dès le jalon 1. La recherche multicritère et le filtrage sont des améliorations facultatives du jalon 4 ([REC-03](https://trello.com/c/4LzoaJgh)). La recherche porte sur les recettes personnelles de l’utilisateur connecté. Le catalogue public et les favoris ne font pas partie de ce périmètre.
+
+<a name="441-critères-disponibles-au-lot-1"></a>
+
+#### 4.4.1. Critères disponibles au jalon 4
+
+- **Titre.** Rechercher un titre complet ou partiel, sans distinction de casse ni d’accents.
+- **Catégorie et ingrédients.** Sélectionner une catégorie parmi celles disponibles et un ou plusieurs ingrédients du catalogue.
+- **Temps de préparation.** Fixer une durée maximale en minutes, hors cuisson.
+- **Nutrition par portion.** Fixer un minimum, un maximum ou les deux pour l’énergie (kcal), les protéines, les glucides ou les lipides (g).
 
 #### 4.4.2. Combinaison des critères
 
+- Le serveur ne renvoie que les recettes qui satisfont tous les critères renseignés et contiennent tous les ingrédients sélectionnés. Les champs laissés vides n’ajoutent aucun filtre.
+- Les bornes de durée et de nutrition sont inclusives. Les filtres nutritionnels utilisent les valeurs avant arrondi et excluent les recettes dont la valeur filtrée est inconnue (§ 4.3.3).
+- Sans filtre actif, la liste affiche les recettes personnelles. Si aucune recette ne correspond, un message l’indique et propose de réinitialiser les critères.
+
 #### 4.4.3. Tri et présentation des résultats
+
+- **Tri.** Afficher les titres de A à Z par défaut, sans distinction de casse ni d’accents. Proposer aussi un tri croissant par temps de préparation ou par énergie par portion. Pour le tri par énergie, utiliser les valeurs avant arrondi et placer les valeurs inconnues à la fin.
+- **Égalités et pagination.** En cas d’égalité, départager les recettes par titre, puis par identifiant croissant. Conserver les critères et le tri lors d’un changement de page.
+- **Résultats.** Présenter chaque recette avec son titre, son temps de préparation et ses valeurs nutritionnelles par portion. Chaque résultat donne accès à la fiche de la recette.
 
 ### 4.5. Gestion des recettes
 
