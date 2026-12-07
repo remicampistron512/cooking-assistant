@@ -489,7 +489,10 @@ Au jalon 1, l’import manuel est prévu depuis l’interface d’administration
 
 #### 4.2.3. Mise à jour et ingrédients absents
 
-
+- **Code CIQUAL.** Un nouveau code crée un ingrédient. Un code existant met à jour l’ingrédient sans changer son identifiant, sa photo ni ses liens avec les recettes. Si l’ingrédient était désactivé, il est réactivé.
+- **Import partiel, par défaut.** Les ingrédients absents du fichier restent inchangés.
+- **Import complet, sur confirmation.** Ce mode est réservé à un fichier contenant l’intégralité du catalogue CIQUAL. Avant confirmation, l’application indique combien d’ingrédients CIQUAL absents du fichier seront désactivés.
+- **Ingrédients désactivés.** Ils ne sont pas supprimés. Ils restent visibles dans les recettes qui les utilisent, avec leurs dernières valeurs nutritionnelles, mais ne peuvent plus être sélectionnés pour de nouvelles lignes.
 
 ### 4.3. Calcul nutritionnel
 
