@@ -608,17 +608,37 @@ Voici une proposition courte pour le § 4.6, sans modifier le fichier. Je partir
 
 ### 4.7. Administration
 
+Les opérations d’administration passent par Django Admin et sont réservées aux comptes habilités pour chaque opération (§ 10.1). Au J1, l’administration du catalogue et l’import CIQUAL sont traités au § 4.2.
+
 #### 4.7.1. Administration des recettes — J3
+
+- Un administrateur habilité peut consulter, modifier et supprimer les recettes enregistrées ([ADM-01](https://trello.com/c/aN6DmLnl)).
+- Les modifications respectent les règles de saisie du § 4.5. Une suppression demande une confirmation. Un compte non habilité ne peut pas accéder à ces opérations.
 
 #### 4.7.2. Administration des utilisateurs et des catégories de recettes — J4 facultatif
 
+- **Utilisateurs.** Consulter les comptes et gérer leurs droits selon la matrice du § 10.1. La suppression d’un compte reste réservée aux administrateurs habilités, sans parcours en libre-service (§ 4.1.3). [ADM-02](https://trello.com/c/HfSxaUxP)
+- **Catégories.** Ajouter ou renommer une catégorie et retirer celles qu’aucune recette n’utilise. Une catégorie encore utilisée ne peut pas être retirée. [ADM-03](https://trello.com/c/q3XwoxCl)
+
 ### 4.8. Suggestions de recettes — J4 facultatif
+
+L’application propose à l’utilisateur connecté des recettes de son répertoire à partir des ingrédients qu’il indique. Ce parcours ne dépend ni du garde-manger ni de l’adaptation des portions. [GAR-02](https://trello.com/c/j3db4AM3)
 
 #### 4.8.1. Saisie des ingrédients disponibles, sans garde-manger
 
+- Sélectionner les ingrédients dans le catalogue. Si la quantité disponible est connue, la renseigner en `g` ou en `kg`.
+- La sélection sert uniquement à la recherche en cours et ne crée pas de stock. Si aucun ingrédient n’est sélectionné, inviter l’utilisateur à en ajouter.
+
 #### 4.8.2. Comparaison avec les ingrédients des recettes
 
+- Comparer les ingrédients par leur identifiant. Si un ingrédient apparaît sur plusieurs lignes, additionner les quantités requises en grammes, pour le nombre de portions enregistré dans la recette.
+- Un ingrédient non sélectionné est considéré comme manquant. Si la quantité disponible est inférieure au besoin, calculer la différence. Si la quantité est inconnue ou non comparable, la signaler comme « Quantité à vérifier ».
+
 #### 4.8.3. Affichage des suggestions et des ingrédients manquants
+
+- Afficher d’abord les recettes dont tous les besoins sont couverts. Afficher ensuite celles qui partagent au moins un ingrédient avec la sélection et demandent un complément ou une vérification.
+- Indiquer les ingrédients manquants, la quantité à compléter lorsqu’elle peut être calculée et les quantités à vérifier. Chaque suggestion donne accès à la fiche de la recette.
+- Si aucune recette ne correspond aux ingrédients indiqués, afficher un message et laisser l’utilisateur modifier sa sélection.
 
 ## 5. Arborescence du site
 
