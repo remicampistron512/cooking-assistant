@@ -498,9 +498,21 @@ Au jalon 1, l’import manuel est prévu depuis l’interface d’administration
 
 #### 4.3.1. Unités autorisées au lot 1
 
+- Chaque ingrédient est saisi avec une quantité décimale strictement positive, en grammes (`g`) ou en kilogrammes (`kg`). Le calcul utilise les grammes (`1 kg = 1 000 g`).
+- Les mesures en volume (millilitres, cuillères) et les quantités à la pièce ne sont pas prises en charge dans la première version.
+
 #### 4.3.2. Calcul et arrondis
 
+- **Par ingrédient.** Calculer séparément l’énergie (kcal), les protéines, les glucides et les lipides (g). Pour chaque valeur, appliquer `masse en g × valeur CIQUAL pour 100 g ÷ 100`.
+- **Par recette et par portion.** Additionner les contributions des ingrédients, puis diviser le total non arrondi par le nombre de portions.
+- **À l’affichage.** Utiliser un calcul décimal sans arrondi intermédiaire. Arrondir séparément le total et la valeur par portion à la kcal entière et au dixième de gramme pour les macronutriments. À mi-chemin, arrondir vers le haut. Ainsi, `0,50 kcal` pour deux portions s’affiche comme `1 kcal` au total et `0 kcal` par portion.
+- **Après un import CIQUAL validé.** Les calculs des recettes concernées utilisent les nouvelles valeurs.
+
 #### 4.3.3. Valeurs CIQUAL manquantes
+
+- Une cellule vide, la mention « traces » ou une valeur sous un seuil (par exemple `< 0,1`) est traitée comme inconnue. Un zéro explicite reste égal à zéro.
+- Si une valeur manque pour au moins un ingrédient, afficher « Non disponible » pour cette valeur, au total et par portion. Les autres valeurs restent calculables si leurs données sont complètes. La recette peut être enregistrée.
+- Si un filtre nutritionnel du jalon 4 est utilisé, les recettes dont la valeur filtrée est inconnue sont exclues des résultats.
 
 ### 4.4. Recherche et consultation des recettes
 
