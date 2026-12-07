@@ -585,13 +585,26 @@ Au J1, l’utilisateur connecté peut créer, consulter, modifier et supprimer s
 - **Nutrition.** Adapter le total dans la même proportion, sans changer les valeurs par portion ni les mentions « Non disponible ». Appliquer les règles d’arrondi du § 4.3.2 à l’affichage.
 - **Effet temporaire.** Le changement ne modifie ni la recette enregistrée, ni les étapes, ni les durées. Ce parcours ne dépend pas du garde-manger ([POR-01](https://trello.com/c/vr4VKdFs)).
 
+Voici une proposition courte pour le § 4.6, sans modifier le fichier. Je partirais sur **une image par recette** et je distinguerais la saisie de quelques informations au lancement de l’import d’un écran de correction des données extraites, qui reste hors périmètre.
+
 ### 4.6. Numérisation des recettes manuscrites — J2
 
 #### 4.6.1. Import d’une recette manuscrite
 
+- L’utilisateur connecté téléverse une image de sa recette manuscrite au format **JPG ou PNG**. Les PDF, les URL et les recettes imprimées ne sont pas pris en charge.
+- Avant de lancer l’import, il peut renseigner les informations obligatoires qui ne figurent pas sur le manuscrit, par exemple la catégorie ou le nombre de portions.
+- Si le fichier est refusé ou si le téléversement échoue, l’application indique le motif et permet de réessayer.
+
 #### 4.6.2. Transcription du manuscrit
 
+- L’application transcrit le texte visible sans inventer les mots ou les quantités qu’elle ne peut pas lire.
+- Si un passage illisible empêche de poursuivre, l’application le signale. L’utilisateur peut essayer avec une autre image ou saisir la recette manuellement.
+
 #### 4.6.3. Structuration et enregistrement de la recette
+
+- L’application transforme la transcription en ingrédients, quantités et étapes ordonnées. Elle associe les ingrédients reconnus au catalogue et applique les règles de saisie du § 4.5.
+- Si une donnée obligatoire manque, si un ingrédient ne peut pas être associé au catalogue ou si une unité n’est pas acceptée, l’application indique le blocage et n’enregistre pas la recette.
+- Si la recette est valide, l’application l’enregistre directement dans **« Mes recettes »** et ouvre sa fiche. Il n’y a pas d’écran de relecture avant l’enregistrement. La recette peut être modifiée ensuite.
 
 ### 4.7. Administration
 
