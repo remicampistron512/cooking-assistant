@@ -1,657 +1,785 @@
-## **1. Présentation générale du projet**
+## Table des matières
+
+- [1. Présentation générale du projet](#1-présentation-générale-du-projet)
+  - [1.1. Contexte](#11-contexte)
+  - [1.2. Problématique](#12-problématique)
+  - [1.3. Objectifs](#13-objectifs)
+    - [1.3.1. Objectif général](#131-objectif-général)
+    - [1.3.2. Objectifs spécifiques](#132-objectifs-spécifiques)
+  - [1.4. Public cible et utilisateurs](#14-public-cible-et-utilisateurs)
+- [2. Périmètre fonctionnel](#2-périmètre-fonctionnel)
+  - [2.1. Fonctionnalités incluses](#21-fonctionnalités-incluses)
+  - [2.2. Fonctionnalités exclues](#22-fonctionnalités-exclues)
+  - [2.3. Priorisation des Fonctionnalités](#23-priorisation-des-fonctionnalités)
+    - [2.3.1. Méthode de priorisation](#231-méthode-de-priorisation)
+    - [2.3.2. Niveaux de priorité](#232-niveaux-de-priorité)
+    - [2.3.3. Tableau de priorisation](#233-tableau-de-priorisation)
+- [3. Gestion du projet](#3-gestion-du-projet)
+  - [3.1. Méthode de gestion du projet](#31-méthode-de-gestion-du-projet)
+  - [3.2. Responsabilités](#32-responsabilités)
+  - [3.3. Backlog et états des tâches](#33-backlog-et-états-des-tâches)
+  - [3.4. Jalons de livraison](#34-jalons-de-livraison)
+  - [3.5. Estimations et suivi prévu/réalisé](#35-estimations-et-suivi-prévuréalisé)
+    - [3.5.1. Hypothèses du chiffrage](#351-hypothèses-du-chiffrage)
+    - [3.5.2. Répartition par lot et par carte](#352-répartition-par-lot-et-par-carte)
+    - [3.5.3. Répartition par jalon](#353-répartition-par-jalon)
+    - [3.5.4. Réserve de capacité et calendrier](#354-réserve-de-capacité-et-calendrier)
+    - [3.5.5. Suivi prévu/réalisé](#355-suivi-prévuréalisé)
+  - [3.6. Définition d’une tâche terminée](#36-définition-dune-tâche-terminée)
+- [4. Spécifications fonctionnelles détaillées](#4-spécifications-fonctionnelles-détaillées)
+  - [4.1. Authentification et comptes utilisateurs](#41-authentification-et-comptes-utilisateurs)
+    - [4.1.1. Inscription, connexion et profil](#411-inscription-connexion-et-profil)
+    - [4.1.2. Réinitialisation du mot de passe](#412-réinitialisation-du-mot-de-passe)
+    - [4.1.3. Suppression du compte](#413-suppression-du-compte)
+  - [4.2. Catalogue des ingrédients — J1](#42-catalogue-des-ingrédients--j1)
+    - [4.2.1. Format du fichier d'import](#421-format-du-fichier-dimport)
+    - [4.2.2. Validation, lignes invalides et doublons](#422-validation-lignes-invalides-et-doublons)
+    - [4.2.3. Mise à jour et ingrédients absents](#423-mise-à-jour-et-ingrédients-absents)
+    - [4.2.4. Consultation et gestion des ingrédients](#424-consultation-et-gestion-des-ingrédients)
+  - [4.3. Calcul nutritionnel — J3](#43-calcul-nutritionnel--j3)
+    - [4.3.1. Unités autorisées dans la première version](#431-unités-autorisées-dans-la-première-version)
+    - [4.3.2. Calcul et arrondis](#432-calcul-et-arrondis)
+    - [4.3.3. Valeurs CIQUAL manquantes](#433-valeurs-ciqual-manquantes)
+  - [4.4. Recherche et consultation des recettes](#44-recherche-et-consultation-des-recettes)
+    - [4.4.1. Critères disponibles au jalon 4](#441-critères-disponibles-au-jalon-4)
+    - [4.4.2. Combinaison des critères](#442-combinaison-des-critères)
+    - [4.4.3. Tri et présentation des résultats](#443-tri-et-présentation-des-résultats)
+  - [4.5. Gestion des recettes personnelles — J1](#45-gestion-des-recettes-personnelles--j1)
+    - [4.5.1. Propriétés d'une recette](#451-propriétés-dune-recette)
+    - [4.5.2. Actions dans « Mes recettes »](#452-actions-dans--mes-recettes-)
+    - [4.5.3. Règles de gestion](#453-règles-de-gestion)
+    - [4.5.4. Affichage de la fiche recette](#454-affichage-de-la-fiche-recette)
+    - [4.5.5. Effets de la suppression d’une recette](#455-effets-de-la-suppression-dune-recette)
+    - [4.5.6. Adaptation des portions — J4 facultatif](#456-adaptation-des-portions--j4-facultatif)
+  - [4.6. Numérisation des recettes manuscrites — J2](#46-numérisation-des-recettes-manuscrites--j2)
+    - [4.6.1. Import d’une recette manuscrite](#461-import-dune-recette-manuscrite)
+    - [4.6.2. Transcription du manuscrit](#462-transcription-du-manuscrit)
+    - [4.6.3. Structuration et enregistrement de la recette](#463-structuration-et-enregistrement-de-la-recette)
+  - [4.7. Administration](#47-administration)
+    - [4.7.1. Administration des recettes — J3](#471-administration-des-recettes--j3)
+    - [4.7.2. Administration des utilisateurs et des catégories de recettes — J4 facultatif](#472-administration-des-utilisateurs-et-des-catégories-de-recettes--j4-facultatif)
+  - [4.8. Suggestions de recettes — J4 facultatif](#48-suggestions-de-recettes--j4-facultatif)
+    - [4.8.1. Saisie des ingrédients disponibles, sans garde-manger](#481-saisie-des-ingrédients-disponibles-sans-garde-manger)
+    - [4.8.2. Comparaison avec les ingrédients des recettes](#482-comparaison-avec-les-ingrédients-des-recettes)
+    - [4.8.3. Affichage des suggestions et des ingrédients manquants](#483-affichage-des-suggestions-et-des-ingrédients-manquants)
+- [5. Arborescence du site](#5-arborescence-du-site)
+- [6. Architecture technique](#6-architecture-technique)
+  - [6.1. Technologies retenues](#61-technologies-retenues)
+  - [6.2. Architecture applicative](#62-architecture-applicative)
+  - [6.3. Modèle de données prévisionnel](#63-modèle-de-données-prévisionnel)
+- [7. Identité graphique et ergonomie](#7-identité-graphique-et-ergonomie)
+- [8. Hébergement et déploiement](#8-hébergement-et-déploiement)
+  - [8.1. Stratégie d'hébergement](#81-stratégie-dhébergement)
+  - [8.2. Environnement technique](#82-environnement-technique)
+  - [8.3. Sécurité](#83-sécurité)
+  - [8.4. Déploiement et maintenance](#84-déploiement-et-maintenance)
+    - [8.4.1. Périmètre livré et déclenchement](#841-périmètre-livré-et-déclenchement)
+    - [8.4.2. Contrôles obligatoires du pipeline](#842-contrôles-obligatoires-du-pipeline)
+    - [8.4.3. Construction et publication des images](#843-construction-et-publication-des-images)
+    - [8.4.4. Rapports et traçabilité](#844-rapports-et-traçabilité)
+    - [8.4.5. Blocage et déploiement contrôlé](#845-blocage-et-déploiement-contrôlé)
+  - [8.5. Sauvegarde et restauration](#85-sauvegarde-et-restauration)
+  - [8.6. Supervision et disponibilité](#86-supervision-et-disponibilité)
+- [9. Exigences non fonctionnelles](#9-exigences-non-fonctionnelles)
+  - [9.1. Performance](#91-performance)
+  - [9.2. Accessibilité](#92-accessibilité)
+  - [9.3. Compatibilité mobile et tailles d'écran](#93-compatibilité-mobile-et-tailles-décran)
+  - [9.4. Autres exigences](#94-autres-exigences)
+- [10. Sécurité et conformité](#10-sécurité-et-conformité)
+  - [10.1. Matrice des droits](#101-matrice-des-droits)
+  - [10.2. Refus et validation des entrées](#102-refus-et-validation-des-entrées)
+  - [10.3. Tests négatifs de sécurité](#103-tests-négatifs-de-sécurité)
+- [11. Tests et recette fonctionnelle](#11-tests-et-recette-fonctionnelle)
+  - [11.1. Traçabilité des exigences et des tests](#111-traçabilité-des-exigences-et-des-tests)
+  - [11.2. Niveaux de tests et fréquence](#112-niveaux-de-tests-et-fréquence)
+  - [11.3. Jeux de données](#113-jeux-de-données)
+  - [11.4. Environnement et reproductibilité](#114-environnement-et-reproductibilité)
+  - [11.5. Conditions de validation](#115-conditions-de-validation)
+  - [11.6. Suivi des anomalies](#116-suivi-des-anomalies)
+  - [11.7. Scénarios de recette](#117-scénarios-de-recette)
+- [12. Livrables attendus](#12-livrables-attendus)
+- [13. Risques et contraintes](#13-risques-et-contraintes)
+- [14. Critères d'acceptation du projet](#14-critères-dacceptation-du-projet)
+- [Annexe — Évolutions hors jalons](#annexe--évolutions-hors-jalons)
+  - [Garde-manger personnel](#garde-manger-personnel)
+  - [Visibilité et photos des recettes](#visibilité-et-photos-des-recettes)
+  - [Favoris](#favoris)
+  - [Conversions complémentaires](#conversions-complémentaires)
+  - [Étude de la migration vers AWS](#étude-de-la-migration-vers-aws)
 
-### **1.1. Contexte**
+## 1. Présentation générale du projet
 
-Cooking Assistant est un projet d'application web destiné à faciliter la recherche, la création, la gestion et la préparation de recettes de cuisine.
+### 1.1. Contexte
 
-### **1.2. Objectifs**
+La cuisine et la nutrition sont des sujets auxquels je porte un intérêt tout particulier. Afin de faciliter le quotidien de mon entourage et le mien, j'ai décidé de réaliser cet assistant à la cuisine.
 
-Il s'agit de créer une application web permettant combinant efficacement des fonctionnalités retrouvées sur des sites comme myfitnesspal, marmiton ou bien cuisine AZ
+Il existe pléthore d'applications et de sites dédiés à la cuisine et à la nutrition. On peut citer FatSecret et MyFitnessPal pour la nutrition, Cuisine AZ et Marmiton pour les recettes, ainsi que TookAndCook et Cookie pour l'importation et numérisation de recettes.
 
-Les objectifs secondaires sont de :
+De plus, un nombre important de personnes utilisent désormais l'IA générative pour gérer [leur plan nutritionnel](https://www.jandonline.org/article/S2212-2672(23)01308-4/fulltext), [leurs courses](https://www.budget-box.com/ia-courses-alimentaires-enseignes-consommateurs-habitudes/) ou bien leurs recettes.
 
-1. Centraliser un catalogue de recettes et d'ingrédients.    
-2. Calculer automatiquement les calories et macronutriments.    
-3. Permettre la création de recettes à partir d'ingrédients existants.    
-4. Proposer des recettes selon les ingrédients disponibles.    
-5. Faciliter l'enrichissement du catalogue par l'importation de recettes externes.
-6. Proposer une interface responsive, accessible et entièrement francophone.
-## 2. **Public cible et utilisateurs**
+L’une des raisons pour lesquelles je réalise cette application est d’aider les personnes à conserver leurs recettes manuscrites sans avoir à tout ressaisir. À partir d’une photo du manuscrit, l’application utilise une transcription assistée par IA pour préparer une fiche recette consultable et modifiable.
 
-Trois profils d'utilisateurs sont envisagés.
+Cette application s'adresse avant tout aux personnes passionnées de cuisine qui ont, comme moi, hérité de multiples recettes manuscrites de leurs parents, de leur famille ou de leurs amis, mais aussi aux gens qui souhaitent bénéficier d'une aide à la gestion de leur alimentation.
 
-| Profil              | Description                       | Principales possibilités                                                                |
-| ------------------- | --------------------------------- | --------------------------------------------------------------------------------------- |
-| Visiteur            | Utilisateur non authentifié       | Consulter et rechercher les recettes publiques, consulter les ingrédients               |
-| Utilisateur inscrit | Utilisateur disposant d'un compte | Créer des recettes, gérer ses favoris et son garde-manger                               |
-| Administrateur      | Responsable de la plateforme      | Administrer les recettes, ingrédients, utilisateurs, imports et traitements automatisés |
+### 1.2. Problématique
 
-Les visiteurs pourront consulter le contenu public sans obligation de créer un compte. Les fonctionnalités personnelles nécessiteront une authentification.
+Les recettes manuscrites peuvent s'avérer peu pratiques au quotidien : on peut les perdre, les tacher ou les détruire par inadvertance. On ne peut pas les afficher sur des tablettes ou sur un téléphone. Dès que l'on veut adapter les quantités au nombre de convives, il faut recalculer manuellement les proportions. De plus, si l'on suit un régime alimentaire, il est difficile d'évaluer leur valeur énergétique ainsi que leur teneur en macronutriments, de nouvelles problématiques se présentent comme la conversion des unités de mesure, la distinction entre poids cru et poids cuit, l'imprécision de certaines quantités, par exemple une poignée de farine ou une cuillère d'huile.
 
-## **3. Périmètre fonctionnel**
+L'une des difficultés majeures que l'on rencontre lorsque l'on veut transcrire manuellement un grand nombre de recettes est le temps que cela peut prendre. De surcroît, on obtient un résultat qui est rarement exploitable.
 
+Leur numérisation, transcription et structuration permettrait de les conserver potentiellement de manière pérenne ainsi que de les rendre exploitables numériquement.
 
-Le projet sera développé de manière progressive, afin de distinguer les fonctionnalités indispensables des évolutions avancées.
+On peut se demander alors comment permettre à des passionnés de cuisine de conserver des recettes personnelles et de les exploiter informatiquement, tout en proposant un outil simple et accessible.
 
-**Lot 1 — Socle fonctionnel** (Prioritaire)
+### 1.3. Objectifs
 
-Gestion des utilisateurs, catalogue d'ingrédients, recherche de recettes, création et modification de recettes, étapes de préparation, saisie des quantités en grammes ou en kilogrammes, calcul des calories et macronutriments, administration.
+#### 1.3.1. Objectif général
 
-**Lot 2 — Assistance culinaire** (évolution)
+Cette application a pour objectif de conserver et de gérer des recettes collectées et héritées au fil des années, afin de permettre leur exploitation aussi bien pour la cuisine que pour la nutrition.
 
-Garde-manger, recherche de recettes réalisables, conversions au-delà des unités de masse du lot 1, adaptation des portions et favoris.
+#### 1.3.2. Objectifs spécifiques
 
-**Lot 3 — Importation de recettes externes** (avancé)
+- Conserver les recettes en ligne
+- Réduire le temps de saisie par rapport à une saisie manuelle
+- Structurer les données pour mieux les exploiter
+- Faciliter la consultation sur tous supports
+- Faciliter la conversion d'unités
+- Adapter les parts selon le nombre de convives
+- Maîtriser ses apports énergétiques et de nutriments
 
-Importation de recettes externes et rapprochement de leurs ingrédients avec le catalogue CIQUAL.
+### 1.4. Public cible et utilisateurs
 
-Cette répartition constitue une proposition de priorisation. Elle devra être validée avant la réalisation.
+Cette application est destinée à un large public, mais elle s'adresse plus particulièrement aux personnes soucieuses de leur santé et aimant cuisiner qui ont accumulé des recettes qu'ils souhaitent conserver. Aussi à une population éloignée de l'outil numérique et de l'IA générative.
 
-## **4. Spécifications fonctionnelles détaillées**
+Cette application se veut focalisée sur la facilité d'utilisation et l'accessibilité, pour permettre à une population éloignée du numérique de profiter des avantages d'une base de données culinaire et nutritionelle sur tous supports.
 
-### **4.1. Authentification et comptes utilisateurs**
+## 2. Périmètre fonctionnel
 
-#### **4.1.1. Inscription, connexion et profil**
+La première version de l’application web permet de gérer des recettes personnelles, saisies à la main ou numérisées à partir de notes manuscrites. L’import de recettes imprimées, de fichiers PDF ou de pages web est hors périmètre pour cette version.
 
-- Le formulaire d'inscription demande un nom d'affichage, une adresse e-mail, un mot de passe et sa confirmation. L'adresse e-mail sert d'identifiant de connexion et doit être unique, sans distinction de casse. Le serveur valide les champs et applique les mêmes règles de mot de passe à l'inscription et à la réinitialisation.
-- Le compte est activé lorsque l'utilisateur ouvre le lien de confirmation envoyé par e-mail. Le lien est à usage unique et expire après 24 heures. Un nouvel envoi est possible depuis l'écran de connexion et invalide le lien précédent.
-- Après activation, l'utilisateur peut se connecter et se déconnecter. Depuis « Compte utilisateur », il peut consulter son profil et modifier son nom d'affichage. Un changement d'adresse exige la saisie du mot de passe actuel et la confirmation de la nouvelle adresse. L'adresse précédente reste active jusqu'à cette confirmation.
-- Le compte permet de gérer ses préférences et donne accès à « Mes recettes » et, au lot 2, à « Mes favoris » et au garde-manger personnel.
+Chaque recette est enregistrée sous une forme structurée qui réunit les ingrédients, leurs quantités et les étapes de préparation. Les ingrédients et leurs quantités servent également à estimer les valeurs nutritionnelles de la recette.
 
-#### **4.1.2. Réinitialisation du mot de passe**
+### 2.1. Fonctionnalités incluses
 
-- Depuis la connexion, « Mot de passe oublié » permet de saisir une adresse e-mail. L'application affiche le même message, que l'adresse corresponde ou non à un compte actif. Seule l'adresse confirmée d'un compte actif reçoit un lien de réinitialisation.
-- Le lien expire après une heure et devient inutilisable après un changement de mot de passe. Un lien expiré ou déjà utilisé invite l'utilisateur à faire une nouvelle demande.
-- L'utilisateur saisit et confirme le nouveau mot de passe. Après validation, les sessions ouvertes sont invalidées et l'utilisateur est invité à se reconnecter avec son nouveau mot de passe.
-- Les parcours de confirmation et de réinitialisation nécessitent un service d'envoi d'e-mails configuré dans l'environnement de déploiement.
+**Première version — jalons 1 à 3**
 
-#### **4.1.3. Suppression du compte**
+- **Jalon 1 — Répertoire de recettes.** L’utilisateur peut créer un compte, se connecter, consulter le catalogue d’ingrédients et créer, consulter, modifier ou supprimer ses recettes personnelles. Les administrateurs habilités peuvent importer les données CIQUAL et gérer le catalogue de référence.
+- **Jalon 2 — Numérisation des recettes manuscrites.** L’utilisateur peut importer une image JPG ou PNG d’une recette manuscrite. L’application utilise l’API OpenAI pour transcrire le manuscrit et en extraire les ingrédients, les quantités et les étapes. Elle enregistre la recette dans le répertoire si les données sont valides.
+- **Jalon 3 — Nutrition et administration des recettes.** L’application calcule et affiche les valeurs nutritionnelles des recettes saisies ou numérisées. Les administrateurs habilités peuvent gérer les recettes enregistrées.
 
-- Depuis « Compte utilisateur », l'utilisateur peut demander la suppression de son compte. L'écran de confirmation annonce la suppression définitive de ses recettes publiques et privées, de ses favoris et de son garde-manger. L'utilisateur doit ressaisir son mot de passe et confirmer l'action. L'annulation laisse ses données intactes.
-- Après confirmation, le compte est supprimé et ses sessions et liens de réinitialisation sont invalidés. Toutes les recettes dont il était propriétaire sont supprimées selon la section 4.5.5. Leurs fiches et leurs photos deviennent inaccessibles, les photos téléversées sont supprimées du stockage et les favoris associés sont retirés des comptes qui les avaient enregistrées.
-- Les favoris personnels et les entrées du garde-manger du compte supprimé sont effacés. Les recettes appartenant aux autres comptes et les ingrédients partagés du catalogue CIQUAL sont conservés.
+**Améliorations facultatives — jalon 4**
 
-### **4.2. Catalogue des ingrédients**
+Une fois la première version validée, les améliorations suivantes peuvent être engagées selon le temps disponible.
 
-Le catalogue s'appuie sur les données nutritionnelles importées depuis CIQUAL.
+- Consulter et modifier son profil.
+- Rechercher et filtrer les recettes.
+- Adapter une recette à un autre nombre de portions et recalculer les quantités.
+- Obtenir des suggestions de recettes à partir des ingrédients indiqués par l’utilisateur.
+- Ajouter des fonctions d’administration des utilisateurs et de gestion des catégories de recettes.
 
-Chaque ingrédient se compose de :
+**Évolution hors jalons**
 
-- Identifiant unique de l'ingrédient
-- Identifiant d'origine pour les aliments importés
-- Désignation française de l'aliment
-- Catégorie (Groupe alimentaire)
-- Calories (Énergie en kcal pour 100 g)
-- Protéines (Quantité en g pour 100 g)
-- Glucides  (Quantité en g pour 100 g)
-- Lipides (Quantité en g pour 100 g)
-- Image (Illustration facultative de l'ingrédient)
+Le garde-manger personnel est une évolution possible, sans engagement de livraison. Les suggestions de recettes du jalon 4 ne dépendent pas de sa réalisation.
 
-Fonctionnalités
+Voici une proposition pour le § 2.2, sans modifier le fichier.
 
-- Rechercher un ingrédient par son nom.
-- Filtrer par catégorie.
-- Consulter une fiche nutritionnelle.
-- Sélectionner un ingrédient dans un formulaire de recette.
-- Administrer les données.
-- Importer et mettre à jour le catalogue CIQUAL depuis l'administration.
+### 2.2. Fonctionnalités exclues
 
-#### **4.2.1. Format du fichier d'import**
+Les fonctionnalités ci-dessous sont hors périmètre de la première version. Elles ne font pas non plus partie des améliorations prévues au jalon 4.
 
-- Le lot 1 accepte un classeur Excel `.xls` préparé à partir des données CIQUAL. Le format d'entrée de l'application comporte une feuille `Ingredients`, une ligne d'en-têtes et une ligne par ingrédient. L'administrateur renseigne la version ou la date de publication des données source lors de l'import.
-- Les colonnes requises sont `code_ciqual`, `designation_fr`, `groupe_alimentaire`, `energie_kcal_100g`, `proteines_g_100g`, `glucides_g_100g` et `lipides_g_100g`. L'ordre des colonnes est libre. Le code CIQUAL est traité comme un texte afin de conserver ses éventuels zéros initiaux.
-- Le code, la désignation et le groupe doivent être renseignés. Les colonnes nutritionnelles doivent être présentes et peuvent contenir une valeur inconnue selon la section 4.3.3. L'énergie est exprimée en kcal et les macronutriments en grammes, dans les deux cas pour 100 g d'aliment.
+**Comptes utilisateurs**
 
-#### **4.2.2. Validation, lignes invalides et doublons**
+- L’inscription ne demande pas d’adresse e-mail et ne comporte donc pas de confirmation par e-mail.
+- La réinitialisation d’un mot de passe oublié n’est pas proposée.
+- L’utilisateur ne peut pas supprimer son compte en libre-service. Cette opération reste réservée aux administrateurs habilités, depuis l’administration de Django.
 
-- Le serveur valide tout le classeur avant d'écrire dans le catalogue. Un fichier illisible, une feuille ou une colonne requise manquante, un en-tête requis dupliqué ou l'absence de lignes de données bloque l'import. Les lignes entièrement vides sont ignorées.
-- Une ligne est invalide si un champ d'identification requis est vide, si une valeur nutritionnelle est négative ou si elle contient un texte que l'application ne reconnaît ni comme une valeur numérique ni comme une valeur inconnue. Le rapport indique le numéro de ligne Excel, le champ concerné et le motif de l'erreur.
-- Les doublons sont identifiés par code CIQUAL après suppression des espaces en début et en fin de champ. Si les données normalisées sont identiques, une seule ligne est retenue et le doublon est signalé dans le rapport. Si les données diffèrent, l'import est bloqué et les lignes en conflit sont signalées.
-- Toute erreur bloquante laisse le catalogue intact. Après validation, les changements sont appliqués dans une seule transaction. Le rapport indique la version de la source, le résultat et le nombre d'ingrédients créés, mis à jour, réactivés ou désactivés, ainsi que les doublons identiques ignorés.
+**Import et numérisation des recettes**
 
-#### **4.2.3. Mise à jour et ingrédients absents**
+- La numérisation prévue au jalon 2 concerne les recettes manuscrites. L’import de recettes imprimées à partir de photographies, notamment de pages de magazines, ainsi que l’import à partir de fichiers PDF ou d’URL, sont exclus.
+- L’application ne reconstitue pas de recette à partir de la photo d’un plat.
+- Aucun écran de relecture ou de correction des données extraites n’est prévu avant leur enregistrement. L’utilisateur peut toutefois modifier la recette une fois enregistrée.
 
-- Un code CIQUAL inconnu crée un ingrédient. Un code existant met à jour l'ingrédient associé en conservant son identifiant interne, sa photo et ses liens avec les recettes. Réimporter le même fichier dans le même mode ne crée aucun doublon et ne modifie pas les données déjà à jour.
-- Par défaut, l'import est partiel. Les ingrédients absents du fichier conservent leur état et leurs données. L'administrateur peut choisir explicitement une mise à jour complète lorsqu'il dispose de l'intégralité du catalogue CIQUAL. Le rapport de validation indique combien d'ingrédients seront désactivés avant confirmation.
-- Lors d'une mise à jour complète, les ingrédients CIQUAL absents sont désactivés et conservés en base avec leurs dernières valeurs nutritionnelles. Ils restent visibles dans les recettes qui les utilisent et ces recettes peuvent être modifiées en conservant leurs lignes existantes. Les ingrédients désactivés disparaissent du catalogue public et de la liste de sélection pour les nouvelles lignes. Si leur code réapparaît lors d'un import validé, ils sont mis à jour et réactivés.
+**Autres fonctionnalités**
 
-### **4.3. Calcul nutritionnel**
+- Créer ou gérer des listes de courses.
+- Planifier des repas.
+- Connecter l’application à des appareils de cuisine.
+- Générer des images de recettes ou des vidéos d’instructions.
 
-#### **4.3.1. Unités autorisées au lot 1**
+### 2.3. Priorisation des Fonctionnalités
 
-- Chaque ligne d'ingrédient accepte une quantité décimale strictement positive en grammes (g) ou en kilogrammes (kg). Le serveur convertit les kilogrammes en grammes sur la base de `1 kg = 1 000 g`.
-- Les unités de volume, comme le millilitre ou la cuillère, et les quantités à la pièce sont refusées au lot 1. Leur conversion dépend de l'ingrédient et relève du lot 2.
+#### 2.3.1. Méthode de priorisation
 
-#### **4.3.2. Calcul et arrondis**
+Développer seul une application  dans un temps limité demande de faire des choix. Afin de m'aider dans cette démarche et respecter les délais j'ai voulu utiliser la méthode MoSCoW, qui est plus simple à appréhender que des niveaux de priorisation comme haut, moyen, et bas.
 
-- Le serveur calcule séparément l'énergie (kcal), les protéines, les glucides et les lipides (g). Pour chaque ligne et pour chaque valeur, la contribution est égale à `masse en g × valeur CIQUAL pour 100 g ÷ 100`.
-- Le total de la recette est la somme des contributions de ses ingrédients. La valeur par portion est obtenue en divisant ce total par le nombre de portions saisi dans la recette.
-- Le calcul utilise une arithmétique décimale. Les contributions et les totaux intermédiaires sont conservés sans arrondi d'affichage. Le total de la recette et la valeur par portion sont arrondis séparément à l'affichage, à l'unité pour les kcal et au dixième de gramme pour les macronutriments. À mi-chemin, on arrondit vers la valeur supérieure, par exemple `12,5 kcal → 13 kcal` et `1,25 g → 1,3 g`.
-- Après la validation d'une mise à jour des valeurs CIQUAL, les calculs des recettes concernées utilisent les nouvelles valeurs.
+#### 2.3.2. Niveaux de priorité
 
-#### **4.3.3. Valeurs CIQUAL manquantes**
+| Priorité        | Signification | Description                                                             |
+| --------------- | ------------- | ----------------------------------------------------------------------- |
+| Must have (M)   | Indispensable | Fonctionnalité nécessaire à la livraison d'une application viable.      |
+| Should have (S) | Importante    | Fonctionnalité apportant une valeur importante, mais non indispensable. |
+| Could have (C)  | Souhaitable   | Fonctionnalité pouvant être réalisée si le temps disponible le permet.  |
+| Won't have (W)  | Non retenue   | Fonctionnalité exclue de cette version du projet.                       |
 
-- Une valeur absente ou sans quantité exacte exploitable, par exemple une cellule vide, une mention « traces » ou une valeur indiquée sous un seuil, est traitée comme inconnue. Une valeur numérique égale à zéro est conservée comme telle.
-- Si une valeur est inconnue pour au moins un ingrédient, la valeur nutritionnelle correspondante est affichée comme « Non disponible » pour la recette entière et par portion. Les autres valeurs restent calculées si leurs données sont complètes. L'enregistrement de la recette reste possible.
-- Lorsqu'un filtre nutritionnel est actif, une recette dont la valeur filtrée est indisponible est exclue des résultats.
+#### 2.3.3. Tableau de priorisation
 
-### **4.4. Recherche et consultation des recettes**
+| ID   | Domaine fonctionnel                    | Fonctionnalité                                                             | Priorité (MoSCoW)   | Justification                                                                                                                         |
+| ---- | -------------------------------------- | -------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| F01  | Administration                         | Gestion des utilisateurs                                                   | S                   | Facilite l'administration des comptes utilisateurs, mais son absence n'empêche pas le fonctionnement de l'application.                |
+| F02  | Administration                         | Gestion des ingrédients de référence                                       | M                   | Indispensable pour disposer d'une base d'ingrédients fiable et exploitable lors de l'importation des recettes.                        |
+| F03  | Administration                         | Gestion des recettes                                                       | M                   | Nécessaire pour administrer les recettes enregistrées et garantir la cohérence des données.                                           |
+| F04  | Administration                         | Gestion des catégories de recettes                                         | S                   | Facilite l'organisation et le filtrage des recettes par catégorie, mais n'est pas indispensable à leur gestion.                       |
+| F05  | Comptes utilisateurs                   | Inscription                                                                | M                   | Indispensable pour permettre aux utilisateurs de créer leur compte et de disposer d'un espace personnel.                              |
+| F06  | Comptes utilisateurs                   | Authentification                                                           | M                   | Indispensable pour sécuriser l'accès aux espaces personnels des utilisateurs.                                                         |
+| F07  | Comptes utilisateurs                   | Gestion du profil                                                          | S                   | Répond à un besoin de personnalisation, mais peut être reportée sans compromettre les fonctionnalités principales.                    |
+| F08  | Ingrédients                            | Création d'un ingrédient                                                   | M                   | Indispensable pour intégrer des ingrédients absents de la base de données.                                                            |
+| F09  | Ingrédients                            | Consultation d'un ingrédient                                               | M                   | Nécessaire pour accéder aux caractéristiques et aux informations nutritionnelles des ingrédients utilisés dans les recettes.          |
+| F10  | Ingrédients                            | Modification d'un ingrédient                                               | M                   | Nécessaire pour corriger ou actualiser les informations relatives aux ingrédients et assurer la fiabilité des données.                |
+| F11  | Ingrédients                            | Suppression d'un ingrédient                                                | M                   | Nécessaire pour supprimer les ingrédients erronés ou devenus inutiles, tout en préservant l'intégrité des recettes.                   |
+| F12  | Numérisation                           | Importation de recettes manuscrites                                        | M                   | Répond directement à la problématique principale du projet.                                                                           |
+| F13  | Numérisation/Intelligence artificielle | Transcription de recettes manuscrites                                      | M                   | Indispensable pour réduire le temps consacré à la retranscription manuelle des recettes.                                              |
+| F14  | Numérisation/Intelligence artificielle | Structuration des données extraites                                        | M                   | Indispensable pour permettre l'exploitation informatique des recettes importées.                                                      |
+| F15  | Nutrition                              | Calcul des valeurs nutritionnelles                                         | M                   | Répond directement à l'objectif d'assistance nutritionnelle, qui constitue l'un des objectifs principaux du projet.                   |
+| F16  | Recherche                              | Recherche multicritère des recettes                                        | S                   | Facilite la recherche et la consultation des recettes, mais peut être reportée sans compromettre les fonctionnalités principales.     |
+| F17  | Recherche                              | Filtrage des recettes                                                      | S                   | Facilite la navigation au sein du répertoire de recettes, mais n'est pas indispensable à son fonctionnement.                          |
+| F18  | Assistance culinaire                   | Suggestion de recettes à partir des ingrédients disponibles                | S                   | Répond à un besoin d'assistance culinaire, mais n'est pas indispensable à la conservation et à la gestion des recettes.               |
+| F19  | Garde-manger                           | Gestion du garde-manger                                                    | C                   | Apporte une valeur ajoutée à l'assistance culinaire, mais peut être reportée à une version ultérieure.                                |
+| F20  | Recettes                               | Création d'une recette                                                     | M                   | Indispensable pour permettre l'ajout manuel de recettes au répertoire personnel.                                                      |
+| F21  | Recettes                               | Consultation d'une recette                                                 | M                   | Indispensable pour permettre aux utilisateurs de consulter et d'exploiter les recettes conservées.                                    |
+| F22  | Recettes                               | Modification d'une recette                                                 | M                   | Indispensable pour corriger, compléter ou actualiser les recettes enregistrées, notamment après leur importation.                     |
+| F23  | Recettes                               | Suppression d'une recette                                                  | M                   | Indispensable pour permettre aux utilisateurs de maîtriser le contenu de leur répertoire personnel.                                   |
+| F24  | Recettes                               | Modification du nombre de portions                                         | S                   | Facilite l'adaptation des recettes au nombre de convives, mais peut être reportée.                                                    |
+| F25  | Recettes                               | Recalcul automatique des quantités                                         | S                   | Évite les calculs manuels lors de la modification du nombre de portions, mais n'est pas indispensable à la consultation des recettes. |
+| F26  | Organisation                           | Gestion des courses                                                        | W                   | Exclue afin de concentrer les efforts de développement sur la gestion et l'exploitation des recettes.                                 |
+| F27  | Organisation                           | Planification des repas                                                    | W                   | Exclue afin de limiter le périmètre fonctionnel de la première version.                                                               |
+| F28  | Intelligence artificielle              | Identification d'une recette à partir d'une photographie d'un plat         | W                   | Présente des difficultés techniques et des incertitudes quant à la fiabilité des résultats obtenus.                                   |
+| F29  | Intégration                            | Intégration à des objets connectés                                         | W                   | Ne répond pas directement aux objectifs principaux du projet.                                                                         |
+| F30  | Intelligence artificielle              | Génération d'images de recettes                                            | W                   | Apporte principalement une valeur illustrative qui n'est pas indispensable au projet.                                                 |
+| F31  | Intelligence artificielle              | Génération de vidéos d'instructions culinaires                             | W                   | Présente une complexité technique importante au regard de sa contribution aux objectifs principaux du projet.                         |
+| F32  | Numérisation                           | Vérification et correction des données extraites avant leur enregistrement | W                   | Permet de limiter les erreurs de transcription et d'améliorer la fiabilité des recettes et des calculs nutritionnels.                 |
+| F33  | Numérisation/Intelligence artificielle | Importation de recettes imprimées à partir d'une photographie              | W                   | Présente une complexité technique importante                                                                                          |
+| F34  | Numérisation/Intelligence artificielle | Importation de recettes depuis un fichier PDF                              | W                   | Présente une complexité technique importante                                                                                          |
+| F35  | Importation/Intelligence artificielle  | Importation de recettes depuis une URL                                     | W                   | Présente une complexité technique importante                                                                                          |
+| F36  | Comptes utilisateurs                   | Réinitialisation d’un mot de passe oublié                                  | W                   | Aucun moyen de récupération ne permet de vérifier que la demande provient du titulaire du compte.                                   |
+| F37  | Comptes utilisateurs                   | Suppression du compte en libre-service                                     | W                   | La suppression est réservée aux administrateurs habilités via l’administration Django.                                              |
 
-Le catalogue public et sa recherche sont accessibles sans compte. Seules les recettes publiques y figurent, y compris lorsque l'utilisateur est connecté. Le propriétaire retrouve ses recettes privées dans « Mes recettes ».
+## 3. Gestion du projet
 
-#### **4.4.1. Critères disponibles au lot 1**
+### 3.1. Méthode de gestion du projet
 
-- **Titre.** La recherche textuelle accepte un titre complet ou partiel, sans distinction de casse ni d'accents.
-- **Catégorie.** L'utilisateur peut sélectionner une catégorie dans la liste proposée par l'application.
-- **Ingrédients présents.** L'utilisateur peut sélectionner un ou plusieurs ingrédients dans le catalogue CIQUAL. La recherche utilise leurs identifiants et vérifie leur présence dans la recette.
-- **Temps de préparation.** L'utilisateur peut fixer une durée maximale en minutes. Le temps de cuisson est traité séparément sur la fiche et n'entre pas dans ce filtre.
-- **Valeurs nutritionnelles par portion.** L'utilisateur peut renseigner une borne minimale, maximale ou les deux pour l'énergie en kcal et pour les protéines, glucides et lipides en grammes.
+Le projet est suivi en Kanban sur le [tableau Trello](https://trello.com/b/1bQb6u0a/cooking-assistant-suivi-cda). Chaque carte décrit une tâche, son résultat attendu et les critères qui permettent de la considérer comme terminée. Les sous-tâches peuvent figurer dans une liste de contrôle sur la même carte.
 
-Le filtre « Mes favoris » est prévu au lot 2 pour les utilisateurs connectés. Il limite la recherche publique aux recettes publiques qu'ils ont ajoutées à leurs favoris. L'espace « Mes favoris » est décrit à la section 4.9.
+Les champs **Estimé (h)**, **Temps passé (h)** et **Reste à faire (h)** servent à suivre la charge selon les règles de la section 3.5.5. La revue hebdomadaire permet de faire le point sur les écarts et les blocages, puis d’ajuster l’ordre de traitement si nécessaire.
 
-#### **4.4.2. Combinaison des critères**
+### 3.2. Responsabilités
 
-- Une recette doit satisfaire tous les critères renseignés. Si plusieurs ingrédients sont sélectionnés, elle doit les contenir tous. Les critères laissés vides sont ignorés.
-- Les bornes de durée et de nutrition sont inclusives. Les filtres nutritionnels utilisent les valeurs avant arrondi d'affichage. Une recette dont la valeur filtrée est indisponible est exclue des résultats, conformément à la section 4.3.3.
-- Sans critère actif, la recherche affiche le catalogue des recettes publiques. Si aucun résultat ne correspond, un message l'indique et l'utilisateur peut réinitialiser les critères.
+Le porteur du projet réalise le travail, tient à jour le tableau Trello, vérifie les résultats et consigne les preuves de validation. Le référent est sollicité pour valider le périmètre du projet CDA. Lorsqu’une validation externe est prévue pour une tâche, le porteur du projet consigne son résultat sur la carte avant de la clôturer.
 
-#### **4.4.3. Tri et présentation des résultats**
+### 3.3. Backlog et états des tâches
 
-- Le tri par défaut est alphabétique sur le titre, de A à Z, sans distinction de casse ni d'accents. L'utilisateur peut choisir un tri par temps de préparation croissant ou par calories par portion croissantes. Pour le tri calorique, les valeurs avant arrondi sont utilisées et les recettes dont l'énergie est indisponible apparaissent à la fin.
-- Les égalités sur la durée ou les calories sont départagées par le titre, puis par l'identifiant de la recette dans l'ordre croissant. Pour le tri alphabétique, les titres équivalents sont également départagés par l'identifiant. La pagination conserve les critères et le tri sélectionnés.
-- Les résultats sont présentés sous forme de cartes avec une image, le titre, le temps de préparation et les informations nutritionnelles par portion.
+Le backlog rassemble les tâches identifiées, qu’elles soient déjà rattachées à un jalon ou conservées pour plus tard. Il est mis à jour au fil du projet. L’ordre de traitement tient compte des priorités MoSCoW, des dépendances, du prochain jalon et du temps disponible. Les cartes hors jalons restent distinctes des travaux prévus pour la livraison.
 
-### **4.5. Gestion des recettes**
-
-Un utilisateur connecté peut créer une recette et retrouver ses propres recettes dans l'espace « Mes recettes ».
-
-#### **4.5.1. Propriétés d'une recette**
-
-- **Titre** (obligatoire). Nom affiché sur la fiche et dans la recherche.
-- **Description** (facultative). Court texte de présentation de la recette.
-- **Catégorie** (obligatoire). Catégorie choisie dans la liste proposée par l'application, par exemple entrée, plat ou dessert.
-- **Temps de préparation** (obligatoire). Durée en minutes, exprimée par un entier positif ou nul.
-- **Temps de cuisson** (facultatif). Durée en minutes, exprimée par un entier positif ou nul. Le champ peut rester vide si la recette ne nécessite pas de cuisson.
-- **Nombre de portions** (obligatoire). Entier strictement positif indiquant le nombre de portions obtenu avec les quantités saisies.
-- **Ingrédients** (obligatoires). Au moins une ligne. Chaque ligne contient un ingrédient du catalogue CIQUAL, une quantité strictement positive et une unité autorisée au lot concerné (g ou kg au lot 1, voir section 4.3.1). Les quantités saisies correspondent à l'ensemble de la recette.
-- **Étapes de préparation** (obligatoires). Au moins une étape. Chaque étape comporte une instruction et une position dans la liste.
-- **Photo** (facultative). Image ajoutée par l'utilisateur pour illustrer la recette.
-- **Visibilité** (obligatoire). Le formulaire présélectionne « Privée » à la création. L'utilisateur peut choisir « Publique » avant l'enregistrement ou changer la visibilité par la suite.
-- **Identifiant et propriétaire** (attribués par le système). L'identifiant est unique et le compte qui crée la recette en devient le propriétaire.
-- **Valeurs nutritionnelles** (calculées par le système). Énergie en kcal et quantités de protéines, glucides et lipides en grammes, pour la recette entière et par portion. Les valeurs par portion sont obtenues en divisant les totaux par le nombre de portions.
-- **Pays d'origine** (facultatif). L'utilisateur peut sélectionner un seul pays dans une liste de noms en français ou laisser le champ vide.
-
-#### **4.5.2. Actions dans « Mes recettes »**
-
-- **Ajouter une recette.** Le formulaire permet de renseigner les propriétés, d'ajouter les lignes d'ingrédients et de saisir les étapes dans l'ordre. Après l'enregistrement, l'utilisateur accède à la fiche de la recette.
-- **Modifier une recette.** Le formulaire reprend les données enregistrées. L'utilisateur peut les corriger, ajouter ou retirer des ingrédients, ainsi qu'ajouter, modifier, retirer ou réordonner les étapes. Les valeurs nutritionnelles sont recalculées côté serveur lorsque les ingrédients, les quantités, les unités ou le nombre de portions changent.
-- **Gérer la visibilité.** Passer une recette de privée à publique ou de publique à privée depuis « Mes recettes ».
-- **Supprimer une recette.** L'application demande une confirmation avant de supprimer la recette. Après confirmation, la recette est retirée de « Mes recettes » et, si elle était publique, du catalogue public.
-
-#### **4.5.3. Règles de gestion**
-
-- Seuls le propriétaire de la recette et les administrateurs autorisés peuvent la modifier, changer sa visibilité ou la supprimer.
-- Seuls le propriétaire et les administrateurs autorisés peuvent consulter une recette privée, y compris par accès direct à sa fiche.
-- Le serveur applique les règles de saisie décrites dans la liste des propriétés. En cas d'erreur, le formulaire indique les champs à corriger et conserve les données saisies. Pour une recette existante, la version précédemment enregistrée reste disponible jusqu'à la validation de la modification.
-
-#### **4.5.4. Affichage de la fiche recette**
-
-- La fiche affiche le titre, la catégorie, le temps de préparation, le nombre de portions, les ingrédients avec leurs quantités et unités, les étapes dans l'ordre et les valeurs nutritionnelles pour la recette entière et par portion.
-- La description, le temps de cuisson et le pays d'origine s'affichent lorsqu'ils sont renseignés.
-- Si aucune photo n'est fournie, une illustration par défaut s'affiche sur la fiche et sur les cartes de recettes.
-- Le propriétaire voit la visibilité actuelle de sa recette et peut accéder aux actions de modification et de suppression depuis la fiche.
-- Au lot 2, la fiche permet de choisir un nombre de portions et d'afficher les quantités correspondantes selon la section 4.5.6.
-
-#### **4.5.5. Effets d'un changement de visibilité ou d'une suppression**
-
-- **Passage en privé.** La recette est retirée du catalogue et de la recherche publics. Sa photo est conservée et soumise aux mêmes droits d'accès que la fiche, y compris par son URL directe. Les favoris existants sont conservés, mais la recette est masquée dans les listes des utilisateurs qui n'y ont plus accès.
-- **Passage en public.** La recette et sa photo deviennent accessibles publiquement. La recette redevient visible dans les listes de favoris des utilisateurs qui l'avaient enregistrée.
-- **Suppression confirmée.** La fiche devient inaccessible. Les associations de favoris et la photo téléversée sont supprimées. L'illustration par défaut reste disponible pour les autres recettes.
-
-#### **4.5.6. Adaptation des portions au lot 2**
-
-- À l'ouverture de la fiche, le sélecteur reprend le nombre de portions enregistré. L'utilisateur peut choisir un entier strictement positif et revenir au nombre de portions d'origine. Une valeur invalide déclenche un message et les résultats restent affichés pour le dernier nombre valide.
-- Chaque quantité est recalculée à partir de la recette enregistrée selon la formule `quantité adaptée = quantité d'origine × portions choisies ÷ portions d'origine`. Par exemple, 300 g pour 4 portions donnent 450 g pour 6 portions ou 150 g pour 2 portions. L'affichage conserve l'unité d'origine et peut montrer des fractions, y compris pour un ingrédient à la pièce.
-- Les quantités affichées peuvent être arrondies. Le recalcul et la comparaison avec le stock utilisent les quantités avant arrondi d'affichage. Chaque changement repart des quantités enregistrées.
-- Le total nutritionnel affiché est ajusté dans la même proportion. Les valeurs par portion et les mentions « Non disponible » sont conservées. Les règles d'arrondi de la section 4.3.2 s'appliquent à l'affichage. Les étapes et les durées restent celles de la recette enregistrée.
-- Le choix est temporaire et accessible aux visiteurs pour les recettes publiques. Il ne modifie ni la recette enregistrée ni le stock. Pour un utilisateur connecté, le bilan du garde-manger sur la fiche est recalculé avec les quantités adaptées.
-
-### **4.6. Garde-manger personnel**
-
-Le garde-manger et la fonction « Que puis-je cuisiner ? » sont disponibles au lot 2. Chaque utilisateur connecté accède uniquement à son propre stock.
-
-#### **4.6.1. Gestion du stock**
-
-- L'utilisateur ajoute un ingrédient en le sélectionnant dans le catalogue CIQUAL et en renseignant une quantité décimale strictement positive et une unité autorisée. Le garde-manger affiche le nom de chaque ingrédient, sa quantité et son unité.
-- Le garde-manger contient une seule entrée par ingrédient CIQUAL. Si l'ingrédient est déjà présent, l'application ouvre la modification de son stock. La quantité enregistrée représente le stock total disponible.
-- L'utilisateur peut modifier une quantité ou retirer l'ingrédient de son garde-manger lorsqu'il n'en a plus. Un ingrédient désactivé dans le catalogue peut rester dans le stock existant et être pris en compte dans les comparaisons.
-
-#### **4.6.2. Comparaison avec les recettes**
-
-- La fonction examine les recettes publiques et les recettes privées de l'utilisateur. Par défaut, elle utilise le nombre de portions enregistré pour chaque recette. Si l'utilisateur saisit un nombre de portions dans « Que puis-je cuisiner ? », ce nombre s'applique à toutes les recettes évaluées et est repris à l'ouverture d'une fiche depuis les résultats. Effacer ce choix rétablit le nombre de portions d'origine de chaque recette.
-- Le garde-manger est comparé aux besoins ajustés selon la section 4.5.6. Les suggestions et les quantités manquantes sont recalculées à chaque changement valide du nombre de portions, à partir du stock disponible. La recherche laisse les quantités du garde-manger intactes.
-- Les ingrédients sont rapprochés par leur identifiant CIQUAL. Si un ingrédient figure sur plusieurs lignes d'une recette, les quantités requises sont additionnées après conversion dans une unité commune.
-- Les masses sont comparées en grammes. Une unité de volume ou une quantité à la pièce peut être convertie si une équivalence est définie pour l'ingrédient concerné. Si une quantité disponible ou requise ne peut pas être convertie dans une unité commune, l'ingrédient est signalé comme « Quantité à vérifier » et la recette ne peut pas être classée comme entièrement réalisable.
-- Un ingrédient absent du garde-manger a un stock nul. Quand les quantités sont comparables, la quantité manquante est la différence entre le besoin et le stock disponible si le besoin est supérieur. Un stock égal à la quantité requise suffit.
-
-#### **4.6.3. Affichage des suggestions et des manques**
-
-- Les recettes entièrement réalisables sont affichées en premier. Elles disposent de quantités suffisantes pour chaque ingrédient. Les recettes nécessitant un complément ou une vérification apparaissent ensuite si elles partagent au moins un ingrédient avec le garde-manger.
-- Pour chaque ingrédient manquant, le résultat affiche son nom, la quantité requise, la quantité disponible et le complément nécessaire dans une unité commune. Par exemple, si une recette demande 500 g de farine et que le stock en contient 200 g, le résultat indique « 300 g manquants ». Si la farine est absente, le résultat indique « 500 g manquants ».
-- Pour un ingrédient dont les quantités ne sont pas comparables, le résultat affiche les quantités avec leurs unités d'origine et la mention « Quantité à vérifier ».
-- Si le garde-manger est vide, l'application invite l'utilisateur à ajouter des ingrédients. Si aucune recette ne contient un ingrédient du stock, elle indique qu'aucune suggestion ne correspond.
-
-
-### **4.7. Importation de recettes externes**
-
-L'administrateur peut importer des recettes depuis une source externe autorisant cet usage, via une API documentée.
-
-Le processus comprend :
-
-1. Récupération des données de la recette.    
-2. Extraction des ingrédients et quantités.    
-3. Rapprochement avec le catalogue CIQUAL.    
-4. Conversion des mesures.    
-5. Création des étapes de préparation.    
-6. Vérification et enregistrement.    
-
-Le système conserve l'identifiant externe, la source et les informations d'attribution nécessaires.
-
-
-**Règles de gestion :** 
-* les recettes importées ne doivent pas être dupliquées lors de plusieurs exécutions.
-- les droits de réutilisation des contenus importés doivent être vérifiés avant leur conservation et leur publication.
-
-### **4.8. Administration**
-
-L'administration doit permettre de gérer :
-
-- Les utilisateurs et leurs droits.    
-- Les ingrédients et leurs données nutritionnelles.    
-- Les recettes et leur visibilité.    
-- Les imports CIQUAL.    
-- Les imports de recettes externes.    
-- Les associations entre ingrédients externes et ingrédients CIQUAL.    
-- Les erreurs et historiques des traitements automatisés.   
-
-Un tableau de bord administratif personnalisé pourra présenter les indicateurs suivants : nombre de recettes, nombre d'utilisateurs, nombre d'ingrédients, imports récents et traitements en échec.
-
-Le socle d'administration s'appuiera sur Django Admin.
-
-### **4.9. Gestion des favoris**
-
-Les favoris sont disponibles au lot 2. Ils sont associés au compte et accessibles après connexion. Chaque utilisateur peut consulter et gérer sa propre liste.
-
-#### **4.9.1. Ajouter ou retirer un favori**
-
-- Depuis la fiche d'une recette publique ou de l'une de ses propres recettes privées, l'utilisateur connecté peut choisir « Ajouter aux favoris ». Pour un visiteur, l'action ouvre la page de connexion.
-- Une recette apparaît au plus une fois dans les favoris d'un même compte, même si l'ajout est demandé plusieurs fois. Après l'ajout, la fiche affiche l'action « Retirer des favoris ».
-- L'utilisateur peut retirer la recette depuis sa fiche ou directement depuis « Mes favoris ». Après le retrait, la recette disparaît de la liste et l'action « Ajouter aux favoris » est à nouveau disponible sur la fiche.
-
-#### **4.9.2. Affichage dans « Mes favoris »**
-
-- L'espace « Mes favoris » affiche les recettes publiques enregistrées et les recettes privées enregistrées dont l'utilisateur est propriétaire. Chaque carte affiche le titre, la photo ou l'illustration par défaut et le temps de préparation. Elle donne accès à la fiche et à l'action de retrait.
-- Les favoris sont affichés du plus récemment ajouté au plus ancien. Si aucune recette n'est visible, la page affiche « Aucun favori à afficher » et propose un lien vers le catalogue public.
-- Quand la recette d'un autre utilisateur devient privée, elle est masquée dans « Mes favoris ». Elle réapparaît si elle redevient publique. Quand une recette est supprimée, les favoris associés sont supprimés conformément à la section 4.5.5.
-
-## **5. Arborescence du site**
-
-- **Accueil**
-    
-- **Recettes**
-    
-    Catalogue et recherche
-    
-    Détail d'une recette
-    
-    Créer / modifier une recette
-    
-    Mes recettes
-
-    Mes favoris
-    
-- **Ingrédients**
-    
-    Catalogue CIQUAL
-    
-    Fiche nutritionnelle
-    
-- **Garde-manger**
-    
-    Mes ingrédients
-    
-    Que puis-je cuisiner ?
-    
-- **Compte utilisateur**
-    
-- **Administration**
-
-## **6. Architecture technique**
-
-### **6.1. Technologies retenues**
-
-| Composant                | Technologie                          |
-| ------------------------ | ------------------------------------ |
-| Langage backend          | Python 3.12 ou supérieur             |
-| Framework                | Django 6                             |
-| Interface                | HTML5, CSS3, JavaScript              |
-| Framework CSS            | Bootstrap 5 avec `django-bootstrap5` |
-| Moteur de rendu          | Django Templates                     |
-| Base de données initiale | SQLite                               |
-| Authentification         | Django Authentication                |
-| Conteneurisation         | Docker et Docker Compose             |
-| Import Excel             | pandas et xlrd                       |
-| Gestion des versions     | Git                                  |
-| Tests                    | Django TestCase                      |
-| Maquettes                | Figma                                |
-
-Pour une mise en production à plus grande échelle, une migration vers PostgreSQL pourra être étudiée.
-
-### **6.2. Architecture applicative**
-
-**Interface web responsive**
-
-Bootstrap 5 · Django Templates · JavaScript
-
-**Application Django**
-
-Vues · Formulaires · Authentification · Services métier
-
-**Base de données**
-
-SQLite / PostgreSQL
-
-**Stockage média**
-
-Photos et fichiers
-
-**CIQUAL**
-
-Importation XLS
-
-**Services externes**
-
-Sources de recettes externes
-
-Les traitements volumineux (importation de milliers d'ingrédients, rapprochement des ingrédients) pourront être exécutés en arrière-plan à l'aide d'une file de tâches, par exemple Celery et Redis.
-
-### **6.3. Modèle de données prévisionnel**
-
-Les principales entités sont :
-
-|Entité|Rôle|
+| Colonne Trello | Signification |
 |---|---|
-|User|Compte utilisateur|
-|Ingredient|Référentiel des aliments|
-|Recipe|Informations générales d'une recette|
-|RecipeIngredient|Association entre recette et ingrédient, avec quantité et unité|
-|RecipeStep|Étapes ordonnées de préparation|
-|Favorite|Association entre utilisateur et recette favorite|
-|PantryItem|Ingrédient disponible dans le garde-manger|
-|IngredientAlias|Correspondances et synonymes d'ingrédients|
+| À faire | La tâche est identifiée, mais n’est pas encore prête à être commencée. |
+| Prêt | Le résultat attendu est clair et les prérequis sont réunis. La tâche peut être commencée. |
+| En cours | La réalisation de la tâche a commencé. |
+| Bloqué | Un obstacle empêche d’avancer. La cause et la prochaine action de déblocage sont notées sur la carte. |
+| À valider | La réalisation est achevée, mais le résultat doit encore être vérifié ou recevoir la validation prévue. Si une correction est nécessaire, la carte revient dans « En cours ». |
+| Terminé | Le résultat a été vérifié et satisfait aux critères de la section 3.6. |
 
-Les entités du socle seront implémentées en priorité. Les autres seront introduites progressivement, selon les lots retenus.
+En cas de blocage, une autre tâche de la colonne « Prêt » peut être commencée en attendant sa résolution.
 
-## **7. Identité graphique et ergonomie**
 
-L'identité visuelle doit évoquer une cuisine naturelle, accessible et contemporaine, inspirée des légumes frais et des couleurs méditerranéennes.
+### 3.4. Jalons de livraison
 
-Vert botanique  \#476B2D
+La livraison du projet est organisée en trois jalons couvrant les fonctionnalités indispensables définies par la méthode MoSCoW. Un quatrième jalon peut être engagé en fonction du temps disponible après validation de la première version.
 
-Vert feuille \#88A83F
+| Jalon | Périmètre | Critères de validation |
+|---|---|---|
+| **1. Répertoire de recettes utilisable** | Inscription et authentification (F05–F06), gestion du catalogue d’ingrédients (F02, F08–F11) et gestion des recettes personnelles (F20–F23). | Après inscription et connexion, une recette peut être créée avec des ingrédients du catalogue, puis consultée, modifiée et supprimée. Les opérations de gestion du catalogue sont vérifiées. |
+| **2. Numérisation des recettes manuscrites** | Importation, transcription et structuration des recettes manuscrites avec l’API OpenAI (F12–F14). | Une recette manuscrite peut être importée, transcrite et enregistrée sous forme structurée. Ses ingrédients, ses quantités et ses étapes de préparation sont consultables dans le répertoire. |
+| **3. Première version livrable** | Calcul nutritionnel (F15), administration des recettes (F03) et validation des fonctionnalités indispensables. | Les valeurs nutritionnelles sont calculées et affichées pour les recettes saisies manuellement ou importées. Les opérations d’administration des recettes et les parcours des deux premiers jalons sont validés. |
+| **4. Améliorations selon le temps disponible** | Recherche et filtrage (F16–F17), adaptation des portions (F24–F25), gestion du profil (F07), administration des utilisateurs et des catégories (F01, F04) et suggestions de recettes (F18). | Les fonctionnalités retenues sont validées selon leurs critères de recette. |
 
-Rouge tomate \#D74732
+Un essai de transcription avec GPT-6.2 Sol sur quelques recettes manuscrites représentatives est prévu au premier jalon. Le parcours d’importation est intégré au jalon 2. Le garde-manger (F19), classé « Could have », peut faire l’objet d’une évolution ultérieure. Les fonctionnalités classées « Won’t have » restent hors du périmètre de cette version.
 
-Orange carotte \#E78B35
+### 3.5. Estimations et suivi prévu/réalisé
 
-Jaune doré \#E9BE43
+#### 3.5.1. Hypothèses du chiffrage
 
-Aubergine \#493446
+Le projet est réalisé par une seule personne, dont la disponibilité varie de 5 à 10 heures par semaine. Cette disponibilité couvre la conception, le développement, les tests, les corrections et la rédaction du cahier des charges. La charge est exprimée en heures de travail. Le calendrier prévisionnel tient compte des variations de la disponibilité hebdomadaire.
 
-Crème \#F7F1DE
+La charge est estimée pour chaque carte du tableau Kanban dans Trello. Les estimations sont ensuite regroupées par lot et par jalon. L’estimation de chaque carte comprend la réalisation, les tests et les corrections.
 
-Olive foncé \#283324
+Le chiffrage de la première version couvre les fonctionnalités « Must have » des trois premiers jalons. Les fonctionnalités « Should have » du quatrième jalon font l’objet d’une estimation distincte.
 
-La typographie envisagée associe **Fraunces** pour les titres et **DM Sans** pour les textes d'interface.
+En cas d’incertitude, l’estimation de la charge peut être exprimée sous forme de fourchette, puis affinée.
 
-Les principes ergonomiques sont les suivants : 
-- interface responsive
-- navigation claire
-- photographies culinaires mises en valeur
-- formulaires accessibles,
-- hiérarchie visuelle cohérente 
-- Respect des critères d'accessibilité détaillés en section 9.2.
+#### 3.5.2. Répartition par lot et par carte
 
-Les maquettes seront réalisées sous Figma, et déclinaisons desktop/mobile.
+La charge prévisionnelle est établie à partir du champ **Estimé (h)** des cartes actives du [tableau Trello](https://trello.com/b/1bQb6u0a/cooking-assistant-suivi-cda). Les cartes sont regroupées par lot de travail. Chaque carte est comptabilisée une seule fois, y compris lorsqu’elle contribue à plusieurs jalons. Les sous-tâches sont comprises dans l’estimation de leur carte.
+
+| Lot de travail | Première version (jalons 1 à 3) | Jalon 4 facultatif | Sous-total du lot |
+|---|---|---|---:|
+| Cadrage | `CAD-01` — Périmètre CDA (3 h) | — | **3 h** |
+| Pilotage | `CAD-02` — Organisation du projet (5 h), `CAD-03` — Backlog initial (3 h) | — | **8 h** |
+| Documentation | `DOC-02` — Rédaction du cahier des charges (8 h), `DOC-01` — Mise à jour de la documentation et preuves CDA (8 h) | — | **16 h** |
+| Conception | `CON-01` — Parcours (7 h), `CON-02` — Architecture (4 h), `DAT-01` — Modèle de données (5 h) | — | **16 h** |
+| Fondations | `ENV-01` — Environnement de développement et de test (6 h) | — | **6 h** |
+| Qualité | `QUA-01` — Intégration continue et contrôles qualité (4 h) | — | **4 h** |
+| Comptes utilisateurs | `CPT-01` — Inscription et authentification (16 h) | `CPT-02` — Gestion du profil (6 h) | **22 h** |
+| Catalogue des ingrédients | `ING-01` — Import CIQUAL (12 h), `ING-02` — Consultation des ingrédients (5 h), `ING-03` — Création, modification et suppression des ingrédients (8 h) | — | **25 h** |
+| Recettes | `REC-01` — Gestion des recettes personnelles (20 h) | `POR-01` — Adaptation des portions (8 h) | **28 h** |
+| Numérisation | `NUM-01` — Importation (7 h), `NUM-02` — Transcription (13 h), `NUM-03` — Structuration et enregistrement (12 h) | — | **32 h** |
+| Nutrition | `NUT-01` — Calcul nutritionnel (10 h) | — | **10 h** |
+| Administration | `ADM-01` — Administration des recettes (4 h) | `ADM-02` — Administration des utilisateurs (4 h), `ADM-03` — Administration des catégories (4 h) | **12 h** |
+| Validation | `SEC-01` — Vérifications de sécurité (6 h), `TST-01` — Tests et validation des jalons (8 h) | — | **14 h** |
+| Déploiement | `OPS-01` — Livraison et exploitation (7 h) | — | **7 h** |
+| Recherche | — | `REC-03` — Recherche multicritère et filtrage (8 h) | **8 h** |
+| Assistance culinaire | — | `GAR-02` — Suggestions à partir des ingrédients disponibles (10 h) | **10 h** |
+| **Total** | **181 h** | **40 h** | **221 h** |
+
+Les cartes hors jalons sont chiffrées séparément. Leurs estimations sont provisoires et exclues de la charge de livraison.
+
+| Lot de travail | Cartes hors jalons | Sous-total du lot |
+|---|---|---:|
+| Recettes | `REC-02` — Visibilité et photographies (24 h), `FAV-01` — Favoris (12 h) | **36 h** |
+| Nutrition | `UNI-01` — Conversions complémentaires (12 h) | **12 h** |
+| Assistance culinaire | `GAR-01` — Garde-manger (16 h) | **16 h** |
+| Évolution technique | `EVO-04` — Étude de la migration vers AWS (40 h) | **40 h** |
+| **Total hors jalons** | | **104 h** |
+
+Les **181 h** de la première version et les **40 h** du jalon facultatif sont exprimées hors réserve. La répartition par jalon est détaillée en section 3.5.3 et la réserve de capacité en section 3.5.4.
+
+#### 3.5.3. Répartition par jalon
+
+La charge prévisionnelle de chaque jalon correspond à la somme des valeurs du champ **Estimé (h)** des cartes actives qui lui sont rattachées dans le [tableau Trello](https://trello.com/b/1bQb6u0a/cooking-assistant-suivi-cda). Les tâches qui s’étendent sur plusieurs jalons sont comptabilisées une seule fois, au jalon indiqué sur leur carte.
+
+| Jalon | Travaux couverts | Nombre de cartes | Charge estimée |
+|---|---|---:|---:|
+| **1. Répertoire de recettes utilisable** | Cadrage, pilotage, documentation, conception, préparation de l’environnement, comptes utilisateurs, catalogue d’ingrédients et recettes personnelles. | 14 | **110 h** |
+| **2. Numérisation des recettes manuscrites** | Importation, transcription, structuration et enregistrement des recettes manuscrites. | 3 | **32 h** |
+| **3. Première version livrable** | Calcul nutritionnel, administration des recettes, contrôles qualité, vérifications de sécurité, validation et livraison. | 6 | **39 h** |
+| **Total de la première version** | **Jalons 1 à 3** | **23** | **181 h** |
+| **4. Améliorations selon le temps disponible** | Profil, administration des utilisateurs et des catégories, recherche et filtrage, adaptation des portions et suggestions de recettes. | 6 | **40 h** |
+
+La charge atteint **221 h** si le jalon 4 est réalisé dans son intégralité. Les cinq cartes classées **Hors jalons** représentent **104 h** et sont exclues de ce total. Les charges sont exprimées hors réserve de capacité, présentée en section 3.5.4.
+
+#### 3.5.4. Réserve de capacité et calendrier
+
+La livraison de la première version est prévue au **24 avril 2027**. Sur les vingt semaines environ qui précèdent cette échéance, une disponibilité variable de **5 à 10 heures par semaine** représente une capacité prévisionnelle de **100 à 200 h**. Cette capacité couvre l’ensemble des activités du projet, dont le développement, les tests, les corrections et la documentation.
+
+La charge estimée des trois premiers jalons s’élève à **181 h**. Une réserve prévisionnelle de **16 h** est prévue pour les imprévus, notamment les difficultés de transcription manuscrite ou les corrections relevées pendant la validation. Le budget total atteint ainsi **197 h**, soit une moyenne d’environ **9 h 50 par semaine** sur vingt semaines. L’échéance suppose donc une disponibilité proche de la borne haute sur la période.
+
+Le calendrier suit l’ordre des trois premiers jalons. L’essai du J1 permet de comparer les transcriptions aux manuscrits, en vérifiant en priorité les quantités, les unités et le signalement des passages illisibles. Les résultats servent à affiner l’estimation avant l’intégration au J2. Le jalon 4, facultatif, peut être engagé si la première version est validée et qu’une capacité suffisante reste disponible.
+
+Le calendrier est révisé chaque semaine à partir du reste à faire indiqué sur les cartes Trello, des blocages et de la disponibilité des semaines suivantes. Si la charge restante dépasse la capacité disponible avant le 24 avril, le périmètre et le calendrier font l’objet d’un arbitrage, en donnant la priorité aux fonctionnalités indispensables.
+
+#### 3.5.5. Suivi prévu/réalisé
+
+Le suivi de la charge est effectué en heures à partir de trois champs renseignés sur chaque carte Trello.
+
+| Champ | Utilisation |
+|---|---|
+| **Estimé (h)** | Charge prévue au moment de la planification. Elle sert de référence pour mesurer l’écart. |
+| **Temps passé (h)** | Nombre d’heures effectivement consacrées à la carte depuis son démarrage. Le cumul est mis à jour après chaque séance de travail. |
+| **Reste à faire (h)** | Estimation du travail encore nécessaire pour satisfaire les critères de validation de la carte. Elle est réévaluée selon l’avancement et les difficultés rencontrées. |
+
+La charge prévisionnelle d’une carte correspond à la somme du **temps passé** et du **reste à faire**. L’écart prévisionnel est obtenu en retranchant l’**estimation initiale** de cette somme. Un écart positif indique un dépassement prévu. À la clôture de la carte, le reste à faire est ramené à zéro et l’écart définitif correspond à la différence entre le temps passé et la charge estimée.
+
+Une revue hebdomadaire regroupe les charges et les écarts par jalon. Elle permet de comparer le travail restant à la capacité disponible jusqu’à l’échéance, d’identifier les tâches susceptibles de retarder la livraison et, si nécessaire, d’ajuster l’ordre de traitement des cartes. Les écarts qui affectent un jalon sont documentés avec leur cause et la décision prise.
+
+
+
+### 3.6. Définition d’une tâche terminée
+
+Une carte dont la réalisation est achevée reste dans « À valider » tant que le résultat doit être vérifié ou qu’une validation prévue est en attente. Si la vérification révèle une correction à faire, la carte revient dans « En cours ».
+
+La carte passe dans « Terminé » lorsque toutes les conditions suivantes sont remplies.
+
+- **Le résultat attendu est disponible.** Les sous-tâches nécessaires sont achevées. Le code ou le document est enregistré dans le dépôt lorsque la tâche le prévoit.
+- **Les critères de validation de la carte sont satisfaits.** Les tests ou la relecture applicables ont été réalisés. Toute correction apportée à la suite d’une vérification est à son tour contrôlée.
+- **Le résultat de la vérification est consigné sur la carte.** Selon la tâche, il peut s’agir d’une note de relecture, d’un résultat de test ou d’un lien vers le document ou la modification vérifiés.
+- **Le suivi de la charge est renseigné dans Trello.** Le champ **Temps passé (h)** contient le total réellement consacré à la tâche et le champ **Reste à faire (h)** est renseigné à **0**, sans laisser le champ vide.
+
+Dans le cadre du développement individuel, la vérification est réalisée par la personne chargée du projet. Lorsqu’une validation externe est prévue, la carte est clôturée après réception et consignation de cette validation.
+
+## 4. Spécifications fonctionnelles détaillées
+
+### 4.1. Authentification et comptes utilisateurs
+
+#### 4.1.1. Inscription, connexion et profil
+
+À l’ouverture de l’application, l’utilisateur peut s’inscrire ou se connecter. L’inscription, la connexion et la déconnexion relèvent du jalon 1. La gestion du profil relève du jalon 4.
+
+**Inscription**
+
+L’option « S’inscrire » ouvre un formulaire qui demande un nom d’utilisateur et un mot de passe.
+
+Le nom d’utilisateur est obligatoire et limité à 30 caractères. Seuls les lettres non accentuées de `A` à `Z` et de `a` à `z`, ainsi que les chiffres de `0` à `9`, sont acceptés. Le nom d’utilisateur doit être unique, sans distinction entre majuscules et minuscules. Par exemple, si `Camille` est déjà utilisé, l’inscription avec `camille` est refusée.
+
+Le mot de passe doit comporter au moins 15 caractères. Il peut contenir des majuscules, des minuscules, des chiffres et des symboles, sans qu’aucune de ces catégories soit obligatoire. Le mot de passe doit être saisi à l’identique dans les deux champs prévus à cet effet. Des indications s’affichent au fur et à mesure de la saisie pour signaler si la longueur minimale est respectée. Après validation du formulaire, l’utilisateur est redirigé vers la page d’accueil en mode connecté.
+
+**Connexion**
+
+L’option « Se connecter » ouvre un formulaire qui demande le nom d’utilisateur et le mot de passe. Le nom d’utilisateur est comparé sans distinction entre majuscules et minuscules. Ainsi, `Camille` et `camille` désignent le même compte. Si les identifiants sont incorrects, un message d’erreur invite l’utilisateur à réessayer. Si les identifiants sont corrects, l’utilisateur est redirigé vers la page d’accueil en mode connecté.
+
+**Déconnexion**
+
+L’option « Se déconnecter » met fin à la session en cours. L’utilisateur doit alors se reconnecter pour accéder à son espace personnel.
+
+**Profil**
+
+Une fois connecté, l’utilisateur a accès à l’ensemble de la partie publique du site. Le bouton « Profil » ouvre un formulaire dont tous les champs sont facultatifs.
+
+- Une photo de profil.
+- Le nom et le prénom, chacun dans un champ de texte.
+- La ville, dans un champ avec autocomplétion qui propose des villes françaises.
+- L’âge, dans un champ numérique libre.
+- Le type de cuisine préféré, dans un champ de texte.
+
+Chaque modification d’un champ déclenche un enregistrement automatique. Une fois l’enregistrement confirmé, le message « Modification enregistrée » s’affiche et la nouvelle valeur reste disponible après rechargement de la page.
+
+En cas d’échec, un message indique que la modification n’a pas été enregistrée. La dernière valeur enregistrée est conservée et la saisie reste visible dans le formulaire pour permettre de la corriger ou de réessayer.
+
+#### 4.1.2. Réinitialisation du mot de passe
+
+La réinitialisation d’un mot de passe oublié est exclue du périmètre de la première version. L’inscription ne demande pas d’adresse e-mail et aucun autre moyen de récupération n’est associé au compte. Le nom d’utilisateur seul ne permet pas de vérifier que la demande provient du titulaire.
+
+Cette fonctionnalité est reportée afin de prioriser les parcours indispensables à la première livraison. En cas d’oubli du mot de passe, la récupération du compte n’est donc pas disponible dans cette version.
+
+#### 4.1.3. Suppression du compte
+
+La suppression d’un compte en libre-service est hors périmètre. Aucun parcours n’est prévu dans l’interface Angular et aucune opération de suppression n’est exposée dans l’API destinée aux utilisateurs.
+
+La suppression d’un compte reste réservée aux administrateurs habilités, depuis l’interface d’administration de Django.
+
+### 4.2. Catalogue des ingrédients — J1
+
+#### 4.2.1. Format du fichier d'import
+
+Le catalogue d’ingrédients de référence est alimenté par un classeur Excel (`.xlsx`) préparé à partir de la [table CIQUAL de l’Anses](https://doi.org/10.57745/RDMHWY). Ce classeur se distingue du fichier source par ses en-têtes. Il contient une feuille nommée `Ingredients`, avec une ligne d’en-têtes suivie d’une ligne par ingrédient. L’ordre des colonnes est libre.
+
+**Colonnes obligatoires**
+
+| En-tête | Contenu | Valeur par ingrédient |
+|---|---|---|
+| `code_ciqual` | Code de l’aliment dans CIQUAL, conservé comme texte pour préserver les éventuels zéros initiaux | Obligatoire |
+| `designation_fr` | Nom de l’aliment en français | Obligatoire |
+| `groupe_alimentaire` | Groupe alimentaire utilisé pour classer l’ingrédient | Obligatoire |
+| `energie_kcal_100g` | Énergie en kcal pour 100 g | Peut être inconnue |
+| `proteines_g_100g` | Protéines en g pour 100 g | Peut être inconnue |
+| `glucides_g_100g` | Glucides en g pour 100 g | Peut être inconnue |
+| `lipides_g_100g` | Lipides en g pour 100 g | Peut être inconnue |
+
+Les quatre colonnes nutritionnelles doivent être présentes même lorsque certaines valeurs sont inconnues. Une valeur inconnue n’est pas assimilée à zéro (voir § 4.3.3).
+
+**Colonnes facultatives**
+
+Aucune autre colonne n’est lue au jalon 1. Les colonnes supplémentaires peuvent être conservées dans le classeur, mais leurs données ne sont pas importées.
+
+**Déclenchement de l’import**
+
+Au jalon 1, l’import manuel est prévu depuis l’interface d’administration de Django ([ING-01](https://trello.com/c/jR0Q6EKr)). Un administrateur habilité sélectionne le classeur et renseigne la version ou la date de publication des données CIQUAL avant de lancer l’import. Aucune commande d’import dédiée n’est prévue dans ce parcours.
+
+#### 4.2.2. Validation, lignes invalides et doublons
+
+- **Classeur.** L’import est refusé si le fichier est illisible, si la feuille `Ingredients` ou une colonne obligatoire manque, si un en-tête obligatoire est répété ou si le classeur ne contient aucune donnée. Les lignes vides sont ignorées.
+- **Lignes invalides.** Une ligne est invalide si le code CIQUAL, le nom ou le groupe manque, ou si une valeur nutritionnelle est négative ou non reconnue (voir § 4.3.3). Le rapport indique la ligne Excel, la colonne et le motif de l’erreur.
+- **Doublons.** Les lignes sont comparées par code CIQUAL, après retrait des espaces autour du code. Si leurs données sont identiques, une seule ligne est importée et le doublon est signalé. Si elles diffèrent, l’import est bloqué et les lignes en conflit sont signalées.
+- **Enregistrement.** Le classeur est vérifié avant toute modification. Si une erreur bloque l’import, le catalogue reste intact. Sinon, toutes les modifications sont enregistrées ensemble et le rapport récapitule le résultat.
+
+
+#### 4.2.3. Mise à jour et ingrédients absents
+
+- **Code CIQUAL.** Un nouveau code crée un ingrédient. Un code existant met à jour l’ingrédient sans changer son identifiant, sa photo ni ses liens avec les recettes. Si l’ingrédient était désactivé, il est réactivé.
+- **Import partiel, par défaut.** Les ingrédients absents du fichier restent inchangés.
+- **Import complet, sur confirmation.** Ce mode est réservé à un fichier contenant l’intégralité du catalogue CIQUAL. Avant confirmation, l’application indique combien d’ingrédients CIQUAL absents du fichier seront désactivés.
+- **Ingrédients désactivés.** Ils ne sont pas supprimés. Ils restent visibles dans les recettes qui les utilisent, avec leurs dernières valeurs nutritionnelles, mais ne peuvent plus être sélectionnés pour de nouvelles lignes.
+
+#### 4.2.4. Consultation et gestion des ingrédients
+
+### 4.3. Calcul nutritionnel — J3
+
+#### 4.3.1. Unités autorisées dans la première version
+
+- Chaque ingrédient est saisi avec une quantité décimale strictement positive, en grammes (`g`) ou en kilogrammes (`kg`). Le calcul utilise les grammes (`1 kg = 1 000 g`).
+- Les mesures en volume (millilitres, cuillères) et les quantités à la pièce ne sont pas prises en charge dans la première version.
+
+#### 4.3.2. Calcul et arrondis
+
+- **Par ingrédient.** Calculer séparément l’énergie (kcal), les protéines, les glucides et les lipides (g). Pour chaque valeur, appliquer `masse en g × valeur CIQUAL pour 100 g ÷ 100`.
+- **Par recette et par portion.** Additionner les contributions des ingrédients, puis diviser le total non arrondi par le nombre de portions.
+- **À l’affichage.** Utiliser un calcul décimal sans arrondi intermédiaire. Arrondir séparément le total et la valeur par portion à la kcal entière et au dixième de gramme pour les macronutriments. À mi-chemin, arrondir vers le haut. Ainsi, `0,50 kcal` pour deux portions s’affiche comme `1 kcal` au total et `0 kcal` par portion.
+- **Après un import CIQUAL validé.** Les calculs des recettes concernées utilisent les nouvelles valeurs.
+
+#### 4.3.3. Valeurs CIQUAL manquantes
+
+- Une cellule vide, la mention « traces » ou une valeur sous un seuil (par exemple `< 0,1`) est traitée comme inconnue. Un zéro explicite reste égal à zéro.
+- Si une valeur manque pour au moins un ingrédient, afficher « Non disponible » pour cette valeur, au total et par portion. Les autres valeurs restent calculables si leurs données sont complètes. La recette peut être enregistrée.
+- Si un filtre nutritionnel du jalon 4 est utilisé, les recettes dont la valeur filtrée est inconnue sont exclues des résultats.
+
+### 4.4. Recherche et consultation des recettes
+
+La consultation des recettes personnelles est disponible dès le jalon 1. La recherche multicritère et le filtrage sont des améliorations facultatives du jalon 4 ([REC-03](https://trello.com/c/4LzoaJgh)). La recherche porte sur les recettes personnelles de l’utilisateur connecté. Le catalogue public et les favoris ne font pas partie de ce périmètre.
+
+<a name="441-critères-disponibles-au-lot-1"></a>
+
+#### 4.4.1. Critères disponibles au jalon 4
+
+- **Titre.** Rechercher un titre complet ou partiel, sans distinction de casse ni d’accents.
+- **Catégorie et ingrédients.** Sélectionner une catégorie parmi celles disponibles et un ou plusieurs ingrédients du catalogue.
+- **Temps de préparation.** Fixer une durée maximale en minutes, hors cuisson.
+- **Nutrition par portion.** Fixer un minimum, un maximum ou les deux pour l’énergie (kcal), les protéines, les glucides ou les lipides (g).
+
+#### 4.4.2. Combinaison des critères
+
+- Le serveur ne renvoie que les recettes qui satisfont tous les critères renseignés et contiennent tous les ingrédients sélectionnés. Les champs laissés vides n’ajoutent aucun filtre.
+- Les bornes de durée et de nutrition sont inclusives. Les filtres nutritionnels utilisent les valeurs avant arrondi et excluent les recettes dont la valeur filtrée est inconnue (§ 4.3.3).
+- Sans filtre actif, la liste affiche les recettes personnelles. Si aucune recette ne correspond, un message l’indique et propose de réinitialiser les critères.
+
+#### 4.4.3. Tri et présentation des résultats
+
+- **Tri.** Afficher les titres de A à Z par défaut, sans distinction de casse ni d’accents. Proposer aussi un tri croissant par temps de préparation ou par énergie par portion. Pour le tri par énergie, utiliser les valeurs avant arrondi et placer les valeurs inconnues à la fin.
+- **Égalités et pagination.** En cas d’égalité, départager les recettes par titre, puis par identifiant croissant. Conserver les critères et le tri lors d’un changement de page.
+- **Résultats.** Présenter chaque recette avec son titre, son temps de préparation et ses valeurs nutritionnelles par portion. Chaque résultat donne accès à la fiche de la recette.
+
+### 4.5. Gestion des recettes personnelles — J1
+
+Au J1, l’utilisateur connecté peut créer, consulter, modifier et supprimer ses propres recettes ([REC-01](https://trello.com/c/EzTIEg2K)). Il enregistre le nombre de portions prévu par la recette. Le recalcul automatique des quantités pour un autre nombre de portions relève du J4 facultatif (§ 4.5.6).
+
+#### 4.5.1. Propriétés d'une recette
+
+- **Informations obligatoires.** Un titre, une catégorie parmi celles proposées, un temps de préparation en minutes entières (zéro accepté) et un nombre entier de portions strictement positif.
+- **Ingrédients et étapes.** Au moins un ingrédient du catalogue, avec une quantité positive en `g` ou en `kg` pour l’ensemble de la recette, et au moins une étape contenant une instruction. Les étapes sont ordonnées.
+- **Informations facultatives.** Une description, un temps de cuisson en minutes entières (zéro accepté) et un pays d’origine.
+- **Données attribuées par le système.** Un identifiant unique et le compte propriétaire. Les valeurs nutritionnelles sont calculées au J3 selon le § 4.3.
+
+#### 4.5.2. Actions dans « Mes recettes »
+
+- **Créer et consulter.** L’utilisateur saisit une recette, l’enregistre et accède à sa fiche. Il retrouve ses recettes dans « Mes recettes ».
+- **Modifier.** Le formulaire reprend les données enregistrées. L’utilisateur peut les corriger, ajouter ou retirer des ingrédients et réordonner les étapes.
+- **Supprimer.** L’application demande une confirmation avant de retirer la recette.
+
+#### 4.5.3. Règles de gestion
+
+- Dans « Mes recettes », seul le propriétaire peut consulter, modifier ou supprimer sa recette, y compris par accès direct à la fiche. L’administration des recettes relève du § 4.7.1.
+- Le serveur vérifie les données avant l’enregistrement. En cas d’erreur, le formulaire conserve la saisie et indique les champs à corriger. Une modification refusée laisse la recette enregistrée intacte.
+- Un ingrédient désactivé peut rester sur une ligne existante, mais il ne peut pas être ajouté à une nouvelle ligne (§ 4.2.3).
+
+#### 4.5.4. Affichage de la fiche recette
+
+- Afficher le titre, la catégorie, le temps de préparation, le nombre de portions, les ingrédients avec leurs quantités et unités, puis les étapes dans l’ordre. Afficher les informations facultatives lorsqu’elles sont renseignées.
+- Le propriétaire accède aux actions de modification et de suppression depuis la fiche. Au J3, la fiche affiche aussi les valeurs nutritionnelles pour la recette entière et par portion (§ 4.3).
+
+#### 4.5.5. Effets de la suppression d’une recette
+
+- Après confirmation, la recette disparaît de « Mes recettes » et sa fiche n’est plus accessible par son lien direct.
+- La suppression n’affecte ni les ingrédients du catalogue ni les autres recettes qui les utilisent.
+
+#### 4.5.6. Adaptation des portions — J4 facultatif
+
+- **Sélecteur.** La fiche affiche d’abord le nombre de portions enregistré. L’utilisateur peut choisir un autre entier strictement positif ou revenir au nombre d’origine. Une saisie invalide affiche un message et conserve le dernier résultat valide.
+- **Recalcul.** Repartir des quantités enregistrées à chaque changement et conserver leurs unités. Appliquer `quantité adaptée = quantité d’origine × portions choisies ÷ portions d’origine`. Par exemple, `300 g` pour `4` portions donnent `450 g` pour `6` portions.
+- **Nutrition.** Adapter le total dans la même proportion, sans changer les valeurs par portion ni les mentions « Non disponible ». Appliquer les règles d’arrondi du § 4.3.2 à l’affichage.
+- **Effet temporaire.** Le changement ne modifie ni la recette enregistrée, ni les étapes, ni les durées. Ce parcours ne dépend pas du garde-manger ([POR-01](https://trello.com/c/vr4VKdFs)).
+
+### 4.6. Numérisation des recettes manuscrites — J2
+
+#### 4.6.1. Import d’une recette manuscrite
+
+- L’utilisateur connecté téléverse une image de sa recette manuscrite au format **JPG ou PNG**. Les PDF, les URL et les recettes imprimées ne sont pas pris en charge.
+- Avant de lancer l’import, il peut renseigner les informations obligatoires qui ne figurent pas sur le manuscrit, par exemple la catégorie ou le nombre de portions.
+- L’interface indique avant le lancement de l’import que l’image sera transmise à OpenAI pour la transcription et l’extraction des données de la recette.
+- Si le fichier est refusé ou si le téléversement échoue, l’application indique le motif et permet de réessayer.
+
+#### 4.6.2. Transcription du manuscrit
+
+- Django transmet l’image à l’API Responses d’OpenAI. Le modèle GPT-6.2 Sol reçoit pour consigne de transcrire le texte visible et de signaler les éléments illisibles sans inventer de mots ni de quantités.
+- Si un passage illisible empêche de poursuivre ou si l’API ne renvoie pas de résultat exploitable, l’import s’arrête sans enregistrer de recette. L’application indique le motif et permet à l’utilisateur de réessayer, de choisir une autre image ou de saisir la recette manuellement.
+
+#### 4.6.3. Structuration et enregistrement de la recette
+
+- L’API renvoie les ingrédients, les quantités, les unités et les étapes ordonnées dans un format JSON structuré. Django complète si nécessaire les données avec les informations fournies au lancement de l’import, associe les ingrédients au catalogue et applique les mêmes règles de validation que pour une recette saisie à la main (§ 4.5).
+- Si une donnée obligatoire manque, si un ingrédient ne peut pas être associé au catalogue ou si une unité n’est pas acceptée, l’application indique le blocage et n’enregistre pas la recette.
+- Si la recette est valide, l’application l’enregistre directement dans **« Mes recettes »** et ouvre sa fiche. Il n’y a pas d’écran de relecture avant l’enregistrement. La recette peut être modifiée ensuite.
+
+### 4.7. Administration
+
+Les opérations d’administration passent par Django Admin et sont réservées aux comptes habilités pour chaque opération (§ 10.1). Au J1, l’administration du catalogue et l’import CIQUAL sont traités au § 4.2.
+
+#### 4.7.1. Administration des recettes — J3
+
+- Un administrateur habilité peut consulter, modifier et supprimer les recettes enregistrées ([ADM-01](https://trello.com/c/aN6DmLnl)).
+- Les modifications respectent les règles de saisie du § 4.5. Une suppression demande une confirmation. Un compte non habilité ne peut pas accéder à ces opérations.
+
+#### 4.7.2. Administration des utilisateurs et des catégories de recettes — J4 facultatif
+
+- **Utilisateurs.** Consulter les comptes et gérer leurs droits selon la matrice du § 10.1. La suppression d’un compte reste réservée aux administrateurs habilités, sans parcours en libre-service (§ 4.1.3). [ADM-02](https://trello.com/c/HfSxaUxP)
+- **Catégories.** Ajouter ou renommer une catégorie et retirer celles qu’aucune recette n’utilise. Une catégorie encore utilisée ne peut pas être retirée. [ADM-03](https://trello.com/c/q3XwoxCl)
+
+### 4.8. Suggestions de recettes — J4 facultatif
+
+L’application propose à l’utilisateur connecté des recettes de son répertoire à partir des ingrédients qu’il indique. Ce parcours ne dépend ni du garde-manger ni de l’adaptation des portions. [GAR-02](https://trello.com/c/j3db4AM3)
+
+#### 4.8.1. Saisie des ingrédients disponibles, sans garde-manger
+
+- Sélectionner les ingrédients dans le catalogue. Si la quantité disponible est connue, la renseigner en `g` ou en `kg`.
+- La sélection sert uniquement à la recherche en cours et ne crée pas de stock. Si aucun ingrédient n’est sélectionné, inviter l’utilisateur à en ajouter.
+
+#### 4.8.2. Comparaison avec les ingrédients des recettes
+
+- Comparer les ingrédients par leur identifiant. Si un ingrédient apparaît sur plusieurs lignes, additionner les quantités requises en grammes, pour le nombre de portions enregistré dans la recette.
+- Un ingrédient non sélectionné est considéré comme manquant. Si la quantité disponible est inférieure au besoin, calculer la différence. Si la quantité est inconnue ou non comparable, la signaler comme « Quantité à vérifier ».
+
+#### 4.8.3. Affichage des suggestions et des ingrédients manquants
+
+- Afficher d’abord les recettes dont tous les besoins sont couverts. Afficher ensuite celles qui partagent au moins un ingrédient avec la sélection et demandent un complément ou une vérification.
+- Indiquer les ingrédients manquants, la quantité à compléter lorsqu’elle peut être calculée et les quantités à vérifier. Chaque suggestion donne accès à la fiche de la recette.
+- Si aucune recette ne correspond aux ingrédients indiqués, afficher un message et laisser l’utilisateur modifier sa sélection.
+
+## 5. Arborescence du site
+
+Le site distingue les pages accessibles sans compte, l’espace personnel après connexion et l’administration réservée aux comptes habilités.
+
+```text
+Site
+├── Accès sans compte
+│   ├── Accueil
+│   ├── S’inscrire — J1
+│   └── Se connecter — J1
+│
+├── Espace personnel — après connexion
+│   ├── Mes recettes — J1
+│   │   ├── Liste des recettes (recherche et filtres au J4 facultatif)
+│   │   ├── Créer une recette
+│   │   ├── Fiche recette (nutrition au J3, adaptation des portions au J4 facultatif)
+│   │   ├── Modifier une recette
+│   │   └── Importer une recette manuscrite — J2
+│   ├── Catalogue des ingrédients — J1
+│   │   ├── Liste des ingrédients
+│   │   └── Fiche ingrédient
+│   └── Suggestions de recettes — J4 facultatif
+│
+└── Administration Django — accès réservé
+    ├── Catalogue de référence et import CIQUAL — J1
+    ├── Administration des recettes — J3
+    └── Gestion complémentaire des comptes et des catégories — J4 facultatif
+```
+
+- **Menu du compte.** L’action « Se déconnecter » est disponible dès le J1. Le lien « Profil » est ajouté si le J4 est engagé.
+- **Fiche recette.** La suppression se fait depuis la fiche, après confirmation. Les valeurs nutritionnelles s’ajoutent à la fiche au J3, sans entrée distincte dans le menu.
+
+## 6. Architecture technique
+
+### 6.1. Technologies retenues
+
+| Composant | Choix technique |
+|---|---|
+| Interface utilisateur | Angular et TypeScript, avec Angular Router pour la navigation. |
+| Serveur applicatif et API | Python et Django 5.2. Django REST Framework (DRF) expose à Angular une API REST au format JSON. |
+| Base de données relationnelle | PostgreSQL, accessible par Django via Psycopg 3. Il conserve les comptes, le catalogue des ingrédients et les recettes validées. La configuration de développement est préparée avec Docker Compose dans la branche `chore/configure-postgresql`. |
+| Base de données documentaire — J2 | MongoDB, accessible depuis Django via PyMongo, pour conserver et consulter le journal des tentatives de transcription OpenAI. |
+| Authentification | Sessions Django par cookie et protection CSRF des requêtes d’écriture. |
+| Administration | Django Admin pour les opérations réservées aux comptes habilités, dont l’import du catalogue CIQUAL. |
+| Import du catalogue CIQUAL — J1 | `openpyxl` pour lire le classeur `.xlsx`. Les données sont validées par Django avant leur enregistrement. |
+| Numérisation des recettes manuscrites — J2 | GPT-6.2 Sol (`gpt-6.2-sol`) via l’API Responses d’OpenAI. Le modèle analyse l’image JPG ou PNG et renvoie les données extraites selon un schéma JSON défini par l’application. [Documentation du modèle](https://developers.openai.com/api/docs/models/gpt-6.2-sol) |
+
+Django appelle l’API OpenAI depuis le serveur. La clé API est fournie par l’environnement du serveur. Elle n’est ni exposée au navigateur ni enregistrée dans le dépôt Git. Le modèle produit les données extraites. Django les rapproche du catalogue, applique les règles métier et n’enregistre dans PostgreSQL que les recettes validées (§ 4.6).
+
+### 6.2. Architecture applicative
+
+**Interface et API.** Angular gère la navigation, les formulaires et l’affichage des résultats et des erreurs. Il communique avec l’API Django REST Framework sous `/api/`, sur la même origine que l’interface. Django Admin est accessible sous `/admin/`. Le navigateur ne communique directement ni avec les bases de données ni avec OpenAI.
+
+**Validation et droits d’accès.** Django valide les données et contrôle les droits côté serveur. Dans « Mes recettes », il limite les consultations et les modifications aux recettes de l’utilisateur connecté, y compris lors d’un accès direct à une fiche. Les opérations d’administration sont réservées aux comptes habilités (§ 10.1).
+
+**J1 — Catalogue et recettes.** PostgreSQL conserve les comptes, le catalogue des ingrédients et les recettes. L’import CIQUAL est déclenché depuis Django Admin. Le serveur vérifie le classeur avant toute écriture et applique les mises à jour dans une seule transaction. Si l’import échoue, le catalogue reste inchangé.
+
+**J2 — Numérisation et journal des tentatives.** Après avoir accepté une image JPG ou PNG, Django crée un document de tentative dans MongoDB. Un module Python côté serveur envoie l’image à GPT-6.2 Sol via l’API Responses d’OpenAI. Django met à jour le document avec la date, le compte à l’origine de l’import, le modèle, la version du schéma et l’identifiant de réponse OpenAI lorsqu’il est disponible. Le journal conserve les données extraites **avant toute transformation**, ainsi que le résultat de la validation ou le motif de l’échec.
+
+Django rapproche ensuite les ingrédients du catalogue et applique les mêmes règles que pour une recette saisie à la main. Si la recette est valide, il l’enregistre dans **PostgreSQL** avec l’identifiant de la tentative, puis ouvre sa fiche. En cas de refus, la trace reste dans **MongoDB**, mais aucune recette partielle n’est créée. PostgreSQL reste la référence pour savoir si la recette a été enregistrée. Si le journal ne peut pas être écrit, l’import s’arrête et la saisie manuelle reste disponible.
+
+Le journal est consultable uniquement par les comptes habilités. Il ne conserve ni l’image d’origine ni la réponse API complète. Sa durée de conservation et les modalités de purge lors de la suppression d’une recette ou d’un compte restent à préciser.
+
+**J3 — Calcul nutritionnel.** Django calcule les valeurs pour la recette entière et par portion à partir des quantités enregistrées et des données CIQUAL courantes. Les résultats arrondis ne sont pas stockés. Une mise à jour du catalogue est ainsi prise en compte dès la consultation suivante (§ 4.3).
+
+### 6.3. Modèle de données prévisionnel
+
+## 7. Identité graphique et ergonomie
 
 ## 8. Hébergement et déploiement
 
 ### 8.1. Stratégie d'hébergement
 
-Dans un premier temps, l'application Cooking Assistant sera hébergée sur un **serveur privé**, afin de disposer d'un environnement de déploiement maîtrisé et de limiter les coûts d'exploitation.
-
-À moyen ou long terme, une migration vers une infrastructure cloud, notamment **Amazon Web Services (AWS)** avec une instance **EC2**, pourra être envisagée afin d'améliorer les capacités d'hébergement, la disponibilité et l'évolutivité de l'application.
-
-Cette migration dépendra notamment de l'augmentation du nombre d'utilisateurs, du volume de données et des besoins en ressources matérielles.
-
-
 ### 8.2. Environnement technique
-
-L'application sera déployée  sur un serveur Linux Ubuntu Server.
-
-L'environnement d'hébergement comprendra :
-
-- **Docker et Docker Compose** pour la conteneurisation et l'orchestration des services.    
-- **Gunicorn** comme serveur d'application WSGI pour Django.    
-- **Caddy** comme reverse proxy pour la gestion des requêtes HTTP/HTTPS et la distribution des fichiers statiques.    
-- **SQLite** pour la phase initiale, avec une migration possible vers PostgreSQL pour un usage multiutilisateur plus important.    
-- Un espace de stockage persistant pour les fichiers médias, notamment les photographies des recettes et des ingrédients.    
-
-La configuration des différents services devra permettre leur mise à jour et leur redémarrage indépendamment lorsque cela est possible.
 
 ### 8.3. Sécurité
 
-L'hébergement devra respecter les bonnes pratiques de sécurité :
-
-- Mise en place d'un certificat TLS pour sécuriser les communications HTTPS.    
-- Configuration du pare-feu afin de limiter les ports accessibles.    
-- Accès administratif au serveur par SSH avec authentification par clé.    
-- Stockage des informations sensibles (clés d'API, mots de passe, secrets Django) dans des variables d'environnement ou un gestionnaire de secrets.    
-- Désactivation du mode DEBUG de Django en production.    
-- Mise à jour régulière du système d'exploitation et des dépendances.    
-- Restriction des accès à la base de données et aux services internes.    
-- Sauvegardes régulières de la base de données et des fichiers médias.
 ### 8.4. Déploiement et maintenance
 
-Le code source sera versionné avec Git.
+#### 8.4.1. Périmètre livré et déclenchement
 
-Le déploiement de l'application reposera sur des conteneurs Docker afin de garantir la reproductibilité de l'environnement entre le développement et la production.
+#### 8.4.2. Contrôles obligatoires du pipeline
 
-Une procédure de déploiement documentée devra permettre :
+#### 8.4.3. Construction et publication des images
 
-1. La récupération de la version souhaitée du code source.    
-2. La construction ou la récupération des images Docker.    
-3. La configuration des variables d'environnement.    
-4. L'exécution des migrations de la base de données.    
-5. La collecte des fichiers statiques Django.    
-6. Le démarrage ou la mise à jour des services.    
-7. La vérification du bon fonctionnement de l'application.    
+#### 8.4.4. Rapports et traçabilité
 
-Cette automatisation de déploiement s'implémentera grâce aux actions GitHub
-À terme, une chaîne d'intégration et de déploiement continus (CI/CD) pourra automatiser les tests, la construction des images et le déploiement.
+#### 8.4.5. Blocage et déploiement contrôlé
 
 ### 8.5. Sauvegarde et restauration
 
-Une stratégie de sauvegarde sera mise en place afin de prévenir les pertes de données.
+### 8.6. Supervision et disponibilité
 
-Elle devra couvrir :
+## 9. Exigences non fonctionnelles
 
-- La base de données.    
-- Les images et fichiers téléversés.    
-- Les fichiers de configuration nécessaires à la restauration, à l'exclusion des secrets non chiffrés.  
+### 9.1. Performance
 
-Les sauvegardes devront être conservées sur un support distinct du serveur principal.
-Une procédure de restauration sera documentée et testée périodiquement.
+### 9.2. Accessibilité
 
-### 8.6. Évolutivité et migration vers AWS
+### 9.3. Compatibilité mobile et tailles d'écran
 
-L'architecture devra faciliter une éventuelle migration vers AWS.
+### 9.4. Autres exigences
 
-Cette évolution pourra comprendre :
+## 10. Sécurité et conformité
 
-- **Amazon EC2** pour l'hébergement de l'application Django conteneurisée.    
-- **Amazon RDS** pour l'hébergement d'une base PostgreSQL managée.
-- **Amazon S3** pour le stockage des images et fichiers médias.    
-- **Amazon CloudWatch** pour la centralisation des journaux et la supervision.    
+### 10.1. Matrice des droits
 
-La migration devra être réalisable avec un minimum de modifications du code applicatif, notamment grâce à la conteneurisation et à la séparation entre configuration, données et logique métier.
-### 8.7. Supervision et disponibilité
+### 10.2. Refus et validation des entrées
 
-Des mécanismes de supervision comme le logiciel Grafana devront permettre de vérifier le bon fonctionnement de l'application.
+### 10.3. Tests négatifs de sécurité
 
-Les principaux éléments surveillés seront :
+## 11. Tests et recette fonctionnelle
 
-- La disponibilité du site.    
-- L'utilisation du processeur et de la mémoire.    
-- L'espace disque disponible.    
-- Les erreurs applicatives Django.    
-- L'état des conteneurs Docker.    
-- Le bon déroulement des sauvegardes.    
+### 11.1. Traçabilité des exigences et des tests
 
-En cas d'incident, les journaux techniques devront permettre d'identifier la cause du dysfonctionnement et de faciliter sa résolution.
+### 11.2. Niveaux de tests et fréquence
 
+### 11.3. Jeux de données
 
-## **9. Exigences non fonctionnelles**
+### 11.4. Environnement et reproductibilité
 
-### **9.1. Performance**
+### 11.5. Conditions de validation
 
-- Mesurer l'accueil, les résultats d'une recherche avec filtres, la fiche d'une recette publique avec photo et le formulaire de modification d'une recette. Utiliser une instance de recette sous Docker avec les réglages de production, hors trafic de test concurrent, et un jeu de données fixe comprenant au moins 1 000 recettes, le catalogue CIQUAL importé et des photos représentatives.
-- Exécuter cinq audits Lighthouse par page en mode navigation avec le profil mobile simulé, sur la même machine, avec les mêmes versions de Chrome et Lighthouse et sans extension. Vider le cache du navigateur avant chaque mesure et conserver la session nécessaire à l'accès au formulaire. Consigner les versions, les paramètres de simulation, les URL et le jeu de données utilisés.
-- Sur chaque page, la médiane des cinq mesures doit satisfaire chacun des seuils suivants. Score de performance Lighthouse d'au moins 90 sur 100, LCP (affichage du plus grand élément visible) de 2,5 s maximum, CLS (décalages de mise en page) de 0,10 maximum et TBT (temps de blocage total) de 200 ms maximum. [Indicateurs et score Lighthouse](https://developer.chrome.com/docs/lighthouse/performance/performance-scoring)
+### 11.6. Suivi des anomalies
 
-### **9.2. Accessibilité**
+### 11.7. Scénarios de recette
 
-- Les pages et parcours utilisateur du lot 1 respectent les critères applicables de niveau A et AA des [WCAG 2.2](https://www.w3.org/TR/WCAG22/). La recette couvre l'inscription, la connexion, la réinitialisation du mot de passe, la recherche, la fiche recette ainsi que la création, la modification et la suppression d'une recette. Elle inclut les états d'erreur des formulaires et les confirmations.
-- Vérifier un contraste d'au moins 4,5:1 pour le texte courant et 3:1 pour le grand texte, ainsi qu'un contraste d'au moins 3:1 pour les éléments visuels nécessaires à l'identification des commandes et de leurs états, lorsque ces critères s'appliquent. Les cibles interactives respectent le minimum de 24 × 24 pixels CSS ou les conditions d'espacement et exceptions prévues par les WCAG 2.2.
-- Réaliser un audit automatisé avec axe-core sur chaque page testée, puis vérifier manuellement les parcours au clavier seul et avec NVDA sur Firefox et VoiceOver sur Safari iOS. Vérifier que le focus est visible, suit un ordre logique et ne reste pas bloqué, et que les libellés, erreurs et confirmations sont annoncés. Vérifier aussi qu'un agrandissement du texte à 200 % ne masque ni contenu ni commande.
-- La recette est validée si aucun écart aux critères A et AA applicables n'est relevé lors des contrôles automatisés et manuels. Le rapport indique les pages, les états et les versions des outils testés.
+## 12. Livrables attendus
 
-### **9.3. Compatibilité mobile et tailles d'écran**
+## 13. Risques et contraintes
 
-- Vérifier les mises en page à 320, 360, 390, 768, 1 440 et 3 840 pixels CSS de large, à l'aide d'une fenêtre redimensionnée ou de l'émulation. À chaque largeur, les pages doivent rester utilisables sans défilement horizontal de la page, texte tronqué ni chevauchement bloquant une action.
-- Sur au moins un smartphone Android avec Chrome et un iPhone avec Safari, tester en portrait et en paysage avec les versions stables disponibles au moment de la recette. Consigner les modèles et les versions du système et du navigateur.
-- Sur chaque appareil, vérifier au toucher la navigation, la connexion, l'application des filtres, la consultation d'une fiche et la création ou la modification d'une recette avec photo. Vérifier que les champs, erreurs et actions de validation restent accessibles lorsque le clavier virtuel est ouvert. Tous les parcours testés doivent pouvoir être terminés sur les deux appareils.
+## 14. Critères d'acceptation du projet
 
-### **9.4. Autres exigences**
+## Annexe — Évolutions hors jalons
 
-- Protection CSRF, validation serveur et contrôle des autorisations
-- Transactions atomiques pour les imports critiques
-- Gestion des erreurs et messages explicites
-- Séparation entre vues, modèles et services métier
-- Tests automatisés des règles métier essentielles
-- Protection des données personnelles et contrôle de visibilité
+### Garde-manger personnel
 
-## **10. Sécurité et conformité**
+### Visibilité et photos des recettes
 
-L'application devra appliquer les principes suivants :
+### Favoris
 
-- Stockage sécurisé des mots de passe via Django.    
-- Contrôle d'accès aux recettes privées.    
-- Protection contre les attaques CSRF et les injections.    
-- Validation systématique des données reçues.    
-- Vérification des fichiers téléchargés (taille, type, contenu).    
-- Protection des clés d'API dans des variables d'environnement.    
-- Respect des droits d'utilisation des recettes et photographies importées.    
-- Gestion des données personnelles conformément aux obligations applicables du RGPD.    
-- Sauvegarde et restauration de la base de données.    
+### Conversions complémentaires
 
-## **11. Tests et recette fonctionnelle**
-
-Les tests devront couvrir les principales fonctionnalités ainsi que les cas d'erreur.
-
-| Scénario                                                    | Résultat attendu                                            |
-| ----------------------------------------------------------- | ----------------------------------------------------------- |
-| Un utilisateur s'inscrit puis confirme son adresse e-mail | Le compte est activé et l'utilisateur peut se connecter |
-| Un utilisateur demande une réinitialisation pour une adresse inconnue | Le même message s'affiche que pour un compte actif, sans envoi d'e-mail |
-| Un utilisateur change son mot de passe depuis le lien reçu | Le lien cesse de fonctionner, les sessions ouvertes sont invalidées et le nouveau mot de passe permet de se connecter |
-| Un utilisateur confirme la suppression de son compte avec des recettes publiques et privées | Le compte et ses recettes sont supprimés. Les fiches et photos sont inaccessibles, les favoris associés sont retirés et le garde-manger du compte est effacé |
-| Un utilisateur crée une recette                             | La recette et ses relations sont enregistrées               |
-| Le propriétaire modifie les ingrédients ou leurs quantités | Les modifications sont enregistrées et les valeurs nutritionnelles sont recalculées |
-| Un utilisateur enregistre une recette sans photo et garde la visibilité présélectionnée | La recette est privée et sa fiche affiche l'illustration par défaut |
-| Le propriétaire passe une recette publique en privé         | La recette disparaît de la recherche publique et des favoris des autres utilisateurs. La fiche et la photo sont protégées par les mêmes droits d'accès |
-| Le propriétaire rend à nouveau publique une recette privée  | La fiche et sa photo sont accessibles publiquement et la recette réapparaît dans les favoris existants |
-| Le propriétaire confirme la suppression d'une recette      | La fiche devient inaccessible, les favoris associés et la photo téléversée sont supprimés |
-| Un utilisateur connecté ajoute deux fois la même recette à ses favoris | Une seule carte apparaît dans « Mes favoris » et la fiche propose « Retirer des favoris » |
-| Un utilisateur retire son dernier favori depuis « Mes favoris » | La carte disparaît, la page affiche « Aucun favori à afficher » et la fiche propose de nouveau l'ajout |
-| Un utilisateur ajoute une de ses recettes privées à ses favoris | La recette apparaît dans son espace « Mes favoris » et reste absente du catalogue public, même avec le filtre « Mes favoris » |
-| Un utilisateur sélectionne un ingrédient CIQUAL             | L'ingrédient existant est réutilisé                         |
-| Un visiteur cherche « crepe », sélectionne la farine et les œufs, puis fixe un maximum de 20 minutes | Seules les recettes publiques dont le titre correspond, qui contiennent les deux ingrédients et qui demandent au plus 20 minutes de préparation sont affichées |
-| Un visiteur filtre les recettes à 500 kcal maximum par portion | Une recette à exactement 500 kcal est incluse. Une recette à 500,4 kcal et une recette sans valeur énergétique sont exclues |
-| Un visiteur trie les recettes par calories sans filtre nutritionnel | Les valeurs disponibles sont classées par ordre croissant, les égalités sont départagées par le titre puis l'identifiant, et les valeurs indisponibles figurent à la fin |
-| Une recette contient 200 g d'un ingrédient à 100 kcal/100 g | La contribution calculée est de 200 kcal                    |
-| Une recette contient 0,2 kg d'un ingrédient à 100 kcal/100 g | La contribution calculée est de 200 kcal |
-| Un utilisateur saisit une quantité en millilitres au lot 1 | Le formulaire refuse cette unité |
-| Deux ingrédients apportent chacun 0,25 kcal et la recette donne deux portions | L'affichage indique 1 kcal pour la recette et 0 kcal par portion, calculées à partir du total de 0,50 kcal |
-| Une recette apporte 2,5 g de protéines pour deux portions | L'affichage indique 2,5 g pour la recette et 1,3 g par portion |
-| La valeur CIQUAL des lipides manque pour un ingrédient et les autres valeurs sont complètes | La recette peut être enregistrée. Seuls les lipides sont affichés comme « Non disponible » et un filtre sur les lipides exclut la recette |
-| Tous les ingrédients ont une valeur CIQUAL de 0 g de glucides pour 100 g | La recette et chaque portion affichent 0,0 g de glucides |
-| Une mise à jour CIQUAL modifie une valeur utilisée dans une recette | Les valeurs nutritionnelles affichées reflètent la donnée mise à jour |
-| Le propriétaire enregistre un nouveau nombre de portions sans modifier les quantités d'une recette | Le total nutritionnel reste identique et les valeurs par portion sont recalculées |
-| Une fiche indique 300 g pour 4 portions et le visiteur choisit 6 portions puis 2 | La fiche affiche successivement 450 g et 150 g. Le total nutritionnel s'adapte et la recette enregistrée reste inchangée |
-| L'utilisateur a 400 g de farine en stock et la recette en demande 300 g pour 4 portions | La farine est couverte pour 4 portions. À 6 portions, le bilan indique 50 g manquants et le stock reste à 400 g |
-| L'utilisateur saisit zéro ou un nombre fractionnaire dans le sélecteur de portions | Un message indique que le nombre doit être un entier strictement positif et le dernier résultat valide reste affiché |
-| Un autre utilisateur tente de modifier une recette privée   | L'accès est refusé                                          |
-| Un fichier CIQUAL invalide est importé                      | L'import échoue sans perte de données                       |
-| Une ligne contient une valeur nutritionnelle négative et les autres lignes sont valides | Le rapport localise l'erreur et le catalogue reste intact |
-| Un code CIQUAL apparaît deux fois dans le même fichier | Un doublon identique est ignoré et signalé. Des lignes contradictoires bloquent l'import |
-| Un fichier CIQUAL valide est importé deux fois dans le même mode | Le second import ne crée aucun doublon et ne modifie pas les données déjà à jour |
-| Un ingrédient utilisé dans une recette est absent d'une mise à jour CIQUAL | En mode partiel, l'ingrédient reste inchangé. En mode complet, il est désactivé pour les nouvelles sélections et la recette conserve le lien et les dernières valeurs nutritionnelles |
-| Un code CIQUAL désactivé réapparaît dans un fichier valide | L'ingrédient est réactivé avec le même identifiant et ses valeurs sont mises à jour |
-| Une recette externe est importée deux fois                  | Aucun doublon n'est créé                                    |
-| Le garde-manger contient 0,2 kg de farine et la recette en demande 500 g | La recette apparaît parmi celles nécessitant un complément et indique 300 g de farine manquants |
-| Une recette contient deux lignes de 100 g et 150 g du même ingrédient et le garde-manger en contient 250 g | Les besoins sont additionnés et l'ingrédient est entièrement couvert |
-| Une recette contient un ingrédient absent du garde-manger et un autre présent en quantité suffisante | Le résultat indique que la quantité totale du premier ingrédient manque |
-| Une recette demande une quantité en grammes alors que le stock est indiqué en pièces sans équivalence | Le résultat affiche « Quantité à vérifier » et la recette ne figure pas parmi celles entièrement réalisables |
-| L'application est utilisée sur mobile                       | L'interface reste fonctionnelle sans débordement horizontal |
-## **12. Livrables attendus**
-
-À l'issue du projet, les livrables envisagés sont :
-
-1. Cahier des charges fonctionnel et technique validé.    
-2. Maquettes Figma.    
-3. Modèle conceptuel et logique des données.    
-4. Code source versionné sous Git.    
-5. Application Django fonctionnelle.    
-6. Scripts d'importation CIQUAL.    
-7. Tests automatisés et résultats de recette.    
-8. Configuration Docker et Docker Compose.    
-9. Documentation technique et guide d'installation.    
-10. Guide utilisateur et documentation d'administration.    
-11. Application déployée dans un environnement de démonstration.
-
-## **13. Risques et contraintes**
-
-|Risque|Impact|Mesure envisagée|
-|---|---|---|
-|Hétérogénéité des données CIQUAL|Erreurs d'importation|Normalisation, validation et tests|
-|Ingrédients difficiles à rapprocher|Calculs incomplets|Synonymes, scores de correspondance et validation humaine|
-|Conversion des unités imprécise|Erreurs nutritionnelles|Conversions spécifiques aux ingrédients|
-|Droits de réutilisation des recettes|Risque juridique|Vérification des licences et conditions des API|
-|Complexité du périmètre|Retard de livraison|Développement par lots et priorisation|
-|Performances sur un grand catalogue|Recherche lente|Indexation et pagination|
-|Dépendance aux services externes|Indisponibilité|Gestion des échecs et mécanismes de reprise|
-## **14. Critères d'acceptation du projet**
-
-Le **socle fonctionnel** pourra être considéré comme livré lorsque les conditions suivantes seront remplies :
-
-- Un utilisateur peut s'inscrire, confirmer son adresse e-mail, se connecter, réinitialiser son mot de passe et supprimer son compte.
-- Le catalogue CIQUAL français est consultable et recherchable.    
-- Un utilisateur peut créer une recette à partir d'ingrédients existants, puis la modifier, changer sa visibilité ou la supprimer.
-- Les quantités et étapes sont correctement enregistrées.    
-- Les calories et macronutriments sont calculés correctement.    
-- Les recettes privées sont protégées.    
-- Les recettes publiques sont consultables.    
-- L'administration permet de gérer les données essentielles.    
-- Les tests critiques sont exécutés avec succès.    
-- L'application fonctionne dans un environnement Docker documenté.    
-- Les seuils de performance et les contrôles d'accessibilité et de compatibilité mobile des sections 9.1 à 9.3 sont validés et documentés dans le rapport de recette.
+### Étude de la migration vers AWS
