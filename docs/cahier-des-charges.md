@@ -679,15 +679,30 @@ Site
 |---|---|
 | Interface utilisateur | Angular et TypeScript, avec Angular Router pour la navigation. |
 | Serveur applicatif et API | Python et Django 5.2. Django REST Framework (DRF) expose à Angular une API REST au format JSON. |
-| Base de données | PostgreSQL, accessible par Django via Psycopg 3. La configuration de développement est préparée avec Docker Compose dans la branche `chore/configure-postgresql`. |
+| Base de données relationnelle | PostgreSQL, accessible par Django via Psycopg 3. Il conserve les comptes, le catalogue des ingrédients et les recettes validées. La configuration de développement est préparée avec Docker Compose dans la branche `chore/configure-postgresql`. |
+| Base de données documentaire — J2 | MongoDB, accessible depuis Django via PyMongo, pour conserver et consulter le journal des tentatives de transcription OpenAI. |
 | Authentification | Sessions Django par cookie et protection CSRF des requêtes d’écriture. |
 | Administration | Django Admin pour les opérations réservées aux comptes habilités, dont l’import du catalogue CIQUAL. |
 | Import du catalogue CIQUAL — J1 | `openpyxl` pour lire le classeur `.xlsx`. Les données sont validées par Django avant leur enregistrement. |
 | Numérisation des recettes manuscrites — J2 | GPT-6.2 Sol (`gpt-6.2-sol`) via l’API Responses d’OpenAI. Le modèle analyse l’image JPG ou PNG et renvoie les données extraites selon un schéma JSON défini par l’application. [Documentation du modèle](https://developers.openai.com/api/docs/models/gpt-6.2-sol) |
 
-Django appelle l’API OpenAI depuis le serveur. La clé API est fournie par l’environnement du serveur. Elle n’est ni exposée au navigateur ni enregistrée dans le dépôt Git. Le modèle produit les données extraites. La validation métier, le rapprochement avec le catalogue et l’enregistrement restent sous la responsabilité de Django (§ 4.6).
+Django appelle l’API OpenAI depuis le serveur. La clé API est fournie par l’environnement du serveur. Elle n’est ni exposée au navigateur ni enregistrée dans le dépôt Git. Le modèle produit les données extraites. Django les rapproche du catalogue, applique les règles métier et n’enregistre dans PostgreSQL que les recettes validées (§ 4.6).
 
 ### 6.2. Architecture applicative
+
+**Interface et API.** Angular gère la navigation, les formulaires et l’affichage des résultats et des erreurs. Il communique avec l’API Django REST Framework sous `/api/`, sur la même origine que l’interface. Django Admin est accessible sous `/admin/`. Le navigateur ne communique directement ni avec les bases de données ni avec OpenAI.
+
+**Validation et droits d’accès.** Django valide les données et contrôle les droits côté serveur. Dans « Mes recettes », il limite les consultations et les modifications aux recettes de l’utilisateur connecté, y compris lors d’un accès direct à une fiche. Les opérations d’administration sont réservées aux comptes habilités (§ 10.1).
+
+**J1 — Catalogue et recettes.** PostgreSQL conserve les comptes, le catalogue des ingrédients et les recettes. L’import CIQUAL est déclenché depuis Django Admin. Le serveur vérifie le classeur avant toute écriture et applique les mises à jour dans une seule transaction. Si l’import échoue, le catalogue reste inchangé.
+
+**J2 — Numérisation et journal des tentatives.** Après avoir accepté une image JPG ou PNG, Django crée un document de tentative dans MongoDB. Un module Python côté serveur envoie l’image à GPT-6.2 Sol via l’API Responses d’OpenAI. Django met à jour le document avec la date, le compte à l’origine de l’import, le modèle, la version du schéma et l’identifiant de réponse OpenAI lorsqu’il est disponible. Le journal conserve les données extraites **avant toute transformation**, ainsi que le résultat de la validation ou le motif de l’échec.
+
+Django rapproche ensuite les ingrédients du catalogue et applique les mêmes règles que pour une recette saisie à la main. Si la recette est valide, il l’enregistre dans **PostgreSQL** avec l’identifiant de la tentative, puis ouvre sa fiche. En cas de refus, la trace reste dans **MongoDB**, mais aucune recette partielle n’est créée. PostgreSQL reste la référence pour savoir si la recette a été enregistrée. Si le journal ne peut pas être écrit, l’import s’arrête et la saisie manuelle reste disponible.
+
+Le journal est consultable uniquement par les comptes habilités. Il ne conserve ni l’image d’origine ni la réponse API complète. Sa durée de conservation et les modalités de purge lors de la suppression d’une recette ou d’un compte restent à préciser.
+
+**J3 — Calcul nutritionnel.** Django calcule les valeurs pour la recette entière et par portion à partir des quantités enregistrées et des données CIQUAL courantes. Les résultats arrondis ne sont pas stockés. Une mise à jour du catalogue est ainsi prise en compte dès la consultation suivante (§ 4.3).
 
 ### 6.3. Modèle de données prévisionnel
 
