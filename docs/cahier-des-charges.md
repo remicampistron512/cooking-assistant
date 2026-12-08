@@ -117,7 +117,7 @@ Il existe pléthore d'applications et de sites dédiés à la cuisine et à la n
 
 De plus, un nombre important de personnes utilisent désormais l'IA générative pour gérer [leur plan nutritionnel](https://www.jandonline.org/article/S2212-2672(23)01308-4/fulltext), [leurs courses](https://www.budget-box.com/ia-courses-alimentaires-enseignes-consommateurs-habitudes/) ou bien leurs recettes.
 
-L'une des raisons pour lesquelles je réalise cette application est d'aider les personnes à importer des recettes manuscrites et à les transformer en recettes numériques structurées.
+L’une des raisons pour lesquelles je réalise cette application est d’aider les personnes à conserver leurs recettes manuscrites sans avoir à tout ressaisir. À partir d’une photo du manuscrit, l’application utilise une transcription assistée par IA pour préparer une fiche recette consultable et modifiable.
 
 Cette application s'adresse avant tout aux personnes passionnées de cuisine qui ont, comme moi, hérité de multiples recettes manuscrites de leurs parents, de leur famille ou de leurs amis, mais aussi aux gens qui souhaitent bénéficier d'une aide à la gestion de leur alimentation.
 
@@ -164,7 +164,7 @@ Chaque recette est enregistrée sous une forme structurée qui réunit les ingr�
 **Première version — jalons 1 à 3**
 
 - **Jalon 1 — Répertoire de recettes.** L’utilisateur peut créer un compte, se connecter, consulter le catalogue d’ingrédients et créer, consulter, modifier ou supprimer ses recettes personnelles. Les administrateurs habilités peuvent importer les données CIQUAL et gérer le catalogue de référence.
-- **Jalon 2 — Numérisation des recettes manuscrites.** L’utilisateur peut importer une recette manuscrite. L’application la transcrit, structure ses ingrédients, ses quantités et ses étapes, puis l’enregistre dans le répertoire.
+- **Jalon 2 — Numérisation des recettes manuscrites.** L’utilisateur peut importer une image JPG ou PNG d’une recette manuscrite. L’application utilise l’API OpenAI pour transcrire le manuscrit et en extraire les ingrédients, les quantités et les étapes. Elle enregistre la recette dans le répertoire si les données sont valides.
 - **Jalon 3 — Nutrition et administration des recettes.** L’application calcule et affiche les valeurs nutritionnelles des recettes saisies ou numérisées. Les administrateurs habilités peuvent gérer les recettes enregistrées.
 
 **Améliorations facultatives — jalon 4**
@@ -298,11 +298,11 @@ La livraison du projet est organisée en trois jalons couvrant les fonctionnalit
 | Jalon | Périmètre | Critères de validation |
 |---|---|---|
 | **1. Répertoire de recettes utilisable** | Inscription et authentification (F05–F06), gestion du catalogue d’ingrédients (F02, F08–F11) et gestion des recettes personnelles (F20–F23). | Après inscription et connexion, une recette peut être créée avec des ingrédients du catalogue, puis consultée, modifiée et supprimée. Les opérations de gestion du catalogue sont vérifiées. |
-| **2. Numérisation des recettes manuscrites** | Importation, transcription et structuration des recettes manuscrites (F12–F14). | Une recette manuscrite peut être importée, transcrite et enregistrée sous forme structurée. Ses ingrédients, ses quantités et ses étapes de préparation sont consultables dans le répertoire. |
+| **2. Numérisation des recettes manuscrites** | Importation, transcription et structuration des recettes manuscrites avec l’API OpenAI (F12–F14). | Une recette manuscrite peut être importée, transcrite et enregistrée sous forme structurée. Ses ingrédients, ses quantités et ses étapes de préparation sont consultables dans le répertoire. |
 | **3. Première version livrable** | Calcul nutritionnel (F15), administration des recettes (F03) et validation des fonctionnalités indispensables. | Les valeurs nutritionnelles sont calculées et affichées pour les recettes saisies manuellement ou importées. Les opérations d’administration des recettes et les parcours des deux premiers jalons sont validés. |
 | **4. Améliorations selon le temps disponible** | Recherche et filtrage (F16–F17), adaptation des portions (F24–F25), gestion du profil (F07), administration des utilisateurs et des catégories (F01, F04) et suggestions de recettes (F18). | Les fonctionnalités retenues sont validées selon leurs critères de recette. |
 
-Un essai de transcription sur quelques recettes manuscrites représentatives peut être réalisé dès le premier jalon pour repérer les difficultés avant l’intégration du parcours d’importation. Le garde-manger (F19), classé « Could have », peut faire l’objet d’une évolution ultérieure. Les fonctionnalités classées « Won’t have » restent hors du périmètre de cette version.
+Un essai de transcription avec GPT-6.2 Sol sur quelques recettes manuscrites représentatives est prévu au premier jalon. Le parcours d’importation est intégré au jalon 2. Le garde-manger (F19), classé « Could have », peut faire l’objet d’une évolution ultérieure. Les fonctionnalités classées « Won’t have » restent hors du périmètre de cette version.
 
 ### 3.5. Estimations et suivi prévu/réalisé
 
@@ -372,7 +372,7 @@ La livraison de la première version est prévue au **24 avril 2027**. Sur les v
 
 La charge estimée des trois premiers jalons s’élève à **181 h**. Une réserve prévisionnelle de **16 h** est prévue pour les imprévus, notamment les difficultés de transcription manuscrite ou les corrections relevées pendant la validation. Le budget total atteint ainsi **197 h**, soit une moyenne d’environ **9 h 50 par semaine** sur vingt semaines. L’échéance suppose donc une disponibilité proche de la borne haute sur la période.
 
-Le calendrier suit l’ordre des trois premiers jalons. La transcription manuscrite fait l’objet d’un essai dès le premier jalon afin d’affiner l’estimation avant l’intégration. Le jalon 4, facultatif, peut être engagé si la première version est validée et qu’une capacité suffisante reste disponible.
+Le calendrier suit l’ordre des trois premiers jalons. L’essai du J1 permet de comparer les transcriptions aux manuscrits, en vérifiant en priorité les quantités, les unités et le signalement des passages illisibles. Les résultats servent à affiner l’estimation avant l’intégration au J2. Le jalon 4, facultatif, peut être engagé si la première version est validée et qu’une capacité suffisante reste disponible.
 
 Le calendrier est révisé chaque semaine à partir du reste à faire indiqué sur les cartes Trello, des blocages et de la disponibilité des semaines suivantes. Si la charge restante dépasse la capacité disponible avant le 24 avril, le périmètre et le calendrier font l’objet d’un arbitrage, en donnant la priorité aux fonctionnalités indispensables.
 
@@ -585,24 +585,23 @@ Au J1, l’utilisateur connecté peut créer, consulter, modifier et supprimer s
 - **Nutrition.** Adapter le total dans la même proportion, sans changer les valeurs par portion ni les mentions « Non disponible ». Appliquer les règles d’arrondi du § 4.3.2 à l’affichage.
 - **Effet temporaire.** Le changement ne modifie ni la recette enregistrée, ni les étapes, ni les durées. Ce parcours ne dépend pas du garde-manger ([POR-01](https://trello.com/c/vr4VKdFs)).
 
-Voici une proposition courte pour le § 4.6, sans modifier le fichier. Je partirais sur **une image par recette** et je distinguerais la saisie de quelques informations au lancement de l’import d’un écran de correction des données extraites, qui reste hors périmètre.
-
 ### 4.6. Numérisation des recettes manuscrites — J2
 
 #### 4.6.1. Import d’une recette manuscrite
 
 - L’utilisateur connecté téléverse une image de sa recette manuscrite au format **JPG ou PNG**. Les PDF, les URL et les recettes imprimées ne sont pas pris en charge.
 - Avant de lancer l’import, il peut renseigner les informations obligatoires qui ne figurent pas sur le manuscrit, par exemple la catégorie ou le nombre de portions.
+- L’interface indique avant le lancement de l’import que l’image sera transmise à OpenAI pour la transcription et l’extraction des données de la recette.
 - Si le fichier est refusé ou si le téléversement échoue, l’application indique le motif et permet de réessayer.
 
 #### 4.6.2. Transcription du manuscrit
 
-- L’application transcrit le texte visible sans inventer les mots ou les quantités qu’elle ne peut pas lire.
-- Si un passage illisible empêche de poursuivre, l’application le signale. L’utilisateur peut essayer avec une autre image ou saisir la recette manuellement.
+- Django transmet l’image à l’API Responses d’OpenAI. Le modèle GPT-6.2 Sol reçoit pour consigne de transcrire le texte visible et de signaler les éléments illisibles sans inventer de mots ni de quantités.
+- Si un passage illisible empêche de poursuivre ou si l’API ne renvoie pas de résultat exploitable, l’import s’arrête sans enregistrer de recette. L’application indique le motif et permet à l’utilisateur de réessayer, de choisir une autre image ou de saisir la recette manuellement.
 
 #### 4.6.3. Structuration et enregistrement de la recette
 
-- L’application transforme la transcription en ingrédients, quantités et étapes ordonnées. Elle associe les ingrédients reconnus au catalogue et applique les règles de saisie du § 4.5.
+- L’API renvoie les ingrédients, les quantités, les unités et les étapes ordonnées dans un format JSON structuré. Django complète si nécessaire les données avec les informations fournies au lancement de l’import, associe les ingrédients au catalogue et applique les mêmes règles de validation que pour une recette saisie à la main (§ 4.5).
 - Si une donnée obligatoire manque, si un ingrédient ne peut pas être associé au catalogue ou si une unité n’est pas acceptée, l’application indique le blocage et n’enregistre pas la recette.
 - Si la recette est valide, l’application l’enregistre directement dans **« Mes recettes »** et ouvre sa fiche. Il n’y a pas d’écran de relecture avant l’enregistrement. La recette peut être modifiée ensuite.
 
@@ -675,6 +674,18 @@ Site
 ## 6. Architecture technique
 
 ### 6.1. Technologies retenues
+
+| Composant | Choix technique |
+|---|---|
+| Interface utilisateur | Angular et TypeScript, avec Angular Router pour la navigation. |
+| Serveur applicatif et API | Python et Django 5.2. Django REST Framework (DRF) expose à Angular une API REST au format JSON. |
+| Base de données | PostgreSQL, accessible par Django via Psycopg 3. La configuration de développement est préparée avec Docker Compose dans la branche `chore/configure-postgresql`. |
+| Authentification | Sessions Django par cookie et protection CSRF des requêtes d’écriture. |
+| Administration | Django Admin pour les opérations réservées aux comptes habilités, dont l’import du catalogue CIQUAL. |
+| Import du catalogue CIQUAL — J1 | `openpyxl` pour lire le classeur `.xlsx`. Les données sont validées par Django avant leur enregistrement. |
+| Numérisation des recettes manuscrites — J2 | GPT-6.2 Sol (`gpt-6.2-sol`) via l’API Responses d’OpenAI. Le modèle analyse l’image JPG ou PNG et renvoie les données extraites selon un schéma JSON défini par l’application. [Documentation du modèle](https://developers.openai.com/api/docs/models/gpt-6.2-sol) |
+
+Django appelle l’API OpenAI depuis le serveur. La clé API est fournie par l’environnement du serveur. Elle n’est ni exposée au navigateur ni enregistrée dans le dépôt Git. Le modèle produit les données extraites. La validation métier, le rapprochement avec le catalogue et l’enregistrement restent sous la responsabilité de Django (§ 4.6).
 
 ### 6.2. Architecture applicative
 
