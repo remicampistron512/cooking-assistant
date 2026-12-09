@@ -1,373 +1,177 @@
 @startuml
-title Cooking Assistant — Modèle logique de données SQL et MongoDB
+title Cooking Assistant — Modèle logique de données PostgreSQL et MongoDB
 hide circle
 skinparam linetype ortho
-' Référence : CDC avec listes de courses, branche docs/redaction-cahier-des-charges.
+' Référence : cahier des charges, sections 4 et 6, et choix validés pour le § 6.3.
 
 legend left
-  * : attribut obligatoire ; SQL sans * : NULL autorisé.
-  MongoDB sans * : champ absent autorisé (pas de null pour ces champs).
-  PK : clé primaire ; FK : clé étrangère ; UQ : unicité
-  REF : référence applicative entre bases, sans contrainte FK.
-  Composition MongoDB : articles imbriqués, aucune table/collection d'articles.
-  Types logiques : tailles et précisions à fixer dans le modèle physique.
-  Les notes décrivent les contraintes de données et les règles serveur.
+  Pastille : attribut obligatoire.
+  Sans pastille : NULL en PostgreSQL, champ facultatif en MongoDB.
+  PK : clé primaire. FK : clé étrangère SQL. UQ : unicité.
+  REF : référence gérée par Django, sans clé étrangère interbases.
   Les tables techniques Django (sessions, groupes, permissions) sont hors vue.
 endlegend
 
-entity "utilisateur" as Utilisateur <<lot_1>> {
-  * uti_id : entier <<PK>>
-  --
-  * uti_nom_affichage : texte
-  * uti_email : texte <<UQ>>
-  * uti_mot_de_passe_hash : texte
-  uti_image_url : texte
-  uti_email_confirme_le : date_heure
-  * uti_role : texte
-  * uti_suppression_en_cours : booleen = false [lot 2]
+package "PostgreSQL — Données métier" {
+  entity "utilisateur" as Utilisateur <<J1>> {
+    * uti_id : entier <<PK>>
+    --
+    * uti_nom_utilisateur : texte <<UQ>>
+    * uti_mot_de_passe_hash : texte
+  }
+
+  entity "groupe_alimentaire" as GroupeAlimentaire <<J1>> {
+    * grp_id : entier <<PK>>
+    --
+    * grp_libelle : texte <<UQ>>
+    grp_description : texte
+  }
+
+  entity "ingredient" as Ingredient <<J1>> {
+    * ing_id : entier <<PK>>
+    --
+    * grp_id : entier <<FK>>
+    ing_code_ciqual : texte <<UQ>>
+    * ing_designation_fr : texte
+    ing_energie_kcal_100g : decimal
+    ing_proteines_g_100g : decimal
+    ing_glucides_g_100g : decimal
+    ing_lipides_g_100g : decimal
+    ing_photo_ref : texte
+    * ing_actif : booleen
+  }
+
+  entity "categorie_recette" as CategorieRecette <<J1>> {
+    * cat_rec_id : entier <<PK>>
+    --
+    * cat_rec_libelle : texte <<UQ>>
+    cat_rec_description : texte
+  }
+
+  entity "recette" as Recette <<J1>> {
+    * rec_id : entier <<PK>>
+    --
+    * rec_proprietaire_id : entier <<FK>>
+    * cat_rec_id : entier <<FK>>
+    * rec_titre : texte
+    * rec_temps_prep : entier
+    * rec_nbre_portions : entier
+    rec_description : texte
+    rec_temps_cuisson : entier
+    rec_pays : texte
+    tentative_transcription_id : UUID <<REF>> <<UQ>> [J2]
+  }
+
+  entity "ligne_ingredient" as LigneIngredient <<J1>> {
+    * ligne_id : entier <<PK>>
+    --
+    * rec_id : entier <<FK>>
+    * ing_id : entier <<FK>>
+    * quantite : decimal
+    * unite : texte
+  }
+
+  entity "etape" as Etape <<J1>> {
+    * eta_id : entier <<PK>>
+    --
+    * rec_id : entier <<FK>>
+    * eta_position : entier
+    * eta_instruction : texte
+  }
 }
 
-entity "jeton_compte" as JetonCompte <<lot_1>> {
-  * jet_id : entier <<PK>>
-  --
-  * uti_id : entier <<FK>>
-  * jet_usage : texte
-  * jet_empreinte : texte <<UQ>>
-  * jet_email_cible : texte
-  * jet_emis_le : date_heure
-  * jet_expire_le : date_heure
-  jet_consomme_le : date_heure
-}
-
-entity "categorie_alimentaire" as CategorieAlimentaire <<lot_1>> {
-  * cat_al_id : entier <<PK>>
-  --
-  * cat_al_libelle : texte <<UQ>>
-}
-
-entity "ingredient" as Ingredient <<lot_1>> {
-  * ing_id : entier <<PK>>
-  --
-  * ing_categorie_id : entier <<FK>>
-  * ing_id_ciqual : texte <<UQ>>
-  * ing_designation_fr : texte
-  ing_calories : decimal
-  ing_proteines : decimal
-  ing_glucides : decimal
-  ing_lipides : decimal
-  ing_image_url : texte
-  * ing_actif : booleen
-}
-
-entity "categorie_recette" as CategorieRecette <<lot_1>> {
-  * cat_rec_id : entier <<PK>>
-  --
-  * cat_rec_libelle : texte <<UQ>>
-}
-
-entity "recette" as Recette <<lot_1>> {
-  * rec_id : entier <<PK>>
-  --
-  * rec_proprietaire_id : entier <<FK>>
-  * rec_categorie_id : entier <<FK>>
-  * rec_titre : texte
-  rec_description : texte
-  * rec_temps_prep : entier
-  rec_temps_cuisson : entier
-  * rec_nbre_portions : entier
-  rec_photo_url : texte
-  * rec_visibilite : texte
-  rec_pays : texte
-}
-
-entity "rec_ing" as RecetteIngredient <<lot_1>> {
-  * rec_ing_id : entier <<PK>>
-  --
-  * rec_id : entier <<FK>>
-  * ing_id : entier <<FK>>
-  * quantite : decimal
-  * unite : texte
-}
-
-entity "etape" as Etape <<lot_1>> {
-  * eta_id : entier <<PK>>
-  --
-  * rec_id : entier <<FK>>
-  * eta_position : entier
-  * eta_instruction : texte
-}
-
-entity "favori" as Favori <<lot_2>> {
-  * fav_id : entier <<PK>>
-  --
-  * uti_id : entier <<FK>>
-  * rec_id : entier <<FK>>
-  * fav_ajoute_le : date_heure
-}
-
-entity "garde_manger" as GardeManger <<lot_2>> {
-  * gmg_id : entier <<PK>>
-  --
-  * uti_id : entier <<FK>> <<UQ>>
-}
-
-entity "gmg_ing" as GardeMangerIngredient <<lot_2>> {
-  * gmg_id : entier <<PK>> <<FK>>
-  * ing_id : entier <<PK>> <<FK>>
-  --
-  * gmg_ing_quantite : decimal
-  * gmg_ing_unite : texte
-}
-
-entity "equivalence_ingredient" as EquivalenceIngredient <<lot_2>> {
-  * eqv_id : entier <<PK>>
-  --
-  * ing_id : entier <<FK>>
-  * eqv_unite : texte
-  * eqv_masse_g : decimal
-}
-
-' Historique des imports du catalogue CIQUAL uniquement.
-entity "import_traitement" as ImportTraitement <<lot_1>> {
-  * imp_id : entier <<PK>>
-  --
-  imp_administrateur_id : entier <<FK>>
-  * imp_version_source : texte
-  * imp_mode : texte
-  * imp_statut : texte
-  * imp_debute_le : date_heure
-  imp_termine_le : date_heure
-  imp_rapport : texte
-}
-
-' Extension SQL : la demande survit à la suppression du compte.
-entity "suppression_compte\n[SQL — lot 2]" as SuppressionCompte <<lot_2>> {
-  * sup_id : entier <<PK>>
-  --
-  uti_id : entier <<FK>> <<UQ>>
-  * sup_compte_id : entier <<UQ>>
-  * sup_demandee_le : date_heure
-  * sup_etape : texte
-  sup_derniere_tentative_le : date_heure
-  sup_derniere_erreur_code : texte
-  sup_terminee_le : date_heure
-}
-
-package "MongoDB — Listes de courses personnelles [lot 2]" {
-  entity "listes_courses" as ListeCourses <<document>> {
-    * _id : identifiant_document <<PK>>
+package "MongoDB — Journal de transcription manuscrite" {
+  entity "tentatives_transcription" as Tentative <<J2>> {
+    * _id : UUID <<PK>>
     --
     * utilisateur_id : entier <<REF>>
-    * nom : texte
     * cree_le : date_heure_UTC
-    * modifie_le : date_heure_UTC
-    * revision : entier = 1
-    * articles : tableau<ArticleCourses> = []
-  }
-
-  entity "articles[]" as ArticleCourses <<sous_document>> {
-    * id : identifiant_article <<identifiant_local>>
-    --
-    * libelle : texte
-    quantite : decimal_exact
-    unite : texte
-    * achete : booleen = false
+    terminee_le : date_heure_UTC
+    * statut : texte
+    * modele : texte
+    * version_schema : texte
+    id_reponse_openai : texte
+    donnees_extraites : document
+    motif_echec : texte
   }
 }
 
-Utilisateur ||--o{ JetonCompte
-CategorieAlimentaire ||--o{ Ingredient
+GroupeAlimentaire ||--o{ Ingredient
 CategorieRecette ||--o{ Recette
 Utilisateur ||--o{ Recette : possède
+Recette ||--|{ LigneIngredient : contient
+Ingredient ||--o{ LigneIngredient : est utilisé dans
+Recette ||--|{ Etape : contient
 
-Recette ||--|{ RecetteIngredient
-Ingredient ||--o{ RecetteIngredient
-Recette ||--|{ Etape
+Utilisateur "1" .. "0..*" Tentative : initie (REF)
+Recette "0..1" .. "0..1" Tentative : provenance (REF)
 
-Utilisateur ||--o{ Favori
-Recette ||--o{ Favori
-
-Utilisateur ||--o| GardeManger
-GardeManger ||--o{ GardeMangerIngredient
-Ingredient ||--o{ GardeMangerIngredient
-
-Ingredient ||--o{ EquivalenceIngredient
-Utilisateur |o--o{ ImportTraitement : déclenche
-Utilisateur |o--o| SuppressionCompte : uti_id (SET NULL)
-
-' Les cardinalités sont applicatives pour le lien SQL / MongoDB.
-Utilisateur "1" .. "0..*" ListeCourses : utilisateur_id = uti_id (REF)
-ListeCourses "1" *-- "0..200" ArticleCourses : articles imbriqués
-
-note left of Utilisateur
-  CDC 4.1 : unicité de uti_email sans distinction de casse.
-  Normaliser l'adresse et garantir cette unicité en base.
-  uti_role : utilisateur ou administrateur ; défaut utilisateur.
-  Un visiteur n'a pas de ligne utilisateur.
-  Autorisations détaillées : groupes et permissions Django.
-  Connexion après confirmation de l'adresse uniquement.
-  Les préférences utilisateur restent à définir dans le CDC.
+note top of Utilisateur
+  § 4.1 : nom de 1 à 30 caractères alphanumériques ASCII.
+  Unicité en base sans distinction de casse (LOWER du nom).
+  Aucun e-mail requis. Mot de passe haché par Django.
+  Au J4 facultatif, le profil peut ajouter une photo, le nom,
+  le prénom, la ville, l'âge et le type de cuisine préféré.
 end note
 
-note left of JetonCompte
-  CDC 4.1 : choix de stockage des liens à usage unique.
-  UNIQUE (uti_id, jet_usage) : le renvoi remplace l'ancien jeton.
-  Usages : inscription, changement_email, reinitialisation.
-  Stocker l'empreinte du jeton, jamais sa valeur en clair.
-  jet_expire_le > jet_emis_le ; consommation avant expiration.
-  Inscription : expiration après 24 h ; réinitialisation : 1 h.
-  Choix : changement d'adresse également limité à 24 h.
-  Nouvelle adresse dans jet_email_cible ; uti_email reste inchangé
-  jusqu'à confirmation et nouvelle vérification de son unicité.
-  Réinitialisation uniquement vers l'adresse confirmée du compte actif.
-  Changement de mot de passe : invalider les sessions et les liens
-  de réinitialisation ; suppression du compte : supprimer ses jetons.
+note top of Ingredient
+  §§ 4.2–4.3 : code CIQUAL textuel unique si renseigné,
+  obligatoire à l'import, zéros initiaux conservés.
+  Sa présence pour les ingrédients saisis hors CIQUAL
+  reste à préciser. Les valeurs pour 100 g sont décimales
+  et >= 0. NULL signifie inconnu, pas zéro.
+  Un ingrédient désactivé conserve ses liens et sa photo.
+  L'historisation du rapport d'import CIQUAL n'est pas actée.
 end note
 
-note left of Ingredient
-  CDC 4.2–4.3 : code CIQUAL textuel, sans espaces aux extrémités.
-  Zéros initiaux conservés ; désignation et catégorie non vides.
-  Nutrition pour 100 g : kcal pour ing_calories, g pour les macros.
-  Valeurs >= 0 ou NULL ; NULL = inconnu, distinct de zéro.
-  Calculs en arithmétique décimale ; stockage exact à garantir
-  dans le modèle physique, notamment avec SQLite.
-  ing_actif : défaut vrai ; désactiver les aliments absents
-  d'un import complet, sans supprimer leurs liens existants.
+note bottom of LigneIngredient
+  Quantité strictement positive, unité g ou kg.
+  Un ingrédient peut figurer sur plusieurs lignes.
+  Un ingrédient désactivé ne peut pas être ajouté à une
+  nouvelle ligne, mais reste lié aux lignes existantes.
+end note
+
+note bottom of Etape
+  UNIQUE (rec_id, eta_position).
+  Position entière positive et instruction non vide.
 end note
 
 note right of Recette
-  CDC 4.5 : rec_temps_prep >= 0 ; rec_temps_cuisson >= 0 ou NULL.
-  Durées en minutes ; rec_nbre_portions > 0 ; titre non vide.
-  rec_visibilite : privee ou publique ; défaut privee.
-  rec_pays : valeur d'une liste contrôlée de pays, ou NULL.
-  Au moins une ligne d'ingrédient et une étape à la validation ;
-  contrôle serveur dans la transaction d'enregistrement.
-  Photos facultatives : référence de stockage, accès soumis
-  aux mêmes droits que la recette, même par URL directe.
-  Propriétaire et administrateurs autorisés : accès privé et édition.
-  Nutrition totale/par portion calculée depuis les données CIQUAL
-  courantes ; aucune valeur arrondie stockée comme référence.
-  Lot 2 : portions choisies à la consultation non persistées.
+  § 4.5 : titre non vide, portions strictement positives,
+  temps de préparation en minutes >= 0 et temps de cuisson
+  en minutes >= 0 ou NULL. Django vérifie qu'il existe au moins
+  une ligne et une étape, puis enregistre le tout dans une
+  transaction PostgreSQL. Supprimer la recette retire ses
+  lignes et ses étapes, pas les ingrédients du catalogue.
+  Au J3, nutrition calculée depuis les valeurs CIQUAL courantes,
+  sans persister les résultats arrondis.
+  Au J4, portions adaptées et sélection d'ingrédients
+  pour les suggestions non persistées.
 end note
 
-note left of RecetteIngredient
-  CDC 4.3 et 4.6 : quantite > 0.
-  Lot 1 : unite dans {g, kg} ; 1 kg = 1000 g.
-  Lot 2 : unités supplémentaires issues d'une liste contrôlée.
-  Pas de UNIQUE (rec_id, ing_id) : plusieurs lignes du même
-  ingrédient sont autorisées et leurs besoins sont additionnés.
-  Un ingrédient désactivé reste utilisable sur une ligne existante,
-  mais ne peut pas être choisi pour une nouvelle ligne.
+note right of Tentative
+  §§ 4.6 et 6.2 : accès via Django/PyMongo.
+  Après acceptation du fichier, Django génère l'UUID et crée
+  une tentative avant l'appel à GPT-6.2 Sol (API Responses).
+  Le compte initiateur est issu de la session.
+  Statuts : en_cours, echec_transcription, validation_refusee,
+  validation_reussie. Le journal conserve les échecs même
+  lorsqu'aucune recette n'est créée.
+  L'extraction est conservée avant toute transformation.
+  Ni image d'origine ni réponse API complète dans le journal.
+  Consultation réservée aux comptes habilités.
+  Durée de conservation et règles de purge à préciser.
 end note
 
-note right of Favori
-  CDC 4.8 (version sans import de recettes)
-  UNIQUE (uti_id, rec_id)
-  Tri : fav_ajoute_le décroissant.
-  Passage en privé : conserver les favoris et filtrer leur affichage
-  selon les droits ; passage en public : les rendre visibles à nouveau.
+note bottom of Tentative
+  tentative_transcription_id est NULL pour une recette manuelle
+  et unique si renseigné. Il désigne _id dans MongoDB.
+  Django vérifie que le compte initiateur est le propriétaire
+  de la recette importée. Pas de FK ni de transaction interbases.
+  Si l'écriture du journal échoue, l'import s'arrête.
+  PostgreSQL fait foi pour l'existence de la recette :
+  validation_reussie ne confirme pas son enregistrement.
+  La purge du document ne supprime pas la recette.
 end note
-
-note right of Etape
-  CDC 4.5
-  UNIQUE (rec_id, eta_position)
-  eta_position > 0 ; eta_instruction non vide.
-  Choix : positions entières numérotées à partir de 1.
-  Réordonner les étapes dans une transaction.
-end note
-
-note right of GardeMangerIngredient
-  CDC 4.6 : PK composée (gmg_id, ing_id).
-  gmg_ing_quantite > 0 ; unité issue de la liste autorisée au lot 2.
-  Garde-manger créé au premier usage ; un seul par utilisateur.
-  Stock accessible uniquement à son propriétaire.
-  Un ingrédient désactivé peut rester en stock.
-  Comparaison et adaptation des portions : aucune écriture de stock.
-end note
-
-note right of EquivalenceIngredient
-  CDC 4.6 : UNIQUE (ing_id, eqv_unite) ; eqv_masse_g > 0.
-  Masse en grammes pour UNE unité, propre à l'ingrédient.
-  Réservé aux volumes et pièces ; g/kg convertis directement.
-  Aucune équivalence : « Quantité à vérifier », jamais une masse
-  inventée ; recette exclue des résultats entièrement réalisables.
-end note
-
-note right of ImportTraitement
-  CDC 4.2 et administration : import du catalogue CIQUAL uniquement.
-  imp_version_source obligatoire et non vide (version ou date).
-  imp_mode dans {partiel, complet}, défaut partiel.
-  Statuts : en_cours, reussi, echoue ; fin >= début si renseignée.
-  Traitement terminé : imp_termine_le et imp_rapport obligatoires.
-  Rapport final : résultat, compteurs et erreurs.
-  CIQUAL : créés, mis à jour, réactivés, désactivés, doublons ignorés ;
-  erreurs avec numéro de ligne Excel, champ et motif.
-  Valider avant écriture et confirmer les désactivations en mode complet.
-  Transaction atomique sur le catalogue ; conserver le rapport d'échec
-  hors de cette transaction pour qu'il survive à son annulation.
-  L'historique subsiste après suppression du compte : auteur mis à NULL.
-end note
-
-note right of ListeCourses
-  CDC 4.9 et 6.3.1 : accès via Django/PyMongo uniquement.
-  _id généré côté serveur ; utilisateur_id issu de la session,
-  même type entier que uti_id, jamais fourni ou modifié par le client.
-  Nom : 1 à 120 caractères après trim ; doublons de noms autorisés.
-  Dates serveur UTC ; création immuable ; révision initiale 1.
-  Index : (utilisateur_id ASC, modifie_le DESC, _id ASC).
-  Pages de 20 listes ; filtre propriétaire sur toute lecture/écriture.
-  Validation Django + validation de collection MongoDB versionnée.
-  Mutation : filtre _id + propriétaire + révision attendue ;
-  modification des articles, date et incrément de révision atomiques.
-  Révision absente/invalide : 400 ; conflit : 409, sans écrasement.
-  Liste/article inaccessible : 404 ; sans session : 401 ; CSRF : 403.
-  Refuser les filtres/opérateurs clients ; textes affichés inertes.
-  Administrateur tiers : aucun accès aux listes personnelles.
-  Panne MongoDB : 503 ; aucune sauvegarde annoncée à tort,
-  aucune copie de repli SQL ; fonctions SQL indépendantes disponibles.
-end note
-
-note right of ArticleCourses
-  Sous-document appartenant à une seule liste, sans FK ni liste_id.
-  id généré serveur et unique DANS la liste ; identité = (_id, id).
-  Unicité des id contrôlée par le service, pas par un index global.
-  Libellé : 1 à 120 caractères après trim ; homonymes autorisés.
-  quantite absente ou décimal exact fini > 0 et <= 1 000 000,
-  au plus trois décimales ; encodage BSON/JSON fixé au modèle physique/API.
-  unite absente ou dans {g, kg, ml, l, pièce, paquet, boîte, bouteille}.
-  unite présente implique quantite présente ; pas de conversion.
-  Tableau obligatoire de 0 à 200 articles, achetés compris.
-  Ordre du tableau = ordre d'ajout ; cocher ne réordonne pas.
-  Envoyer l'état achete souhaité, pas une inversion.
-  Compteurs calculés depuis le tableau ; aucune fusion automatique.
-  Pas de référence CIQUAL/recette/stock ; aucun effet sur ces données.
-  Validation de structure/types en MongoDB et règles croisées côté Django.
-end note
-
-note right of SuppressionCompte
-  CDC 4.9.3 et 8.5 : choix de suivi durable SQL, une demande par compte.
-  uti_id nullable : SET NULL après suppression, jamais CASCADE.
-  sup_compte_id : copie immuable de l'identifiant visé, sans FK ;
-  égale à uti_id tant que le compte existe. Ne pas réutiliser cet ID.
-  Étapes : demandee, mongodb_purge, terminee ; défaut demandee.
-  Erreur : conserver l'étape et un code sans secret ni contenu personnel.
-  Date de fin obligatoire seulement à l'étape terminee.
-  1. Transaction SQL : demande + uti_suppression_en_cours = true.
-     Invalider les sessions, refuser connexions/nouvelles écritures,
-     masquer les contenus publics/privés et coordonner les écritures en vol.
-  2. Purger MongoDB par sup_compte_id, puis enregistrer mongodb_purge.
-  3. Finaliser SQL et médias ; terminee seulement après succès complet.
-     Garder les références nécessaires au nettoyage des médias jusqu'à
-     son succès, même si une étape SQL a déjà été validée.
-  Reprise idempotente après panne ; jamais de transaction interbases
-  supposée. Suppression administrative soumise au même service.
-  Conserver la demande après purge et un registre séparé des suppressions
-  pour les réappliquer après restauration, avant réouverture du service.
-end note
-
-note "Règles de suppression — CDC 4.1.3, 4.2.3, 4.5.5 et 4.9.3\nAu lot 2 : bloquer le compte et purger MongoDB avant la suppression SQL finale.\nUtilisateur : CASCADE vers recettes, favoris, garde-manger et jetons.\nDemande de suppression conservée, lien uti_id mis à NULL.\nListe MongoDB : supprimer le document supprime ses articles imbriqués.\nRecette : CASCADE vers lignes, étapes et favoris.\nGarde-manger : CASCADE vers ses lignes de stock.\nCatégories et ingrédients référencés : suppression protégée.\nIngrédients CIQUAL absents : désactivation, conservation des liens.\nPhotos téléversées : nettoyage idempotent par le service applicatif ;\nillustration commune conservée. Pas de succès final tant que le nettoyage échoue." as ReglesSuppression
-
-' Les règles applicatives sont documentées ici ; ce diagramme ne crée pas
-' les contraintes SQL, les permissions Django ni les traitements de fichiers.
 
 @enduml

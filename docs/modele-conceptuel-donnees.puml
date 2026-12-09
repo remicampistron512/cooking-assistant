@@ -4,7 +4,7 @@ hide circle
 hide methods
 skinparam shadowing false
 skinparam classAttributeIconSize 0
-' Référence : CDC avec listes de courses, branche docs/redaction-cahier-des-charges.
+' Référence : cahier-des-charges.md, §§ 4.1 à 4.8, 6.1 et 6.2.
 skinparam class {
   BackgroundColor<<entite>> #EDF4FA
   BackgroundColor<<association>> #FFF3D6
@@ -12,178 +12,96 @@ skinparam class {
 
 legend left
   MCD en notation Merise adaptée à PlantUML.
-  Entités : rectangles bleus ; associations : rectangles jaunes.
-  Les cardinalités sont placées du côté de l'entité :
-  0,1 = facultatif et unique ; 1,1 = obligatoire et unique ;
-  0,n = facultatif et multiple ; 1,n = obligatoire et multiple.
-  0,200 = de zéro à deux cents articles par liste.
+  Entités : rectangles bleus. Associations : rectangles jaunes.
+  Les cardinalités sont placées du côté de l'entité.
+  0,1 = facultatif et unique. 1,1 = obligatoire et unique.
+  0,n = facultatif et multiple. 1,n = obligatoire et multiple.
   <<identifiant>> : identifiant conceptuel, sans clé étrangère ni type SQL.
-  Les propriétés facultatives sont signalées par « (facultatif) ».
-  Les identifiants propres aux associations seront définis dans le MLD.
 endlegend
 
-' Entités du lot 1 : comptes, catalogue et recettes.
-entity "Utilisateur\n[lot 1]" as Utilisateur <<entite>> {
+entity "Utilisateur\n[J1]" as Utilisateur <<entite>> {
   Identifiant utilisateur <<identifiant>>
   --
-  Nom d'affichage
-  Adresse e-mail
+  Nom d'utilisateur
   Mot de passe protégé
-  Image de profil (facultatif)
-  Date de confirmation de l'adresse (facultatif)
-  Rôle
-  Suppression en cours [lot 2]
 }
 
-entity "Demande de validation de compte\n[lot 1]" as DemandeCompte <<entite>> {
-  Identifiant de demande <<identifiant>>
-  --
-  Usage
-  Code de validation protégé
-  Adresse e-mail cible
-  Date d'émission
-  Date d'expiration
-  Date d'utilisation (facultatif)
-}
-
-entity "Catégorie alimentaire\n[lot 1]" as CategorieAlimentaire <<entite>> {
-  Identifiant de catégorie alimentaire <<identifiant>>
+entity "Groupe alimentaire\n[J1]" as GroupeAlimentaire <<entite>> {
+  Identifiant du groupe <<identifiant>>
   --
   Libellé
+  Description (facultative)
 }
 
-entity "Ingrédient\n[lot 1]" as Ingredient <<entite>> {
+entity "Ingrédient\n[J1]" as Ingredient <<entite>> {
   Identifiant ingrédient <<identifiant>>
   --
-  Code CIQUAL
+  Code CIQUAL (requis à l'import)
   Désignation française
-  Énergie en kcal pour 100 g (facultatif)
-  Protéines en g pour 100 g (facultatif)
-  Glucides en g pour 100 g (facultatif)
-  Lipides en g pour 100 g (facultatif)
-  Image (facultatif)
-  Actif
+  Énergie en kcal pour 100 g (facultative)
+  Protéines en g pour 100 g (facultatives)
+  Glucides en g pour 100 g (facultatifs)
+  Lipides en g pour 100 g (facultatifs)
+  Photo (facultative)
+  État actif ou désactivé
 }
 
-entity "Catégorie de recette\n[lot 1]" as CategorieRecette <<entite>> {
-  Identifiant de catégorie de recette <<identifiant>>
+entity "Catégorie de recette\n[J1]" as CategorieRecette <<entite>> {
+  Identifiant de catégorie <<identifiant>>
   --
   Libellé
+  Description (facultative)
 }
 
-entity "Recette\n[lot 1]" as Recette <<entite>> {
+entity "Recette\n[J1]" as Recette <<entite>> {
   Identifiant recette <<identifiant>>
   --
   Titre
-  Description (facultatif)
   Temps de préparation en minutes
-  Temps de cuisson en minutes (facultatif)
   Nombre de portions
-  Photo (facultatif)
-  Visibilité
+  Description (facultative)
+  Temps de cuisson en minutes (facultatif)
   Pays d'origine (facultatif)
 }
 
-entity "Ligne d'ingrédient\n[lot 1]" as LigneIngredient <<entite>> {
+entity "Ligne d'ingrédient\n[J1]" as LigneIngredient <<entite>> {
   Identifiant de ligne <<identifiant>>
   --
   Quantité
   Unité
 }
 
-entity "Étape de préparation\n[lot 1]" as Etape <<entite>> {
+entity "Étape de préparation\n[J1]" as Etape <<entite>> {
   Identifiant étape <<identifiant>>
   --
   Position
   Instruction
 }
 
-' Entités du lot 2 : stock et conversions propres aux ingrédients.
-entity "Garde-manger\n[lot 2]" as GardeManger <<entite>> {
-  Identifiant garde-manger <<identifiant>>
-}
-
-entity "Équivalence de mesure\n[lot 2]" as Equivalence <<entite>> {
-  Identifiant équivalence <<identifiant>>
+entity "Tentative de transcription\n[J2]" as TentativeTranscription <<entite>> {
+  Identifiant de tentative <<identifiant>>
   --
-  Unité
-  Masse en grammes pour une unité
-}
-
-' Entités métier des courses : le stockage documentaire est détaillé au MLD.
-entity "Liste de courses\n[lot 2]" as ListeCourses <<entite>> {
-  Identifiant liste <<identifiant>>
-  --
-  Nom
-  Date de création
-  Date de modification
-}
-
-entity "Article de courses\n[lot 2]" as ArticleCourses <<entite>> {
-  Identifiant article dans la liste <<identifiant relatif>>
-  --
-  Libellé
-  Quantité (facultatif)
-  Unité (facultatif)
-  Acheté
-  Ordre d'ajout
-}
-
-entity "Demande de suppression de compte\n[lot 2]" as SuppressionCompte <<entite>> {
-  Identifiant demande de suppression <<identifiant>>
-  --
-  Identifiant du compte visé conservé
-  Date de demande
-  Étape atteinte
-  Date de dernière tentative (facultatif)
-  Code de dernière erreur (facultatif)
-  Date de fin (facultatif)
-}
-
-' Historique des imports du catalogue CIQUAL au lot 1.
-entity "Import du catalogue CIQUAL\n[lot 1]" as ImportTraitement <<entite>> {
-  Identifiant traitement <<identifiant>>
-  --
-  Version des données CIQUAL
-  Mode d'import
-  Statut
   Date de début
-  Date de fin (facultatif tant qu'en cours)
-  Rapport (facultatif tant qu'en cours)
+  Date de fin (facultative)
+  État du traitement
+  Modèle utilisé
+  Version du schéma d'extraction
+  Identifiant de réponse OpenAI (si disponible)
+  Données extraites avant transformation (si disponibles)
+  Motif d'échec ou de refus (si applicable)
 }
 
-' Associations sans propriété : les liens remplacent les clés étrangères.
-class "Concerner le compte" as ConcernerCompte <<association>>
-class "Classer l'aliment" as ClasserAliment <<association>>
+class "Classer l'ingrédient" as ClasserIngredient <<association>>
 class "Classer la recette" as ClasserRecette <<association>>
 class "Posséder la recette" as PossederRecette <<association>>
 class "Composer la recette" as ComposerRecette <<association>>
-class "Désigner l'aliment" as DesignerAliment <<association>>
+class "Désigner l'ingrédient" as DesignerIngredient <<association>>
 class "Décrire la préparation" as DecrirePreparation <<association>>
-class "Disposer d'un garde-manger" as DisposerStock <<association>>
-class "Définir une équivalence" as DefinirEquivalence <<association>>
-class "Déclencher un import CIQUAL" as DeclencherImport <<association>>
-class "Posséder une liste" as PossederListe <<association>>
-class "Contenir un article" as ContenirArticle <<association>>
-class "Supprimer le compte" as SupprimerCompte <<association>>
+class "Lancer une tentative" as LancerTentative <<association>>
+class "Produire une recette" as ProduireRecette <<association>>
 
-' Associations porteuses de propriétés : aucune clé technique à ce niveau.
-class "Ajouter aux favoris\n[lot 2]" as Favoriser <<association>> {
-  Date d'ajout
-}
-
-class "Stocker\n[lot 2]" as Stocker <<association>> {
-  Quantité disponible
-  Unité
-}
-
-' Lecture : pour une occurrence de l'entité, combien de participations
-' sont possibles à l'association ? Les cardinalités restent côté entité.
-Utilisateur "0,n" -- ConcernerCompte
-ConcernerCompte -- "1,1" DemandeCompte
-
-CategorieAlimentaire "0,n" -- ClasserAliment
-ClasserAliment -- "1,1" Ingredient
+GroupeAlimentaire "0,n" -- ClasserIngredient
+ClasserIngredient -- "1,1" Ingredient
 
 CategorieRecette "0,n" -- ClasserRecette
 ClasserRecette -- "1,1" Recette
@@ -193,120 +111,71 @@ PossederRecette -- "1,1" Recette
 
 Recette "1,n" -- ComposerRecette
 ComposerRecette -- "1,1" LigneIngredient
-Ingredient "0,n" -- DesignerAliment
-DesignerAliment -- "1,1" LigneIngredient
+
+Ingredient "0,n" -- DesignerIngredient
+DesignerIngredient -- "1,1" LigneIngredient
 
 Recette "1,n" -- DecrirePreparation
 DecrirePreparation -- "1,1" Etape
 
-Utilisateur "0,n" -- Favoriser
-Favoriser -- "0,n" Recette
+Utilisateur "0,n" -- LancerTentative
+LancerTentative -- "1,1" TentativeTranscription
 
-Utilisateur "0,1" -- DisposerStock
-DisposerStock -- "1,1" GardeManger
-GardeManger "0,n" -- Stocker
-Stocker -- "0,n" Ingredient
+TentativeTranscription "0,1" -- ProduireRecette
+ProduireRecette -- "0,1" Recette
 
-Ingredient "0,n" -- DefinirEquivalence
-DefinirEquivalence -- "1,1" Equivalence
+note left of Utilisateur
+  § 4.1.1 — Nom unique sans distinction de casse.
+  Au plus 30 caractères, lettres A–Z ou a–z et chiffres 0–9.
+  Aucune adresse e-mail n'est requise pour le compte.
+  J4 facultatif : photo de profil, nom, prénom, ville,
+  âge et type de cuisine préféré, tous facultatifs.
+end note
 
-Utilisateur "0,n" -- DeclencherImport
-DeclencherImport -- "0,1" ImportTraitement
+note left of Ingredient
+  §§ 4.2 et 4.3 — Code CIQUAL textuel, unique si renseigné.
+  Les zéros initiaux sont significatifs.
+  Valeurs nutritionnelles inconnues distinctes de zéro.
+  Un ingrédient désactivé reste lié aux lignes existantes.
+  Le rapport d'import CIQUAL est distinct du journal manuscrit.
+  Son éventuelle historisation reste à préciser.
+end note
 
-Utilisateur "0,n" -- PossederListe
-PossederListe -- "1,1" ListeCourses
-ListeCourses "0,200" -- ContenirArticle
-ContenirArticle -- "1,1" ArticleCourses
-
-Utilisateur "0,1" -- SupprimerCompte
-SupprimerCompte -- "0,1" SuppressionCompte
-
-note left of DemandeCompte
-  CDC 4.1 : inscription, changement d'adresse ou réinitialisation.
-  Une demande au maximum par utilisateur et usage dans l'état courant.
-  Un nouvel envoi remplace la demande précédente du même usage.
-  Usage unique, avant expiration ; adresse actuelle conservée
-  jusqu'à confirmation d'un changement d'adresse.
-  Cette entité correspond à jeton_compte dans le MLD.
+note right of Recette
+  § 4.5 — Portions entières strictement positives.
+  Durées entières en minutes, zéro accepté.
+  Une recette a au moins une ligne d'ingrédient et une étape.
+  Sa suppression retire ses lignes et étapes, sans modifier le catalogue.
+  J3 : nutrition calculée, non enregistrée comme total.
+  J4 facultatif : adaptation des portions et suggestions
+  sans nouvelle donnée persistée pour ces parcours.
 end note
 
 note left of LigneIngredient
-  CDC 4.3, 4.5 et 4.6 : quantité strictement positive.
-  Une ligne appartient à une recette et désigne un ingrédient.
-  Plusieurs lignes du même ingrédient dans une recette sont autorisées.
-  C'est pourquoi la ligne possède une identité propre.
-  Lot 1 : g ou kg ; lot 2 : extension des unités autorisées.
+  Quantité décimale strictement positive.
+  Unité autorisée : g ou kg.
+  Un même ingrédient peut figurer sur plusieurs lignes.
 end note
 
-note right of Etape
-  CDC 4.5 : position unique dans une recette.
-  Une recette valide comporte au moins une étape et une ligne d'ingrédient.
+note bottom of Etape
+  Position unique au sein de chaque recette.
 end note
 
-note right of Favoriser
-  CDC 4.8 (version sans import de recettes) : un seul favori par couple utilisateur / recette.
-  Un changement de visibilité conserve l'association,
-  mais son affichage dépend des droits de l'utilisateur.
+note bottom of ProduireRecette
+  Une tentative produit au plus une recette,
+  dont le propriétaire est le compte initiateur.
+  Une recette saisie à la main ne provient d'aucune tentative.
+  Une validation réussie ne confirme pas l'enregistrement.
 end note
 
-note right of Stocker
-  CDC 4.6 : une seule quantité par couple garde-manger / ingrédient.
-  Quantité strictement positive ; absence de stock = absence d'association.
-  Chaque garde-manger appartient à un seul utilisateur.
+note right of TentativeTranscription
+  §§ 4.6 et 6.2 — Une trace par import de manuscrit accepté.
+  La tentative est conservée même si elle échoue ou
+  ne produit aucune recette. Consultation réservée
+  aux comptes habilités. Ni l'image d'origine ni
+  la réponse API complète ne figurent dans le journal.
+  Durée de conservation et règles de purge à préciser.
+  La purge du journal ne supprime pas la recette validée.
 end note
-
-note right of Equivalence
-  CDC 4.6 : unité unique pour un ingrédient, masse strictement positive.
-  Volumes et pièces : conversion spécifique à l'ingrédient.
-  Sans équivalence : « Quantité à vérifier ».
-end note
-
-note right of ImportTraitement
-  CDC 4.2 et administration : import du catalogue CIQUAL uniquement.
-  Version source et mode partiel/complet obligatoires ; défaut partiel.
-  Une mise à jour complète exige la confirmation des désactivations.
-  Un administrateur déclenche le traitement ; son lien peut disparaître
-  après suppression du compte, tandis que le rapport est conservé.
-  À la fin : date et rapport avec résultat, compteurs et erreurs.
-  Le rapport d'échec est conservé même si les modifications du catalogue
-  sont annulées. Cette entité correspond à import_traitement dans le MLD.
-end note
-
-note right of ListeCourses
-  CDC 4.9 : listes manuelles privées, réservées au propriétaire,
-  y compris vis-à-vis des autres administrateurs.
-  Nom : 1 à 120 caractères après retrait des espaces aux extrémités.
-  Noms identiques autorisés ; liste vide conservée.
-  Tri : modification décroissante puis identifiant ; pages de 20.
-  Compteur acheté / total calculé, non stocké comme référence.
-  Supprimer une liste supprime tous ses articles après confirmation.
-  Une révision technique dans le MLD protège les écritures concurrentes.
-end note
-
-note right of ArticleCourses
-  Identité relative : liste + identifiant article ; pas d'article isolé.
-  Libellé : 1 à 120 caractères après retrait des espaces aux extrémités.
-  Quantité facultative : décimale finie > 0 et <= 1 000 000,
-  avec au plus trois décimales. Unité interdite sans quantité.
-  Unités : g, kg, ml, l, pièce, paquet, boîte, bouteille.
-  Acheté : faux à l'ajout. Cocher conserve l'ordre d'ajout.
-  Articles homonymes autorisés, sans fusion automatique.
-  Aucun lien vers CIQUAL, une recette ou le garde-manger :
-  les courses ne modifient ni nutrition ni stock.
-  L'ordre métier est porté par le tableau imbriqué dans le MLD.
-end note
-
-note right of SuppressionCompte
-  CDC 4.9.3 : demande durable avant purge des listes.
-  Une demande par compte ; le compte est bloqué et ses contenus
-  deviennent inaccessibles pendant la suppression.
-  La demande subsiste après suppression du compte : lien facultatif,
-  identifiant du compte visé conservé pour reprise et restauration.
-  Purger les listes, puis finaliser les données relationnelles et médias.
-  Une erreur conserve l'étape atteinte ; reprise idempotente.
-  Même procédure depuis l'espace personnel ou l'administration.
-end note
-
-note "Règles générales\nAdresse e-mail unique sans distinction de casse ; code CIQUAL unique.\nLibellé de catégorie unique au sein de chaque type de catégorie.\nNutrition inconnue distincte de zéro ; quantités et calculs décimaux.\nNombre de portions entier > 0 ; durées entières >= 0 ; visibilité privée par défaut.\nTotaux nutritionnels et portions choisies à la consultation : données calculées, non persistées ici.\nIngrédient désactivé : liens existants conservés.\nSuppression du compte : recettes, favoris, stock et demandes de validation supprimés.\nAu lot 2 : purge préalable des listes et articles ; demande de suppression conservée.\nSuppression d'une recette : lignes, étapes, favoris et photo associés supprimés.\nLes préférences utilisateur restent à définir dans le cahier des charges." as ReglesMetier
 
 @enduml
