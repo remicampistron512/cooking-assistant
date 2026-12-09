@@ -706,6 +706,36 @@ Le journal est consultable uniquement par les comptes habilités. Il ne conserve
 
 ### 6.3. Modèle de données prévisionnel
 
+PostgreSQL conserve les comptes, le catalogue des ingrédients et les recettes validées. MongoDB conserve le journal des tentatives de transcription, y compris celles qui n’aboutissent à aucune recette.
+
+**Modèle relationnel — PostgreSQL**
+
+| Entité | Données et relations principales |
+|---|---|
+| **Utilisateur** | Identifiant, nom d’utilisateur unique sans distinction de casse et mot de passe haché par Django. |
+| **Groupe alimentaire** | Identifiant, libellé unique et description textuelle facultative (`grp_description`). Un groupe peut classer plusieurs ingrédients. |
+| **Ingrédient** | Identifiant, groupe alimentaire, désignation française, code CIQUAL, état actif ou désactivé et référence de photo facultative. Les valeurs d’énergie, de protéines, de glucides et de lipides sont exprimées pour 100 g. Une valeur inconnue est distincte de zéro. |
+| **Catégorie de recette** | Identifiant, libellé unique et description textuelle facultative (`cat_rec_description`). Une catégorie peut regrouper plusieurs recettes. |
+| **Recette** | Identifiant, propriétaire, catégorie, titre, durée de préparation en minutes et nombre de portions strictement positif. Description, durée de cuisson et pays d’origine facultatifs. Au J2, identifiant de tentative renseigné uniquement pour les recettes importées. |
+| **Ligne d’ingrédient** | Lien entre une recette et un ingrédient, avec une quantité décimale strictement positive en `g` ou `kg`. Un ingrédient peut figurer sur plusieurs lignes d’une même recette. |
+| **Étape de préparation** | Instruction non vide et position unique dans la recette. |
+
+Le code CIQUAL est stocké sous forme de texte pour préserver les zéros initiaux. Il est obligatoire lors d’un import CIQUAL et unique lorsqu’il est renseigné. Sa présence pour les ingrédients ajoutés hors CIQUAL reste à préciser (§ 4.2).
+
+Django vérifie qu’une recette comporte au moins une ligne d’ingrédient et une étape, puis enregistre l’ensemble dans une seule transaction PostgreSQL. Supprimer une recette retire ses lignes et ses étapes, sans modifier le catalogue. Un ingrédient désactivé reste lié aux recettes existantes. Au J3, les totaux nutritionnels sont calculés à partir des données courantes et ne sont pas stockés.
+
+**Journal des tentatives — MongoDB, à partir du J2**
+
+La collection `tentatives_transcription` contient un document par tentative d’import, créé après acceptation de l’image et avant l’appel à OpenAI. Le document est identifié par un UUID (`_id`) généré par Django. Il conserve l’identifiant du compte initiateur, la date de début, la date de fin lorsqu’elle est connue, le modèle utilisé et la version du schéma d’extraction. Lorsqu’ils sont disponibles, Django ajoute l’identifiant de réponse OpenAI et les données extraites avant transformation. En cas d’échec ou de refus, il consigne le motif. Le journal ne conserve ni l’image d’origine ni la réponse API complète.
+
+Le statut distingue une tentative en cours, un échec de transcription, un refus de validation et une validation réussie. La tentative reste dans le journal même si aucune recette n’est créée.
+
+**Lien entre une tentative et une recette**
+
+Une tentative peut produire zéro ou une recette. Dans PostgreSQL, le champ `tentative_transcription_id` contient l’UUID du document MongoDB. Il est vide pour une recette saisie à la main et unique lorsqu’il est renseigné. Django vérifie que le compte qui a lancé la tentative est bien le propriétaire de la recette. Il n’y a pas de clé étrangère ni de transaction commune entre les deux bases.
+
+Une validation réussie dans MongoDB indique que les données ont passé les contrôles. Seule la présence de la recette dans PostgreSQL confirme son enregistrement. La purge du document MongoDB ne supprime pas la recette validée. La durée de conservation des tentatives et les règles de purge lors de la suppression d’une recette ou d’un compte restent à préciser.
+
 ## 7. Identité graphique et ergonomie
 
 ## 8. Hébergement et déploiement
