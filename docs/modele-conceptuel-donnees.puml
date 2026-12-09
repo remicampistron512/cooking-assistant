@@ -64,8 +64,8 @@ entity "Recette\n[J1]" as Recette <<entite>> {
   Pays d'origine (facultatif)
 }
 
-entity "Ligne d'ingrédient\n[J1]" as LigneIngredient <<entite>> {
-  Identifiant de ligne <<identifiant>>
+entity "Ingrédient de recette\n[J1]" as RecetteIngredient <<entite>> {
+  Identifiant de l'utilisation <<identifiant>>
   --
   Quantité
   Unité
@@ -110,10 +110,10 @@ Utilisateur "0,n" -- PossederRecette
 PossederRecette -- "1,1" Recette
 
 Recette "1,n" -- ComposerRecette
-ComposerRecette -- "1,1" LigneIngredient
+ComposerRecette -- "1,1" RecetteIngredient
 
 Ingredient "0,n" -- DesignerIngredient
-DesignerIngredient -- "1,1" LigneIngredient
+DesignerIngredient -- "1,1" RecetteIngredient
 
 Recette "1,n" -- DecrirePreparation
 DecrirePreparation -- "1,1" Etape
@@ -133,7 +133,7 @@ note left of Utilisateur
 end note
 
 note left of Ingredient
-  §§ 4.2 et 4.3 — Code CIQUAL textuel, unique si renseigné.
+  §§ 4.2 et 4.3 — Code CIQUAL textuel, unique si renseigné.§§ 4.2 et 4.3 — Code CIQUAL textuel, unique si renseigné.
   Les zéros initiaux sont significatifs.
   Valeurs nutritionnelles inconnues distinctes de zéro.
   Un ingrédient désactivé reste lié aux lignes existantes.
@@ -151,7 +151,7 @@ note right of Recette
   sans nouvelle donnée persistée pour ces parcours.
 end note
 
-note left of LigneIngredient
+note left of RecetteIngredient
   Quantité décimale strictement positive.
   Unité autorisée : g ou kg.
   Un même ingrédient peut figurer sur plusieurs lignes.

@@ -62,7 +62,7 @@ package "PostgreSQL — Données métier" {
     tentative_transcription_id : UUID <<REF>> <<UQ>> [J2]
   }
 
-  entity "ligne_ingredient" as LigneIngredient <<J1>> {
+  entity "recette_ingredient" as RecetteIngredient <<J1>> {
     * ligne_id : entier <<PK>>
     --
     * rec_id : entier <<FK>>
@@ -99,8 +99,8 @@ package "MongoDB — Journal de transcription manuscrite" {
 GroupeAlimentaire ||--o{ Ingredient
 CategorieRecette ||--o{ Recette
 Utilisateur ||--o{ Recette : possède
-Recette ||--|{ LigneIngredient : contient
-Ingredient ||--o{ LigneIngredient : est utilisé dans
+Recette ||--|{ RecetteIngredient : contient
+Ingredient ||--o{ RecetteIngredient : est utilisé dans
 Recette ||--|{ Etape : contient
 
 Utilisateur "1" .. "0..*" Tentative : initie (REF)
@@ -124,7 +124,7 @@ note top of Ingredient
   L'historisation du rapport d'import CIQUAL n'est pas actée.
 end note
 
-note bottom of LigneIngredient
+note bottom of RecetteIngredient
   Quantité strictement positive, unité g ou kg.
   Un ingrédient peut figurer sur plusieurs lignes.
   Un ingrédient désactivé ne peut pas être ajouté à une
