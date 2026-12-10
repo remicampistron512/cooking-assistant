@@ -1,4 +1,4 @@
-@startuml
+Renomme « Ligne d’ingrédient » en « Ingrédient de recette » dans le MCD et le MLD@startuml
 title Cooking Assistant — Modèle conceptuel de données
 hide circle
 hide methods
@@ -133,12 +133,10 @@ note left of Utilisateur
 end note
 
 note left of Ingredient
-  §§ 4.2 et 4.3 — Code CIQUAL textuel, unique si renseigné.§§ 4.2 et 4.3 — Code CIQUAL textuel, unique si renseigné.
-  Les zéros initiaux sont significatifs.
-  Valeurs nutritionnelles inconnues distinctes de zéro.
-  Un ingrédient désactivé reste lié aux lignes existantes.
-  Le rapport d'import CIQUAL est distinct du journal manuscrit.
-  Son éventuelle historisation reste à préciser.
+  Le code CIQUAL identifie l'aliment dans le référentiel source.
+  Il est distinct de l'identifiant interne de l'ingrédient.
+  Le libellé du groupe et les valeurs nutritionnelles proviennent de CIQUAL.
+  Voir le § 4.2.1 pour la correspondance des colonnes.
 end note
 
 note right of Recette
