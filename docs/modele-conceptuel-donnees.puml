@@ -1,4 +1,4 @@
-Renomme « Ligne d’ingrédient » en « Ingrédient de recette » dans le MCD et le MLD@startuml
+@startuml
 title Cooking Assistant — Modèle conceptuel de données
 hide circle
 hide methods
