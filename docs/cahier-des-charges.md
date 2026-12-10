@@ -463,15 +463,19 @@ Le catalogue d’ingrédients de référence est alimenté par un classeur Excel
 
 **Colonnes obligatoires**
 
-| En-tête | Contenu | Valeur par ingrédient |
-|---|---|---|
-| `code_ciqual` | Code de l’aliment dans CIQUAL, conservé comme texte pour préserver les éventuels zéros initiaux | Obligatoire |
-| `designation_fr` | Nom de l’aliment en français | Obligatoire |
-| `groupe_alimentaire` | Groupe alimentaire utilisé pour classer l’ingrédient | Obligatoire |
-| `energie_kcal_100g` | Énergie en kcal pour 100 g | Peut être inconnue |
-| `proteines_g_100g` | Protéines en g pour 100 g | Peut être inconnue |
-| `glucides_g_100g` | Glucides en g pour 100 g | Peut être inconnue |
-| `lipides_g_100g` | Lipides en g pour 100 g | Peut être inconnue |
+Le tableau relie l’onglet « composition nutritionnelle » du classeur brut CIQUAL 2025 à la feuille d’import `Ingredients` et au MCD. Les lettres indiquent les positions dans le classeur brut, pas dans la feuille d’import.
+
+| Colonne CIQUAL 2025 | En-tête dans `Ingredients` | Champ du MCD | Valeur par ingrédient |
+|---|---|---|---|
+| G — `alim_code` | `code_ciqual` | Ingrédient · Code CIQUAL | Obligatoire |
+| H — `alim_nom_fr` | `designation_fr` | Ingrédient · Désignation française | Obligatoire |
+| D — `alim_grp_nom_fr` | `groupe_alimentaire` | Groupe alimentaire · Libellé | Obligatoire |
+| K — Énergie, règlement UE n° 1169/2011 (kcal/100 g) | `energie_kcal_100g` | Ingrédient · Énergie en kcal pour 100 g | Peut être inconnue |
+| P — Protéines, N × 6,25 (g/100 g) | `proteines_g_100g` | Ingrédient · Protéines en g pour 100 g | Peut être inconnue |
+| Q — Glucides (g/100 g) | `glucides_g_100g` | Ingrédient · Glucides en g pour 100 g | Peut être inconnue |
+| R — Lipides (g/100 g) | `lipides_g_100g` | Ingrédient · Lipides en g pour 100 g | Peut être inconnue |
+
+Le `code_ciqual` est conservé comme texte pour préserver les éventuels zéros initiaux. Les colonnes K et P sont retenues ensemble, car le calcul de l’énergie en K utilise la teneur en protéines calculée avec le facteur 6,25, donnée en P. [Documentation CIQUAL 2025, § 3.3.6](https://ciqual.anses.fr/cms/sites/default/files/inline-files/Table%20Ciqual%202025%20doc%20FR_2025_11_19.pdf#page=12)
 
 Les quatre colonnes nutritionnelles doivent être présentes même lorsque certaines valeurs sont inconnues. Une valeur inconnue n’est pas assimilée à zéro (voir § 4.3.3).
 
@@ -787,6 +791,17 @@ Une validation réussie dans MongoDB indique que les données ont passé les con
 ### 11.2. Niveaux de tests et fréquence
 
 ### 11.3. Jeux de données
+
+**Brouillon — Jeu d’essai pour l’import CIQUAL (J1)**
+
+Prévoir un petit classeur `ciqual-valid.xlsx` avec une feuille `Ingredients` conforme au § 4.2.1. Les deux lignes ci-dessous utilisent des données fictives pour tester l’import sans dépendre du classeur complet de l’Anses. L’emplacement envisagé est `backend/tests/fixtures/ciqual-valid.xlsx`.
+
+| `code_ciqual` | `designation_fr` | `groupe_alimentaire` | `energie_kcal_100g` | `proteines_g_100g` | `glucides_g_100g` | `lipides_g_100g` |
+|---|---|---|---:|---:|---:|---:|
+| `00001` | Farine de test | Céréales | 350 | 10 | 72 | 0 |
+| `00002` | Huile de test | Matières grasses | 900 | | 0 | 100 |
+
+Dans Excel, saisir les deux codes comme du texte et laisser la cellule des protéines de l’huile réellement vide. Après import dans un catalogue de test vide, vérifier que les deux ingrédients sont créés, que les codes conservent leurs zéros initiaux, que les zéros explicites sont conservés et que la cellule vide est enregistrée comme valeur inconnue.
 
 ### 11.4. Environnement et reproductibilité
 
