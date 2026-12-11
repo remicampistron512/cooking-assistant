@@ -68,6 +68,9 @@
   - [6.2. Architecture applicative](#62-architecture-applicative)
   - [6.3. Modèle de données prévisionnel](#63-modèle-de-données-prévisionnel)
 - [7. Identité graphique et ergonomie](#7-identité-graphique-et-ergonomie)
+  - [7.1. Analyse comparative des interfaces](#71-analyse-comparative-des-interfaces)
+  - [7.2. Direction visuelle](#72-direction-visuelle)
+  - [7.3. Ergonomie, maquettes et prototype](#73-ergonomie-maquettes-et-prototype)
 - [8. Hébergement et déploiement](#8-hébergement-et-déploiement)
   - [8.1. Stratégie d'hébergement](#81-stratégie-dhébergement)
   - [8.2. Environnement technique](#82-environnement-technique)
@@ -741,6 +744,36 @@ Une tentative peut produire zéro ou une recette. Dans PostgreSQL, le champ `ten
 Une validation réussie dans MongoDB indique que les données ont passé les contrôles. Seule la présence de la recette dans PostgreSQL confirme son enregistrement. La purge du document MongoDB ne supprime pas la recette validée. La durée de conservation des tentatives et les règles de purge lors de la suppression d’une recette ou d’un compte restent à préciser.
 
 ## 7. Identité graphique et ergonomie
+
+### 7.1. Analyse comparative des interfaces
+
+Cette comparaison visuelle de cinq plateformes de cuisine et de nutrition aide à définir la présentation des recettes et des données nutritionnelles de CookingAssistant.
+
+| Plateforme | Identité visuelle | Points forts | Limites |
+|---|---|---|---|
+| **[Allrecipes](https://www.allrecipes.com/)** | Orange et blanc, grandes photographies et grilles de recettes. | Cartes attractives, notes et temps de préparation visibles. | Densité des contenus et sollicitations promotionnelles. |
+| **[Serious Eats](https://www.seriouseats.com/)** | Style magazine, grands visuels et hiérarchie typographique affirmée. | Photographies soignées et présentation pédagogique. | Pages longues, davantage orientées vers la lecture. |
+| **[CuisineAZ](https://www.cuisineaz.com/)** | Tons corail, photographies culinaires et collections thématiques. | Ambiance chaleureuse et mise en valeur des recettes du quotidien. | Multiplication des rubriques et surcharge visuelle possible. |
+| **[FatSecret](https://www.fatsecret.fr/)** | Vert, blanc, listes et tableaux nutritionnels. | Organisation structurée des repas et des valeurs nutritionnelles. | Présentation dense, moins tournée vers l’inspiration culinaire. |
+| **[MyFitnessPal](https://www.myfitnesspal.com/)** | Bleu, blanc, cartes statistiques et indicateurs de progression. | Hiérarchie des chiffres et différenciation des données par la couleur. | Univers davantage associé au suivi alimentaire et au fitness. |
+
+Cette analyse qualitative conduit à privilégier des cartes de recettes qui présentent les informations essentielles, une navigation centrée sur les rubriques principales et des valeurs nutritionnelles clairement libellées.
+
+### 7.2. Direction visuelle
+
+L’application s’inspire du terroir et des recettes de famille. Elle facilite leur transmission et aide à comprendre leur composition nutritionnelle. Son interface privilégie la simplicité et l’accessibilité, avec des messages au ton bienveillant.
+
+- **Planche d’inspiration (moodboard).** Elle réunit des photographies de plats et de moments de cuisine en famille ou entre amis, ainsi que de courts textes sur la transmission des recettes. Les tons crème et terre cuite, associés à des nuances de vert, évoquent une ambiance méditerranéenne.
+- **Charte graphique.** Elle décline ces teintes pour les fonds, les textes et les actions, puis précise la hiérarchie typographique et le style des images. Les messages d’état restent compréhensibles indépendamment de la couleur.
+
+### 7.3. Ergonomie, maquettes et prototype
+
+Sur téléphone, la fiche recette rend les ingrédients et les étapes faciles à repérer. Lors de l’import d’un manuscrit, l’interface signale que le traitement est en cours et indique le motif en cas d’échec.
+
+- **Maquettes de basse fidélité (wireframes).** Réalisées en noir et blanc, elles montrent la structure des écrans, l’emplacement des actions principales et l’enchaînement des écrans. Elles permettent de vérifier les parcours avant de détailler l’interface.
+- **Maquettes de haute fidélité.** Elles appliquent la charte graphique aux écrans prioritaires et illustrent les états de chargement, de succès et d’erreur.
+- **Design system.** Il rassemble les composants réutilisables des maquettes, comme les boutons, les champs de formulaire et les messages d’état, avec leurs variantes et leurs règles d’usage.
+- **Prototype interactif.** Il permet de tester la création et la consultation d’une recette (J1), puis l’import d’un manuscrit (J2). Le parcours d’import montre l’ouverture de la fiche en cas de succès et comment réessayer en cas d’échec.
 
 ## 8. Hébergement et déploiement
 
