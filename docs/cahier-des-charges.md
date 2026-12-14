@@ -793,6 +793,16 @@ En développement, la configuration de PostgreSQL s’appuie sur Docker Compose 
 
 ### 8.3. Sécurité
 
+En production, le serveur Ubuntu et l’application devront respecter les exigences suivantes.
+
+- **Accès au serveur.** Le pare-feu limitera les connexions entrantes aux services web et à l’administration SSH. Seuls les administrateurs habilités pourront se connecter en SSH, avec une clé individuelle.
+- **Chiffrement des échanges.** Le serveur redirigera les requêtes HTTP vers HTTPS. Un certificat TLS valide couvrira l’interface Angular, l’API et Django Admin. Les cookies de session et de protection CSRF ne seront transmis qu’en HTTPS.
+- **Accès aux bases de données.** PostgreSQL et, à partir du J2, MongoDB resteront inaccessibles depuis Internet. Django utilisera un compte distinct pour chaque base, avec les seuls droits nécessaires à son fonctionnement.
+- **Configuration de Django.** Le mode débogage sera désactivé (`DEBUG = False`). La liste `ALLOWED_HOSTS` contiendra uniquement les noms d’hôte prévus pour la production.
+- **Gestion des secrets.** L’environnement d’exécution fournira à Django une clé secrète propre à la production, les identifiants des bases de données et, dès le J2, la clé API OpenAI. Ces valeurs ne devront apparaître ni dans le dépôt Git, ni dans les images de déploiement, ni dans les journaux.
+
+Avant la mise en service, l’équipe exécutera `python manage.py check --deploy` avec les paramètres de production, conformément à la [liste de contrôle de Django](https://docs.djangoproject.com/fr/5.2/howto/deployment/checklist/). Elle vérifiera aussi la redirection vers HTTPS et l’absence d’accès public aux bases de données.
+
 ### 8.4. Déploiement et maintenance
 
 #### 8.4.1. Périmètre livré et déclenchement
