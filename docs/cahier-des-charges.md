@@ -328,7 +328,7 @@ La charge prévisionnelle est établie à partir du champ **Estimé (h)** des ca
 | Cadrage | `CAD-01` — Périmètre CDA (3 h) | — | **3 h** |
 | Pilotage | `CAD-02` — Organisation du projet (5 h), `CAD-03` — Backlog initial (3 h) | — | **8 h** |
 | Documentation | `DOC-02` — Rédaction du cahier des charges (8 h), `DOC-01` — Mise à jour de la documentation et preuves CDA (8 h) | — | **16 h** |
-| Conception | `CON-01` — Parcours (7 h), `CON-02` — Architecture (4 h), `DAT-01` — Modèle de données (5 h) | — | **16 h** |
+| Conception | `CON-01` — Parcours (16 h), `CON-02` — Architecture (4 h), `DAT-01` — Modèle de données (5 h) | — | **25 h** |
 | Fondations | `ENV-01` — Environnement de développement et de test (6 h) | — | **6 h** |
 | Qualité | `QUA-01` — Intégration continue et contrôles qualité (4 h) | — | **4 h** |
 | Comptes utilisateurs | `CPT-01` — Inscription et authentification (16 h) | `CPT-02` — Gestion du profil (6 h) | **22 h** |
@@ -341,7 +341,9 @@ La charge prévisionnelle est établie à partir du champ **Estimé (h)** des ca
 | Déploiement | `OPS-01` — Livraison et exploitation (7 h) | — | **7 h** |
 | Recherche | — | `REC-03` — Recherche multicritère et filtrage (8 h) | **8 h** |
 | Assistance culinaire | — | `GAR-02` — Suggestions à partir des ingrédients disponibles (10 h) | **10 h** |
-| **Total** | **181 h** | **40 h** | **221 h** |
+| **Total** | **190 h** | **40 h** | **230 h** |
+
+L’estimation de `CON-01` est passée de 7 h à 16 h pour intégrer la conception graphique détaillée au chapitre 7.
 
 Les cartes hors jalons sont chiffrées séparément. Leurs estimations sont provisoires et exclues de la charge de livraison.
 
@@ -353,7 +355,7 @@ Les cartes hors jalons sont chiffrées séparément. Leurs estimations sont prov
 | Évolution technique | `EVO-04` — Étude de la migration vers AWS (40 h) | **40 h** |
 | **Total hors jalons** | | **104 h** |
 
-Les **181 h** de la première version et les **40 h** du jalon facultatif sont exprimées hors réserve. La répartition par jalon est détaillée en section 3.5.3 et la réserve de capacité en section 3.5.4.
+Les **190 h** de la première version et les **40 h** du jalon facultatif sont exprimées hors réserve. La répartition par jalon est détaillée en section 3.5.3 et la réserve de capacité en section 3.5.4.
 
 #### 3.5.3. Répartition par jalon
 
@@ -361,19 +363,19 @@ La charge prévisionnelle de chaque jalon correspond à la somme des valeurs du 
 
 | Jalon | Travaux couverts | Nombre de cartes | Charge estimée |
 |---|---|---:|---:|
-| **1. Répertoire de recettes utilisable** | Cadrage, pilotage, documentation, conception, préparation de l’environnement, comptes utilisateurs, catalogue d’ingrédients et recettes personnelles. | 14 | **110 h** |
+| **1. Répertoire de recettes utilisable** | Cadrage, pilotage, documentation, conception, préparation de l’environnement, comptes utilisateurs, catalogue d’ingrédients et recettes personnelles. | 14 | **119 h** |
 | **2. Numérisation des recettes manuscrites** | Importation, transcription, structuration et enregistrement des recettes manuscrites. | 3 | **32 h** |
 | **3. Première version livrable** | Calcul nutritionnel, administration des recettes, contrôles qualité, vérifications de sécurité, validation et livraison. | 6 | **39 h** |
-| **Total de la première version** | **Jalons 1 à 3** | **23** | **181 h** |
+| **Total de la première version** | **Jalons 1 à 3** | **23** | **190 h** |
 | **4. Améliorations selon le temps disponible** | Profil, administration des utilisateurs et des catégories, recherche et filtrage, adaptation des portions et suggestions de recettes. | 6 | **40 h** |
 
-La charge atteint **221 h** si le jalon 4 est réalisé dans son intégralité. Les cinq cartes classées **Hors jalons** représentent **104 h** et sont exclues de ce total. Les charges sont exprimées hors réserve de capacité, présentée en section 3.5.4.
+La charge atteint **230 h** si le jalon 4 est réalisé dans son intégralité. Les cinq cartes classées **Hors jalons** représentent **104 h** et sont exclues de ce total. Les charges sont exprimées hors réserve de capacité, présentée en section 3.5.4.
 
 #### 3.5.4. Réserve de capacité et calendrier
 
 La livraison de la première version est prévue au **24 avril 2027**. Sur les vingt semaines environ qui précèdent cette échéance, une disponibilité variable de **5 à 10 heures par semaine** représente une capacité prévisionnelle de **100 à 200 h**. Cette capacité couvre l’ensemble des activités du projet, dont le développement, les tests, les corrections et la documentation.
 
-La charge estimée des trois premiers jalons s’élève à **181 h**. Une réserve prévisionnelle de **16 h** est prévue pour les imprévus, notamment les difficultés de transcription manuscrite ou les corrections relevées pendant la validation. Le budget total atteint ainsi **197 h**, soit une moyenne d’environ **9 h 50 par semaine** sur vingt semaines. L’échéance suppose donc une disponibilité proche de la borne haute sur la période.
+La charge estimée des trois premiers jalons s’élève à **190 h**. Une réserve de **16 h** couvre les imprévus, notamment les difficultés de transcription manuscrite ou les corrections relevées pendant la validation. Le budget de la première version atteint ainsi **206 h**, soit **10 h 18 par semaine** en moyenne sur vingt semaines. Il dépasse de **6 h** la capacité haute estimée à **200 h**.
 
 Le calendrier suit l’ordre des trois premiers jalons. L’essai du J1 permet de comparer les transcriptions aux manuscrits, en vérifiant en priorité les quantités, les unités et le signalement des passages illisibles. Les résultats servent à affiner l’estimation avant l’intégration au J2. Le jalon 4, facultatif, peut être engagé si la première version est validée et qu’une capacité suffisante reste disponible.
 
@@ -779,7 +781,15 @@ Sur téléphone, la fiche recette rend les ingrédients et les étapes faciles �
 
 ### 8.1. Stratégie d'hébergement
 
+La première version de CookingAssistant sera hébergée sur le serveur dédié Dedibox Pro-4-S (`sd-119970`), sous Ubuntu Server. L’interface Angular, l’API Django et les bases PostgreSQL et MongoDB y seront déployées. L’étude d’une éventuelle migration vers AWS est prévue hors jalons.
+
 ### 8.2. Environnement technique
+
+Sur le serveur Ubuntu, l’interface Angular et l’API Django REST Framework partagent la même origine. L’API est accessible sous `/api/` et Django Admin sous `/admin/`.
+
+Django accède à PostgreSQL via Psycopg 3 et, à partir du J2, à MongoDB via PyMongo pour le journal des tentatives de transcription. Il appelle l’API OpenAI côté serveur avec une clé fournie par l’environnement d’exécution.
+
+En développement, la configuration de PostgreSQL s’appuie sur Docker Compose (§ 6.1).
 
 ### 8.3. Sécurité
 
