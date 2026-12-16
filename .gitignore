@@ -95,3 +95,4 @@ __pycache__/
 .venv/
 .env
 db.sqlite3
+/data/ciqual/ciqual_2025_FR_2025_11_03.xlsx
