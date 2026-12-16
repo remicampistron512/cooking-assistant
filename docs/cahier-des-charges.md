@@ -51,9 +51,9 @@
     - [4.5.4. Affichage de la fiche recette](#454-affichage-de-la-fiche-recette)
     - [4.5.5. Effets de la suppression d’une recette](#455-effets-de-la-suppression-dune-recette)
     - [4.5.6. Adaptation des portions — J4 facultatif](#456-adaptation-des-portions--j4-facultatif)
-  - [4.6. Numérisation des recettes manuscrites — J2](#46-numérisation-des-recettes-manuscrites--j2)
-    - [4.6.1. Import d’une recette manuscrite](#461-import-dune-recette-manuscrite)
-    - [4.6.2. Transcription du manuscrit](#462-transcription-du-manuscrit)
+  - [4.6. Numérisation des recettes — J2](#46-numérisation-des-recettes--j2)
+    - [4.6.1. Import d’une recette à partir d’une image](#461-import-dune-recette-à-partir-dune-image)
+    - [4.6.2. Transcription de la recette](#462-transcription-de-la-recette)
     - [4.6.3. Structuration et enregistrement de la recette](#463-structuration-et-enregistrement-de-la-recette)
   - [4.7. Administration](#47-administration)
     - [4.7.1. Administration des recettes — J3](#471-administration-des-recettes--j3)
@@ -120,13 +120,13 @@ Il existe pléthore d'applications et de sites dédiés à la cuisine et à la n
 
 De plus, un nombre important de personnes utilisent désormais l'IA générative pour gérer [leur plan nutritionnel](https://www.jandonline.org/article/S2212-2672(23)01308-4/fulltext), [leurs courses](https://www.budget-box.com/ia-courses-alimentaires-enseignes-consommateurs-habitudes/) ou bien leurs recettes.
 
-L’une des raisons pour lesquelles je réalise cette application est d’aider les personnes à conserver leurs recettes manuscrites sans avoir à tout ressaisir. À partir d’une photo du manuscrit, l’application utilise une transcription assistée par IA pour préparer une fiche recette consultable et modifiable.
+Je souhaite permettre à chacun de conserver ses recettes sur papier sans avoir à les recopier. À partir d’un scan ou d’une photo, l’application utilise l’IA pour transformer une note manuscrite, une page de livre ou une coupure de presse en fiche recette consultable et modifiable.
 
-Cette application s'adresse avant tout aux personnes passionnées de cuisine qui ont, comme moi, hérité de multiples recettes manuscrites de leurs parents, de leur famille ou de leurs amis, mais aussi aux gens qui souhaitent bénéficier d'une aide à la gestion de leur alimentation.
+Cette application s’adresse aux passionnés de cuisine qui ont, comme moi, hérité de recettes manuscrites de leurs proches ou qui collectionnent des recettes imprimées. Elle s’adresse aussi aux personnes qui souhaitent mieux gérer leur alimentation.
 
 ### 1.2. Problématique
 
-Les recettes manuscrites peuvent s'avérer peu pratiques au quotidien : on peut les perdre, les tacher ou les détruire par inadvertance. On ne peut pas les afficher sur des tablettes ou sur un téléphone. Dès que l'on veut adapter les quantités au nombre de convives, il faut recalculer manuellement les proportions. De plus, si l'on suit un régime alimentaire, il est difficile d'évaluer leur valeur énergétique ainsi que leur teneur en macronutriments, de nouvelles problématiques se présentent comme la conversion des unités de mesure, la distinction entre poids cru et poids cuit, l'imprécision de certaines quantités, par exemple une poignée de farine ou une cuillère d'huile.
+Les recettes sur papier peuvent s'avérer peu pratiques au quotidien : on peut les perdre, les tacher ou les détruire par inadvertance. On ne peut pas les afficher sur des tablettes ou sur un téléphone. Dès que l'on veut adapter les quantités au nombre de convives, il faut recalculer manuellement les proportions. De plus, si l'on suit un régime alimentaire, il est difficile d'évaluer leur valeur énergétique ainsi que leur teneur en macronutriments, de nouvelles problématiques se présentent comme la conversion des unités de mesure, la distinction entre poids cru et poids cuit, l'imprécision de certaines quantités, par exemple une poignée de farine ou une cuillère d'huile.
 
 L'une des difficultés majeures que l'on rencontre lorsque l'on veut transcrire manuellement un grand nombre de recettes est le temps que cela peut prendre. De surcroît, on obtient un résultat qui est rarement exploitable.
 
@@ -158,7 +158,7 @@ Cette application se veut focalisée sur la facilité d'utilisation et l'accessi
 
 ## 2. Périmètre fonctionnel
 
-La première version de l’application web permet de gérer des recettes personnelles, saisies à la main ou numérisées à partir de notes manuscrites. L’import de recettes imprimées, de fichiers PDF ou de pages web est hors périmètre pour cette version.
+La première version de l’application web permet de saisir une recette à la main ou de l’importer à partir d’un scan ou d’une photo. La recette peut être manuscrite ou imprimée, par exemple dans un magazine, un livre ou un journal.
 
 Chaque recette est enregistrée sous une forme structurée qui réunit les ingrédients, leurs quantités et les étapes de préparation. Les ingrédients et leurs quantités servent également à estimer les valeurs nutritionnelles de la recette.
 
@@ -167,7 +167,7 @@ Chaque recette est enregistrée sous une forme structurée qui réunit les ingr�
 **Première version — jalons 1 à 3**
 
 - **Jalon 1 — Répertoire de recettes.** L’utilisateur peut créer un compte, se connecter, consulter le catalogue d’ingrédients et créer, consulter, modifier ou supprimer ses recettes personnelles. Les administrateurs habilités peuvent importer les données CIQUAL et gérer le catalogue de référence.
-- **Jalon 2 — Numérisation des recettes manuscrites.** L’utilisateur peut importer une image JPG ou PNG d’une recette manuscrite. L’application utilise l’API OpenAI pour transcrire le manuscrit et en extraire les ingrédients, les quantités et les étapes. Elle enregistre la recette dans le répertoire si les données sont valides.
+- **Jalon 2 — Numérisation des recettes.** L’utilisateur peut importer une recette manuscrite ou imprimée au format JPG ou PNG. L’application utilise l’API OpenAI pour transcrire le texte de la recette et en extraire les ingrédients, les quantités et les étapes. Elle enregistre la recette dans le répertoire si les données sont valides.
 - **Jalon 3 — Nutrition et administration des recettes.** L’application calcule et affiche les valeurs nutritionnelles des recettes saisies ou numérisées. Les administrateurs habilités peuvent gérer les recettes enregistrées.
 
 **Améliorations facultatives — jalon 4**
@@ -198,7 +198,7 @@ Les fonctionnalités ci-dessous sont hors périmètre de la première version. E
 
 **Import et numérisation des recettes**
 
-- La numérisation prévue au jalon 2 concerne les recettes manuscrites. L’import de recettes imprimées à partir de photographies, notamment de pages de magazines, ainsi que l’import à partir de fichiers PDF ou d’URL, sont exclus.
+- L’import direct depuis un fichier PDF ou une URL est exclu.
 - L’application ne reconstitue pas de recette à partir de la photo d’un plat.
 - Aucun écran de relecture ou de correction des données extraites n’est prévu avant leur enregistrement. L’utilisateur peut toutefois modifier la recette une fois enregistrée.
 
@@ -239,8 +239,8 @@ Développer seul une application  dans un temps limité demande de faire des cho
 | F09  | Ingrédients                            | Consultation d'un ingrédient                                               | M                   | Nécessaire pour accéder aux caractéristiques et aux informations nutritionnelles des ingrédients utilisés dans les recettes.          |
 | F10  | Ingrédients                            | Modification d'un ingrédient                                               | M                   | Nécessaire pour corriger ou actualiser les informations relatives aux ingrédients et assurer la fiabilité des données.                |
 | F11  | Ingrédients                            | Suppression d'un ingrédient                                                | M                   | Nécessaire pour supprimer les ingrédients erronés ou devenus inutiles, tout en préservant l'intégrité des recettes.                   |
-| F12  | Numérisation                           | Importation de recettes manuscrites                                        | M                   | Répond directement à la problématique principale du projet.                                                                           |
-| F13  | Numérisation/Intelligence artificielle | Transcription de recettes manuscrites                                      | M                   | Indispensable pour réduire le temps consacré à la retranscription manuelle des recettes.                                              |
+| F12  | Numérisation                           | Importation d’une recette scannée ou photographiée                         | M                   | Répond directement à la problématique principale du projet.                                                                           |
+| F13  | Numérisation/Intelligence artificielle | Transcription de recettes manuscrites ou imprimées                         | M                   | Indispensable pour réduire le temps consacré à la retranscription manuelle des recettes.                                              |
 | F14  | Numérisation/Intelligence artificielle | Structuration des données extraites                                        | M                   | Indispensable pour permettre l'exploitation informatique des recettes importées.                                                      |
 | F15  | Nutrition                              | Calcul des valeurs nutritionnelles                                         | M                   | Répond directement à l'objectif d'assistance nutritionnelle, qui constitue l'un des objectifs principaux du projet.                   |
 | F16  | Recherche                              | Recherche multicritère des recettes                                        | S                   | Facilite la recherche et la consultation des recettes, mais peut être reportée sans compromettre les fonctionnalités principales.     |
@@ -260,7 +260,7 @@ Développer seul une application  dans un temps limité demande de faire des cho
 | F30  | Intelligence artificielle              | Génération d'images de recettes                                            | W                   | Apporte principalement une valeur illustrative qui n'est pas indispensable au projet.                                                 |
 | F31  | Intelligence artificielle              | Génération de vidéos d'instructions culinaires                             | W                   | Présente une complexité technique importante au regard de sa contribution aux objectifs principaux du projet.                         |
 | F32  | Numérisation                           | Vérification et correction des données extraites avant leur enregistrement | W                   | Permet de limiter les erreurs de transcription et d'améliorer la fiabilité des recettes et des calculs nutritionnels.                 |
-| F33  | Numérisation/Intelligence artificielle | Importation de recettes imprimées à partir d'une photographie              | W                   | Présente une complexité technique importante                                                                                          |
+| F33  | Numérisation/Intelligence artificielle | Lecture des recettes imprimées en colonnes ou en encadrés                  | M                   | Permet de respecter l’ordre des étapes et d’écarter les textes sans rapport avec la recette.                                          |
 | F34  | Numérisation/Intelligence artificielle | Importation de recettes depuis un fichier PDF                              | W                   | Présente une complexité technique importante                                                                                          |
 | F35  | Importation/Intelligence artificielle  | Importation de recettes depuis une URL                                     | W                   | Présente une complexité technique importante                                                                                          |
 | F36  | Comptes utilisateurs                   | Réinitialisation d’un mot de passe oublié                                  | W                   | Aucun moyen de récupération ne permet de vérifier que la demande provient du titulaire du compte.                                   |
@@ -301,11 +301,11 @@ La livraison du projet est organisée en trois jalons couvrant les fonctionnalit
 | Jalon | Périmètre | Critères de validation |
 |---|---|---|
 | **1. Répertoire de recettes utilisable** | Inscription et authentification (F05–F06), gestion du catalogue d’ingrédients (F02, F08–F11) et gestion des recettes personnelles (F20–F23). | Après inscription et connexion, une recette peut être créée avec des ingrédients du catalogue, puis consultée, modifiée et supprimée. Les opérations de gestion du catalogue sont vérifiées. |
-| **2. Numérisation des recettes manuscrites** | Importation, transcription et structuration des recettes manuscrites avec l’API OpenAI (F12–F14). | Une recette manuscrite peut être importée, transcrite et enregistrée sous forme structurée. Ses ingrédients, ses quantités et ses étapes de préparation sont consultables dans le répertoire. |
+| **2. Numérisation des recettes** | Importation, transcription et structuration des recettes manuscrites ou imprimées avec l’API OpenAI (F12–F14 et F33). | Pour chaque type de support, la fiche enregistrée reprend les ingrédients, les quantités, les unités et les étapes dans l’ordre de la recette d’origine. Les textes étrangers à la recette sont écartés. |
 | **3. Première version livrable** | Calcul nutritionnel (F15), administration des recettes (F03) et validation des fonctionnalités indispensables. | Les valeurs nutritionnelles sont calculées et affichées pour les recettes saisies manuellement ou importées. Les opérations d’administration des recettes et les parcours des deux premiers jalons sont validés. |
 | **4. Améliorations selon le temps disponible** | Recherche et filtrage (F16–F17), adaptation des portions (F24–F25), gestion du profil (F07), administration des utilisateurs et des catégories (F01, F04) et suggestions de recettes (F18). | Les fonctionnalités retenues sont validées selon leurs critères de recette. |
 
-Un essai de transcription avec GPT-6.2 Sol sur quelques recettes manuscrites représentatives est prévu au premier jalon. Le parcours d’importation est intégré au jalon 2. Le garde-manger (F19), classé « Could have », peut faire l’objet d’une évolution ultérieure. Les fonctionnalités classées « Won’t have » restent hors du périmètre de cette version.
+Un essai de transcription avec GPT-6.2 Sol sur des notes manuscrites et des pages de magazines, de livres et de journaux est prévu au premier jalon. Le parcours d’importation est intégré au jalon 2. Le garde-manger (F19), classé « Could have », peut faire l’objet d’une évolution ultérieure. Les fonctionnalités classées « Won’t have » restent hors du périmètre de cette version.
 
 ### 3.5. Estimations et suivi prévu/réalisé
 
@@ -364,7 +364,7 @@ La charge prévisionnelle de chaque jalon correspond à la somme des valeurs du 
 | Jalon | Travaux couverts | Nombre de cartes | Charge estimée |
 |---|---|---:|---:|
 | **1. Répertoire de recettes utilisable** | Cadrage, pilotage, documentation, conception, préparation de l’environnement, comptes utilisateurs, catalogue d’ingrédients et recettes personnelles. | 14 | **119 h** |
-| **2. Numérisation des recettes manuscrites** | Importation, transcription, structuration et enregistrement des recettes manuscrites. | 3 | **32 h** |
+| **2. Numérisation des recettes** | Importation, transcription, structuration et enregistrement des recettes manuscrites ou imprimées. | 3 | **32 h** |
 | **3. Première version livrable** | Calcul nutritionnel, administration des recettes, contrôles qualité, vérifications de sécurité, validation et livraison. | 6 | **39 h** |
 | **Total de la première version** | **Jalons 1 à 3** | **23** | **190 h** |
 | **4. Améliorations selon le temps disponible** | Profil, administration des utilisateurs et des catégories, recherche et filtrage, adaptation des portions et suggestions de recettes. | 6 | **40 h** |
@@ -375,9 +375,9 @@ La charge atteint **230 h** si le jalon 4 est réalisé dans son intégralité. 
 
 La livraison de la première version est prévue au **24 avril 2027**. Sur les vingt semaines environ qui précèdent cette échéance, une disponibilité variable de **5 à 10 heures par semaine** représente une capacité prévisionnelle de **100 à 200 h**. Cette capacité couvre l’ensemble des activités du projet, dont le développement, les tests, les corrections et la documentation.
 
-La charge estimée des trois premiers jalons s’élève à **190 h**. Une réserve de **16 h** couvre les imprévus, notamment les difficultés de transcription manuscrite ou les corrections relevées pendant la validation. Le budget de la première version atteint ainsi **206 h**, soit **10 h 18 par semaine** en moyenne sur vingt semaines. Il dépasse de **6 h** la capacité haute estimée à **200 h**.
+La charge estimée des trois premiers jalons s’élève à **190 h**. Une réserve de **16 h** couvre les imprévus, notamment les difficultés de transcription et les corrections relevées pendant la validation. Le budget de la première version atteint ainsi **206 h**, soit **10 h 18 par semaine** en moyenne sur vingt semaines. Il dépasse de **6 h** la capacité haute estimée à **200 h**.
 
-Le calendrier suit l’ordre des trois premiers jalons. L’essai du J1 permet de comparer les transcriptions aux manuscrits, en vérifiant en priorité les quantités, les unités et le signalement des passages illisibles. Les résultats servent à affiner l’estimation avant l’intégration au J2. Le jalon 4, facultatif, peut être engagé si la première version est validée et qu’une capacité suffisante reste disponible.
+Le calendrier suit l’ordre des trois premiers jalons. L’essai du J1 permet de comparer les transcriptions aux images d’origine, en vérifiant en priorité les quantités, les unités, l’ordre de lecture et le signalement des passages illisibles. Les résultats servent à affiner l’estimation avant l’intégration au J2. Le jalon 4, facultatif, peut être engagé si la première version est validée et qu’une capacité suffisante reste disponible.
 
 Le calendrier est révisé chaque semaine à partir du reste à faire indiqué sur les cartes Trello, des blocages et de la disponibilité des semaines suivantes. Si la charge restante dépasse la capacité disponible avant le 24 avril, le périmètre et le calendrier font l’objet d’un arbitrage, en donnant la priorité aux fonctionnalités indispensables.
 
@@ -594,18 +594,20 @@ Au J1, l’utilisateur connecté peut créer, consulter, modifier et supprimer s
 - **Nutrition.** Adapter le total dans la même proportion, sans changer les valeurs par portion ni les mentions « Non disponible ». Appliquer les règles d’arrondi du § 4.3.2 à l’affichage.
 - **Effet temporaire.** Le changement ne modifie ni la recette enregistrée, ni les étapes, ni les durées. Ce parcours ne dépend pas du garde-manger ([POR-01](https://trello.com/c/vr4VKdFs)).
 
-### 4.6. Numérisation des recettes manuscrites — J2
+### 4.6. Numérisation des recettes — J2
 
-#### 4.6.1. Import d’une recette manuscrite
+#### 4.6.1. Import d’une recette à partir d’une image
 
-- L’utilisateur connecté téléverse une image de sa recette manuscrite au format **JPG ou PNG**. Les PDF, les URL et les recettes imprimées ne sont pas pris en charge.
-- Avant de lancer l’import, il peut renseigner les informations obligatoires qui ne figurent pas sur le manuscrit, par exemple la catégorie ou le nombre de portions.
+- L’utilisateur connecté téléverse un scan ou une photo au format **JPG ou PNG**. Il utilise le même formulaire pour une note manuscrite et pour une recette imprimée dans un magazine, un livre ou un journal.
+- Avant de lancer l’import, il peut renseigner les informations obligatoires qui ne figurent pas sur l’image, par exemple la catégorie ou le nombre de portions.
 - L’interface indique avant le lancement de l’import que l’image sera transmise à OpenAI pour la transcription et l’extraction des données de la recette.
 - Si le fichier est refusé ou si le téléversement échoue, l’application indique le motif et permet de réessayer.
 
-#### 4.6.2. Transcription du manuscrit
+#### 4.6.2. Transcription de la recette
 
-- Django transmet l’image à l’API Responses d’OpenAI. Le modèle GPT-6.2 Sol reçoit pour consigne de transcrire le texte visible et de signaler les éléments illisibles sans inventer de mots ni de quantités.
+- Django transmet l’image à l’API Responses d’OpenAI. Le modèle GPT-6.2 Sol reçoit pour consigne de transcrire la recette manuscrite ou imprimée et de signaler les éléments illisibles sans inventer de mots ni de quantités.
+- Sur une page imprimée, le modèle suit l’ordre de lecture des colonnes et tient compte des encadrés liés à la recette, par exemple une liste d’ingrédients en marge. Il ignore les publicités, les numéros de page et les articles sans rapport avec la recette.
+- Si plusieurs recettes figurent sur l’image, l’application demande à l’utilisateur de recadrer l’image sur une seule recette et de la renvoyer. Aucune recette n’est enregistrée.
 - Si un passage illisible empêche de poursuivre ou si l’API ne renvoie pas de résultat exploitable, l’import s’arrête sans enregistrer de recette. L’application indique le motif et permet à l’utilisateur de réessayer, de choisir une autre image ou de saisir la recette manuellement.
 
 #### 4.6.3. Structuration et enregistrement de la recette
@@ -665,7 +667,7 @@ Site
 │   │   ├── Créer une recette
 │   │   ├── Fiche recette (nutrition au J3, adaptation des portions au J4 facultatif)
 │   │   ├── Modifier une recette
-│   │   └── Importer une recette manuscrite — J2
+│   │   └── Importer une recette depuis une image — J2
 │   ├── Catalogue des ingrédients — J1
 │   │   ├── Liste des ingrédients
 │   │   └── Fiche ingrédient
@@ -693,7 +695,7 @@ Site
 | Authentification | Sessions Django par cookie et protection CSRF des requêtes d’écriture. |
 | Administration | Django Admin pour les opérations réservées aux comptes habilités, dont l’import du catalogue CIQUAL. |
 | Import du catalogue CIQUAL — J1 | `openpyxl` pour lire le classeur `.xlsx`. Les données sont validées par Django avant leur enregistrement. |
-| Numérisation des recettes manuscrites — J2 | GPT-6.2 Sol (`gpt-6.2-sol`) via l’API Responses d’OpenAI. Le modèle analyse l’image JPG ou PNG et renvoie les données extraites selon un schéma JSON défini par l’application. [Documentation du modèle](https://developers.openai.com/api/docs/models/gpt-6.2-sol) |
+| Numérisation des recettes — J2 | GPT-6.2 Sol (`gpt-6.2-sol`) via l’API Responses d’OpenAI. Le modèle analyse l’image JPG ou PNG et renvoie les données extraites selon un schéma JSON défini par l’application. [Documentation du modèle](https://developers.openai.com/api/docs/models/gpt-6.2-sol) |
 
 Django appelle l’API OpenAI depuis le serveur. La clé API est fournie par l’environnement du serveur. Elle n’est ni exposée au navigateur ni enregistrée dans le dépôt Git. Le modèle produit les données extraites. Django les rapproche du catalogue, applique les règles métier et n’enregistre dans PostgreSQL que les recettes validées (§ 4.6).
 
@@ -770,12 +772,12 @@ L’application s’inspire du terroir et des recettes de famille. Elle facilite
 
 ### 7.3. Ergonomie, maquettes et prototype
 
-Sur téléphone, la fiche recette rend les ingrédients et les étapes faciles à repérer. Lors de l’import d’un manuscrit, l’interface signale que le traitement est en cours et indique le motif en cas d’échec.
+Sur téléphone, la fiche recette rend les ingrédients et les étapes faciles à repérer. Lors de l’import d’une recette depuis une image, l’interface signale que le traitement est en cours et indique le motif en cas d’échec.
 
 - **Maquettes de basse fidélité (wireframes).** Réalisées en noir et blanc, elles montrent la structure des écrans, l’emplacement des actions principales et l’enchaînement des écrans. Elles permettent de vérifier les parcours avant de détailler l’interface.
 - **Maquettes de haute fidélité.** Elles appliquent la charte graphique aux écrans prioritaires et illustrent les états de chargement, de succès et d’erreur.
 - **Design system.** Il rassemble les composants réutilisables des maquettes, comme les boutons, les champs de formulaire et les messages d’état, avec leurs variantes et leurs règles d’usage.
-- **Prototype interactif.** Il permet de tester la création et la consultation d’une recette (J1), puis l’import d’un manuscrit (J2). Le parcours d’import montre l’ouverture de la fiche en cas de succès et comment réessayer en cas d’échec.
+- **Prototype interactif.** Il permet de tester la création et la consultation d’une recette (J1), puis l’import d’une recette manuscrite ou imprimée (J2). Le parcours d’import montre l’ouverture de la fiche en cas de succès et comment réessayer en cas d’échec.
 
 ## 8. Hébergement et déploiement
 
@@ -855,6 +857,13 @@ Prévoir un petit classeur `ciqual-valid.xlsx` avec une feuille `Ingredients` co
 | `00002` | Huile de test | Matières grasses | 900 | | 0 | 100 |
 
 Dans Excel, saisir les deux codes comme du texte et laisser la cellule des protéines de l’huile réellement vide. Après import dans un catalogue de test vide, vérifier que les deux ingrédients sont créés, que les codes conservent leurs zéros initiaux, que les zéros explicites sont conservés et que la cellule vide est enregistrée comme valeur inconnue.
+
+**Jeu d’essai pour la numérisation des recettes (J2, F12–F14 et F33)**
+
+Prévoir une photo de note manuscrite, un scan de page de livre, une page de magazine avec les ingrédients en encadré et une coupure de journal sur deux colonnes. Répartir les exemples entre JPG et PNG. Pour chaque image, préparer une fiche de référence conforme au § 4.5 et préciser les champs à fournir au lancement de l’import.
+
+- Comparer chaque fiche enregistrée à sa référence. Vérifier en particulier l’association des quantités et des unités aux bons ingrédients, l’ordre des étapes et l’absence de texte publicitaire.
+- Tester une page contenant deux recettes. Vérifier qu’aucune fiche n’est créée, puis relancer l’import avec l’image recadrée et vérifier que seule la recette choisie est enregistrée.
 
 ### 11.4. Environnement et reproductibilité
 
