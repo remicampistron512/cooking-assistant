@@ -1,0 +1,177 @@
+@startuml
+title Cooking Assistant — Modèle logique de données PostgreSQL et MongoDB
+hide circle
+skinparam linetype ortho
+' Référence : cahier des charges, sections 4 et 6, et choix validés pour le § 6.3.
+
+legend left
+  Pastille : attribut obligatoire.
+  Sans pastille : NULL en PostgreSQL, champ facultatif en MongoDB.
+  PK : clé primaire. FK : clé étrangère SQL. UQ : unicité.
+  REF : référence gérée par Django, sans clé étrangère interbases.
+  Les tables techniques Django (sessions, groupes, permissions) sont hors vue.
+endlegend
+
+package "PostgreSQL — Données métier" {
+  entity "utilisateur" as Utilisateur <<J1>> {
+    * uti_id : entier <<PK>>
+    --
+    * uti_nom_utilisateur : texte <<UQ>>
+    * uti_mot_de_passe_hash : texte
+  }
+
+  entity "groupe_alimentaire" as GroupeAlimentaire <<J1>> {
+    * grp_id : entier <<PK>>
+    --
+    * grp_libelle : texte <<UQ>>
+    grp_description : texte
+  }
+
+  entity "ingredient" as Ingredient <<J1>> {
+    * ing_id : entier <<PK>>
+    --
+    * grp_id : entier <<FK>>
+    ing_code_ciqual : texte <<UQ>>
+    * ing_designation_fr : texte
+    ing_energie_kcal_100g : decimal
+    ing_proteines_g_100g : decimal
+    ing_glucides_g_100g : decimal
+    ing_lipides_g_100g : decimal
+    ing_photo_ref : texte
+    * ing_actif : booleen
+  }
+
+  entity "categorie_recette" as CategorieRecette <<J1>> {
+    * cat_rec_id : entier <<PK>>
+    --
+    * cat_rec_libelle : texte <<UQ>>
+    cat_rec_description : texte
+  }
+
+  entity "recette" as Recette <<J1>> {
+    * rec_id : entier <<PK>>
+    --
+    * rec_proprietaire_id : entier <<FK>>
+    * cat_rec_id : entier <<FK>>
+    * rec_titre : texte
+    * rec_temps_prep : entier
+    * rec_nbre_portions : entier
+    rec_description : texte
+    rec_temps_cuisson : entier
+    rec_pays : texte
+    tentative_transcription_id : UUID <<REF>> <<UQ>> [J2]
+  }
+
+  entity "recette_ingredient" as RecetteIngredient <<J1>> {
+    * ligne_id : entier <<PK>>
+    --
+    * rec_id : entier <<FK>>
+    * ing_id : entier <<FK>>
+    * quantite : decimal
+    * unite : texte
+  }
+
+  entity "etape" as Etape <<J1>> {
+    * eta_id : entier <<PK>>
+    --
+    * rec_id : entier <<FK>>
+    * eta_position : entier
+    * eta_instruction : texte
+  }
+}
+
+package "MongoDB — Journal de transcription manuscrite" {
+  entity "tentatives_transcription" as Tentative <<J2>> {
+    * _id : UUID <<PK>>
+    --
+    * utilisateur_id : entier <<REF>>
+    * cree_le : date_heure_UTC
+    terminee_le : date_heure_UTC
+    * statut : texte
+    * modele : texte
+    * version_schema : texte
+    id_reponse_openai : texte
+    donnees_extraites : document
+    motif_echec : texte
+  }
+}
+
+GroupeAlimentaire ||--o{ Ingredient
+CategorieRecette ||--o{ Recette
+Utilisateur ||--o{ Recette : possède
+Recette ||--|{ RecetteIngredient : contient
+Ingredient ||--o{ RecetteIngredient : est utilisé dans
+Recette ||--|{ Etape : contient
+
+Utilisateur "1" .. "0..*" Tentative : initie (REF)
+Recette "0..1" .. "0..1" Tentative : provenance (REF)
+
+note top of Utilisateur
+  § 4.1 : nom de 1 à 30 caractères alphanumériques ASCII.
+  Unicité en base sans distinction de casse (LOWER du nom).
+  Aucun e-mail requis. Mot de passe haché par Django.
+  Au J4 facultatif, le profil peut ajouter une photo, le nom,
+  le prénom, la ville, l'âge et le type de cuisine préféré.
+end note
+
+note top of Ingredient
+  §§ 4.2–4.3 : code CIQUAL textuel unique si renseigné,
+  obligatoire à l'import, zéros initiaux conservés.
+  Sa présence pour les ingrédients saisis hors CIQUAL
+  reste à préciser. Les valeurs pour 100 g sont décimales
+  et >= 0. NULL signifie inconnu, pas zéro.
+  Un ingrédient désactivé conserve ses liens et sa photo.
+  L'historisation du rapport d'import CIQUAL n'est pas actée.
+end note
+
+note bottom of RecetteIngredient
+  Quantité strictement positive, unité g ou kg.
+  Un ingrédient peut figurer sur plusieurs lignes.
+  Un ingrédient désactivé ne peut pas être ajouté à une
+  nouvelle ligne, mais reste lié aux lignes existantes.
+end note
+
+note bottom of Etape
+  UNIQUE (rec_id, eta_position).
+  Position entière positive et instruction non vide.
+end note
+
+note right of Recette
+  § 4.5 : titre non vide, portions strictement positives,
+  temps de préparation en minutes >= 0 et temps de cuisson
+  en minutes >= 0 ou NULL. Django vérifie qu'il existe au moins
+  une ligne et une étape, puis enregistre le tout dans une
+  transaction PostgreSQL. Supprimer la recette retire ses
+  lignes et ses étapes, pas les ingrédients du catalogue.
+  Au J3, nutrition calculée depuis les valeurs CIQUAL courantes,
+  sans persister les résultats arrondis.
+  Au J4, portions adaptées et sélection d'ingrédients
+  pour les suggestions non persistées.
+end note
+
+note right of Tentative
+  §§ 4.6 et 6.2 : accès via Django/PyMongo.
+  Après acceptation du fichier, Django génère l'UUID et crée
+  une tentative avant l'appel à GPT-6.2 Sol (API Responses).
+  Le compte initiateur est issu de la session.
+  Statuts : en_cours, echec_transcription, validation_refusee,
+  validation_reussie. Le journal conserve les échecs même
+  lorsqu'aucune recette n'est créée.
+  L'extraction est conservée avant toute transformation.
+  Ni image d'origine ni réponse API complète dans le journal.
+  Consultation réservée aux comptes habilités.
+  Durée de conservation et règles de purge à préciser.
+end note
+
+note bottom of Tentative
+  tentative_transcription_id est NULL pour une recette manuelle
+  et unique si renseigné. Il désigne _id dans MongoDB.
+  Django vérifie que le compte initiateur est le propriétaire
+  de la recette importée. Pas de FK ni de transaction interbases.
+  Si l'écriture du journal échoue, l'import s'arrête.
+  PostgreSQL fait foi pour l'existence de la recette :
+  validation_reussie ne confirme pas son enregistrement.
+  La purge du document ne supprime pas la recette.
+end note
+
+@enduml

@@ -1,0 +1,179 @@
+@startuml
+title Cooking Assistant — Modèle conceptuel de données
+hide circle
+hide methods
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+' Référence : cahier-des-charges.md, §§ 4.1 à 4.8, 6.1 et 6.2.
+skinparam class {
+  BackgroundColor<<entite>> #EDF4FA
+  BackgroundColor<<association>> #FFF3D6
+}
+
+legend left
+  MCD en notation Merise adaptée à PlantUML.
+  Entités : rectangles bleus. Associations : rectangles jaunes.
+  Les cardinalités sont placées du côté de l'entité.
+  0,1 = facultatif et unique. 1,1 = obligatoire et unique.
+  0,n = facultatif et multiple. 1,n = obligatoire et multiple.
+  <<identifiant>> : identifiant conceptuel, sans clé étrangère ni type SQL.
+endlegend
+
+entity "Utilisateur\n[J1]" as Utilisateur <<entite>> {
+  Identifiant utilisateur <<identifiant>>
+  --
+  Nom d'utilisateur
+  Mot de passe protégé
+}
+
+entity "Groupe alimentaire\n[J1]" as GroupeAlimentaire <<entite>> {
+  Identifiant du groupe <<identifiant>>
+  --
+  Libellé
+  Description (facultative)
+}
+
+entity "Ingrédient\n[J1]" as Ingredient <<entite>> {
+  Identifiant ingrédient <<identifiant>>
+  --
+  Code CIQUAL (requis à l'import)
+  Désignation française
+  Énergie en kcal pour 100 g (facultative)
+  Protéines en g pour 100 g (facultatives)
+  Glucides en g pour 100 g (facultatifs)
+  Lipides en g pour 100 g (facultatifs)
+  Photo (facultative)
+  État actif ou désactivé
+}
+
+entity "Catégorie de recette\n[J1]" as CategorieRecette <<entite>> {
+  Identifiant de catégorie <<identifiant>>
+  --
+  Libellé
+  Description (facultative)
+}
+
+entity "Recette\n[J1]" as Recette <<entite>> {
+  Identifiant recette <<identifiant>>
+  --
+  Titre
+  Temps de préparation en minutes
+  Nombre de portions
+  Description (facultative)
+  Temps de cuisson en minutes (facultatif)
+  Pays d'origine (facultatif)
+}
+
+entity "Ingrédient de recette\n[J1]" as RecetteIngredient <<entite>> {
+  Identifiant de l'utilisation <<identifiant>>
+  --
+  Quantité
+  Unité
+}
+
+entity "Étape de préparation\n[J1]" as Etape <<entite>> {
+  Identifiant étape <<identifiant>>
+  --
+  Position
+  Instruction
+}
+
+entity "Tentative de transcription\n[J2]" as TentativeTranscription <<entite>> {
+  Identifiant de tentative <<identifiant>>
+  --
+  Date de début
+  Date de fin (facultative)
+  État du traitement
+  Modèle utilisé
+  Version du schéma d'extraction
+  Identifiant de réponse OpenAI (si disponible)
+  Données extraites avant transformation (si disponibles)
+  Motif d'échec ou de refus (si applicable)
+}
+
+class "Classer l'ingrédient" as ClasserIngredient <<association>>
+class "Classer la recette" as ClasserRecette <<association>>
+class "Posséder la recette" as PossederRecette <<association>>
+class "Composer la recette" as ComposerRecette <<association>>
+class "Désigner l'ingrédient" as DesignerIngredient <<association>>
+class "Décrire la préparation" as DecrirePreparation <<association>>
+class "Lancer une tentative" as LancerTentative <<association>>
+class "Produire une recette" as ProduireRecette <<association>>
+
+GroupeAlimentaire "0,n" -- ClasserIngredient
+ClasserIngredient -- "1,1" Ingredient
+
+CategorieRecette "0,n" -- ClasserRecette
+ClasserRecette -- "1,1" Recette
+
+Utilisateur "0,n" -- PossederRecette
+PossederRecette -- "1,1" Recette
+
+Recette "1,n" -- ComposerRecette
+ComposerRecette -- "1,1" RecetteIngredient
+
+Ingredient "0,n" -- DesignerIngredient
+DesignerIngredient -- "1,1" RecetteIngredient
+
+Recette "1,n" -- DecrirePreparation
+DecrirePreparation -- "1,1" Etape
+
+Utilisateur "0,n" -- LancerTentative
+LancerTentative -- "1,1" TentativeTranscription
+
+TentativeTranscription "0,1" -- ProduireRecette
+ProduireRecette -- "0,1" Recette
+
+note left of Utilisateur
+  § 4.1.1 — Nom unique sans distinction de casse.
+  Au plus 30 caractères, lettres A–Z ou a–z et chiffres 0–9.
+  Aucune adresse e-mail n'est requise pour le compte.
+  J4 facultatif : photo de profil, nom, prénom, ville,
+  âge et type de cuisine préféré, tous facultatifs.
+end note
+
+note left of Ingredient
+  Le code CIQUAL identifie l'aliment dans le référentiel source.
+  Il est distinct de l'identifiant interne de l'ingrédient.
+  Le libellé du groupe et les valeurs nutritionnelles proviennent de CIQUAL.
+  Voir le § 4.2.1 pour la correspondance des colonnes.
+end note
+
+note right of Recette
+  § 4.5 — Portions entières strictement positives.
+  Durées entières en minutes, zéro accepté.
+  Une recette a au moins une ligne d'ingrédient et une étape.
+  Sa suppression retire ses lignes et étapes, sans modifier le catalogue.
+  J3 : nutrition calculée, non enregistrée comme total.
+  J4 facultatif : adaptation des portions et suggestions
+  sans nouvelle donnée persistée pour ces parcours.
+end note
+
+note left of RecetteIngredient
+  Quantité décimale strictement positive.
+  Unité autorisée : g ou kg.
+  Un même ingrédient peut figurer sur plusieurs lignes.
+end note
+
+note bottom of Etape
+  Position unique au sein de chaque recette.
+end note
+
+note bottom of ProduireRecette
+  Une tentative produit au plus une recette,
+  dont le propriétaire est le compte initiateur.
+  Une recette saisie à la main ne provient d'aucune tentative.
+  Une validation réussie ne confirme pas l'enregistrement.
+end note
+
+note right of TentativeTranscription
+  §§ 4.6 et 6.2 — Une trace par import de manuscrit accepté.
+  La tentative est conservée même si elle échoue ou
+  ne produit aucune recette. Consultation réservée
+  aux comptes habilités. Ni l'image d'origine ni
+  la réponse API complète ne figurent dans le journal.
+  Durée de conservation et règles de purge à préciser.
+  La purge du journal ne supprime pas la recette validée.
+end note
+
+@enduml
